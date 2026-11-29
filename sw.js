@@ -4,7 +4,7 @@
    opened, it quietly fetches the newest version.
    WHEN YOU CHANGE ANYTHING (app, translations, audio): bump CACHE here AND APP_VERSION in index.html,
    re-upload the folder, then open the app once on wifi on every tablet. */
-const CACHE = 'toybox-2026-11-29.3';
+const CACHE = 'toybox-2026-11-29.4';
 const LANGS = ['en', 'mr', 'hi'];
 const CARDS = ['1_3', '2_5', '2_6', '3_2', '3_5', '4_1', '4_4', '6_1', '6_5', '9_2', '11_1', '12_6'];
 const AUDIO = LANGS.flatMap(l => ['example', ...CARDS.flatMap(c => [`c${c}_hp`, `c${c}_lp`])].map(n => `prompts/${l}/${n}.mp3`));

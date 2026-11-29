@@ -48,6 +48,8 @@ Purpose: person-level measures of the stress → executive-function link, collec
 
 ## 5. Getting the data off the tablets
 
+**Dropbox upload (new).** The ID screen has an *Upload to Dropbox* button (it shows how many sessions are not yet uploaded). One-time per tablet, on wifi: *Researcher* → PIN → *Link Dropbox* → *Open Dropbox*, sign in and Allow, then type the code Dropbox shows into the app and tap *Finish linking*. After that, tapping *Upload to Dropbox* on any wifi connection sends each new or changed session as a zip into the Dropbox app folder (`toybox_`). Dev and demo sessions go to `dev/` and `demo/` sub-folders. The Dropbox app has write-only access to its own folder, and the tablet keeps a refresh token (not the Dropbox password). An upload never changes the *Exported* flag: keep exporting zips as a backup, and only delete sessions from a tablet after you have checked them in Dropbox. The ethics and data-management text must say that coded session data is uploaded to Dropbox (the app key is in `DROPBOX_APP_KEY` in `index.html`).
+
 - Each saved zip goes to the tablet's *Downloads* folder. The Researcher panel lists every session on the tablet with an *Exported* column (red NO = not yet exported) and can export *all not-yet-exported* sessions as one zip.
 - At home: copy the zips off (USB cable, or upload from the tablet over your home wifi to your own cloud storage).
 - **Only delete sessions from a tablet after the zip is safely copied elsewhere.** The panel's delete button only removes sessions already exported. Do **not** clear Chrome's site data or uninstall the app. That erases unexported data.

@@ -141,7 +141,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-29.3';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-29.4';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -642,6 +642,80 @@ async function exportRecs(recs, name) {
   return t;
 }
 
+/* ---------------- Dropbox upload (researcher links once per tablet; upload sends session zips to the app folder) ---------------- */
+/* Dropbox app: scoped access, App folder, files.content.write only. The tablet can write to its folder but cannot read or list it.
+   Linking uses OAuth code + PKCE (no secret on the tablet); the refresh token is kept in localStorage on this tablet. */
+const DROPBOX_APP_KEY = '1i8cvj9nk1pgmy8';
+const DBX = {
+  get() { try { return JSON.parse(localStorage.getItem('tb_dbx') || 'null'); } catch (e) { return null; } },
+  set(v) { try { localStorage.setItem('tb_dbx', JSON.stringify(v)); } catch (e) { /* ignore */ } },
+  clear() { try { localStorage.removeItem('tb_dbx'); } catch (e) { /* ignore */ } },
+};
+const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function dbxNewChallenge() {
+  const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+  const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+  return { verifier, url: `https://www.dropbox.com/oauth2/authorize?client_id=${DROPBOX_APP_KEY}&response_type=code&token_access_type=offline&code_challenge_method=S256&code_challenge=${challenge}` };
+}
+async function dbxToken(params) {
+  const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: DROPBOX_APP_KEY, ...params }).toString() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.error || ('HTTP ' + r.status));
+  return j;
+}
+async function dbxUploadFile(token, path, blob) {
+  const r = await fetch('https://content.dropboxapi.com/2/files/upload', { method: 'POST', body: blob,
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': JSON.stringify({ path, mode: 'overwrite', autorename: false, mute: true }) } });
+  if (!r.ok) throw new Error('upload failed (HTTP ' + r.status + ')');
+}
+const needsUpload = r => (r.trials.length || (r.ef && (r.ef.corsi.length || r.ef.hf.length))) && (!r.uploadedAt || (r.savedAt || '') > (r.uploadedSavedAt || ''));
+let uploading = false;
+/** Uploads every session on this tablet that is new or has changed since its last upload. say(msg) reports progress. */
+async function uploadPending(say) {
+  if (uploading) return;
+  const link = DBX.get();
+  if (!link || !link.refresh_token) return say('Dropbox is not linked on this tablet. Researcher panel > Link Dropbox.');
+  uploading = true;
+  try {
+    await Store.ready;
+    const todo = (await Store.getAll()).filter(needsUpload);
+    if (!todo.length) return say('Nothing new to upload.');
+    say('Connecting to Dropbox…');
+    const token = (await dbxToken({ grant_type: 'refresh_token', refresh_token: link.refresh_token })).access_token;
+    let ok = 0;
+    for (const r of todo) {
+      say(`Uploading ${ok + 1} of ${todo.length}…`);
+      const name = `${r.pid}_${r.startedAt.slice(0, 16).replace(/[:T]/g, '-')}.zip`, dir = r.dev ? '/dev' : r.demo ? '/demo' : '';
+      await dbxUploadFile(token, `${dir}/${name}`, makeZip(filesFor([r], false)));
+      r.uploadedAt = iso(); r.uploadedSavedAt = r.savedAt || ''; await Store.put(r.key, r);
+      if (r.key === DATA.key) { DATA.uploadedAt = r.uploadedAt; DATA.uploadedSavedAt = r.uploadedSavedAt; }
+      ok++;
+    }
+    say(`Uploaded ${ok} session${ok > 1 ? 's' : ''} to Dropbox at ${iso().slice(11, 16)} UTC.`);
+  } catch (e) {
+    say(/Failed to fetch|NetworkError|Load failed/i.test(String(e.message)) ? 'No internet connection. Nothing was lost; try again when online.' : 'Upload stopped: ' + e.message);
+  } finally { uploading = false; }
+}
+async function screenDropboxLink() {
+  let ch;
+  try { ch = await dbxNewChallenge(); } catch (e) { return screenPanel(); }
+  show(`${topBar('', false)}<div class="card"><h2>Link Dropbox</h2>
+    <p>1. Tap the button, sign in to Dropbox and tap Allow. Dropbox shows a short code.</p>
+    <a class="btn" style="text-decoration:none;text-align:center" href="${ch.url}" target="_blank" rel="noopener">Open Dropbox</a>
+    <p style="margin-top:14px">2. Come back here and type or paste the code.</p>
+    <input class="text" id="code" autocomplete="off" autocapitalize="off">
+    <p class="err" id="err"></p>
+    <button class="btn" id="fin">Finish linking</button><button class="btn dark" id="cancel">Cancel</button></div>`);
+  document.getElementById('cancel').onclick = screenPanel;
+  document.getElementById('fin').onclick = async () => {
+    const code = document.getElementById('code').value.trim(), err = document.getElementById('err');
+    if (!code) { err.textContent = 'Enter the code from Dropbox.'; return; }
+    err.textContent = 'Checking…';
+    try { const j = await dbxToken({ grant_type: 'authorization_code', code, code_verifier: ch.verifier }); DBX.set({ refresh_token: j.refresh_token, linkedAt: iso() }); screenPanel(); }
+    catch (e) { err.textContent = 'Could not link: ' + e.message; }
+  };
+}
+
 /* ---------------- audio ---------------- */
 let audioCtx = null; const audioBuffers = {};
 const PROMPTS = [
@@ -915,14 +989,17 @@ function screenID(pre = {}) {
     <p class="lab">${R.language}</p><select class="text" id="lang">${LANGS.map(k => `<option value="${k}"${k === LANG ? ' selected' : ''}>${LANG_NAMES[k]}</option>`).join('')}</select>
     <p class="small" id="draftnote"></p><p class="err" id="err"></p>
     <button class="btn" id="go">${R.start}</button></div>
-    <div class="rlink"><button class="stop" id="rs">${R.researcher}</button><div class="small" id="unexp"></div></div>`, () => screenID(readID()));
+    <div class="rlink"><button class="stop" id="rs">${R.researcher}</button><div class="small" id="unexp"></div>
+    <button class="stop" id="dbx">Upload to Dropbox</button><div class="small" id="dbxmsg"></div></div>`, () => screenID(readID()));
   const note = () => { const s = CONFIG.translationStatus[LANG]; document.getElementById('draftnote').textContent = s ? `${LANG_NAMES[LANG]}: ${s}` : ''; };
   note();
   document.getElementById('lang').onchange = e => { setLang(e.target.value, 'id'); note(); };
   document.getElementById('rs').onclick = () => askPin(screenPanel, () => screenID(readID()));
+  document.getElementById('dbx').onclick = () => uploadPending(m => { const el = document.getElementById('dbxmsg'); if (el) el.textContent = m; });
   Store.ready.then(() => Store.getAll()).then(all => {
     const n = all.filter(r => !r.exportedAt && r.trials.length).length, el = document.getElementById('unexp');
     if (el) el.textContent = n ? `${n} session${n > 1 ? 's' : ''} on this tablet not yet exported` : '';
+    const u = all.filter(needsUpload).length, ub = document.getElementById('dbx'); if (ub) ub.textContent = u ? `Upload to Dropbox (${u})` : 'Upload to Dropbox';
   });
   document.getElementById('go').onclick = async () => {
     const { pid, centre, group } = readID();
@@ -1000,6 +1077,9 @@ async function screenPanel() {
     <button class="btn secondary" id="expall">Export everything (one zip)</button>
     <button class="btn secondary" id="del">Delete sessions that are already exported…</button>
     <button class="btn secondary" id="aud">Check audio files for all languages</button>
+    <p class="lab">Dropbox: ${DBX.get() ? 'linked ' + esc((DBX.get().linkedAt || '').slice(0, 16).replace('T', ' ')) + ' UTC' : 'not linked'}</p>
+    <button class="btn secondary" id="dbxlink">${DBX.get() ? 'Re-link Dropbox' : 'Link Dropbox'}</button>
+    ${DBX.get() ? '<button class="btn secondary" id="dbxup">Upload to Dropbox now</button><button class="btn secondary" id="dbxun">Unlink Dropbox</button>' : ''}
     <div id="out" class="small" style="margin-top:10px;white-space:pre-wrap"></div>
     <button class="btn" id="next">Start next participant (ID screen)</button>
     <button class="btn dark" id="back">Back</button></div>`);
@@ -1010,6 +1090,9 @@ async function screenPanel() {
   const out = m => { document.getElementById('out').textContent = m; };
   const stamp = () => iso().slice(0, 16).replace(/[:T]/g, '-');
   document.getElementById('back').onclick = () => (DATA.pid && DATA.finishedAt ? screenDone() : screenID());
+  document.getElementById('dbxlink').onclick = screenDropboxLink;
+  if (document.getElementById('dbxup')) document.getElementById('dbxup').onclick = () => uploadPending(out);
+  if (document.getElementById('dbxun')) document.getElementById('dbxun').onclick = () => { if (confirm('Unlink Dropbox from this tablet?')) { DBX.clear(); screenPanel(); } };
   document.getElementById('tabsave').onclick = () => { setMeta({ tablet: document.getElementById('tab').value.trim().toUpperCase() }); out('Saved.'); };
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const r = all[Number(b.dataset.k)]; await exportRecs([r], `${r.pid}_${r.startedAt.slice(0, 16).replace(/[:T]/g, '-')}`); screenPanel(); });
   document.getElementById('expnew').onclick = async () => { const recs = all.filter(r => !r.exportedAt && r.trials.length); if (!recs.length) return out('Nothing new to export.'); await exportRecs(recs, `ALL_new_${stamp()}`); screenPanel(); };
@@ -1472,8 +1555,9 @@ function screenPayout() {
   show(`${topBar('', false, false)}<div class="card"><h2>Payout (researcher only)</h2>
     <p>Do not show this to the participant. Pay after the outtake form, then enter the amount in the outtake form.</p><table class="sum">${rows}
     <tr class="total"><td>${T.doneTotal}</td><td class="r">${cur}${pay.total}</td></tr></table></div>
-    <div class="rlink"><button class="btn secondary small" id="dl">Researcher: save session file (.zip)</button> <button class="stop" id="pn">Researcher panel</button> <button class="stop" id="bk">Back to participant screen</button><div class="small" id="saved">${DATA.exportedAt ? 'Saved ' + DATA.exportedAt.slice(0, 16).replace('T', ' ') + ' UTC' : ''}</div></div>`);
+    <div class="rlink"><button class="btn secondary small" id="dl">Researcher: save session file (.zip)</button> <button class="btn secondary small" id="up">Upload to Dropbox</button> <button class="stop" id="pn">Researcher panel</button> <button class="stop" id="bk">Back to participant screen</button><div class="small" id="saved">${DATA.exportedAt ? 'Saved ' + DATA.exportedAt.slice(0, 16).replace('T', ' ') + ' UTC' : ''}</div></div>`);
   document.getElementById('dl').onclick = async () => { const t = await exportRecs([DATA], `${DATA.pid}_${DATA.startedAt.slice(0, 16).replace(/[:T]/g, '-')}`); document.getElementById('saved').textContent = 'Saved ' + t.slice(0, 16).replace('T', ' ') + ' UTC'; };
+  document.getElementById('up').onclick = () => uploadPending(m => { document.getElementById('saved').textContent = m; });
   document.getElementById('pn').onclick = screenPanel;
   document.getElementById('bk').onclick = screenDone;
 }
