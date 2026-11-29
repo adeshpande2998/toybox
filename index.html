@@ -141,7 +141,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-29.4';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-29.5';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -159,7 +159,8 @@ const CONFIG = {
   priorRun: DEMO ? 2 : 8,   // blocked sections: prior stays the same for this many pictures
   practiceTrials: DEMO ? 4 : 20,
   practiceMiniBlock: DEMO ? 2 : 5,
-  payLow: 1, payHigh: 4,    // rupees per correct answer
+  showUpFee: 250,           // rupees for coming, paid to everyone
+  payLow: 1, payHigh: 4,    // rupees per correct answer; ONE section is picked at random at the end and only that section is paid
   currency: '₹',
   design: [
     { cond: 'baseline', dose: 'none', reps: 2 },
@@ -187,8 +188,9 @@ const CONFIG = {
   translationStatus: { mr: 'DRAFT - needs translator review', hi: 'DRAFT - needs translator review' },
   colors: { red: '#E24B4A', blue: '#378ADD', figure: '#9CA3AF', line: '#6B7280' },
   // Executive-function battery: person-level measures (WM capacity, inhibition, flexibility) for the stress -> EF link.
-  // Unpaid, run once before the practice. Stimuli avoid red/blue. Total about 10 minutes.
+  // Run once before the practice. ONE test block (Corsi forward, Corsi backward, hearts, flowers, mixed) is picked at random at the end and paid payPerCorrect per correct answer. Practice is unpaid. Stimuli avoid red/blue. Total about 10 minutes.
   ef: {
+    payPerCorrect: 1,
     corsi: { directions: ['forward', 'backward'],   // use ['backward'] to save about 2 minutes
              startSpan: 2, maxSpan: DEMO ? 3 : 9, trialsPerSpan: DEMO ? 1 : 2, practiceSpan: 2, showMs: 900, gapMs: 300 },
     hf: { nCongruent: DEMO ? 4 : 16, nIncongruent: DEMO ? 4 : 16, nMixed: DEMO ? 8 : 40,   // counts must be multiples of 4
@@ -223,7 +225,7 @@ en: {
   practiceText: 'Each picture shows a toy box with 100 red and blue balls. Look at the box and decide: does it have more red balls or more blue balls?',
   practiceText2: 'The row of 10 small boxes at the top tells you, out of every 10 boxes here, how many have more red balls and how many have more blue balls. The box in the picture is one of these, picked at random. For example:',
   practiceText3: 'These practice pictures do not earn money.',
-  payLater: 'You will receive your payment at the end of the visit, after a few last questions.',
+  payLater: 'You get a visit fee for coming today. You will also be paid for ONE section, picked by chance at the end, so try your best in every section. You will be paid at the end of the visit, after a few last questions.',
   priorLbl: 'OUT OF EVERY 10 BOXES HERE',
   priorSplit: (r, b) => `<span class="r">${r} have more red</span> &nbsp;·&nbsp; <span class="b">${b} have more blue</span>`,
   chk1Q: 'Out of every 10 boxes here, how many have more RED balls?',
@@ -240,7 +242,7 @@ en: {
   sectionOf: (k, n) => `Section ${k} of ${n}`,
   condTitle: { baseline: 'Red or blue?', wm: 'Remember a number', sound: 'Background noise', switch: 'Changing pictures' },
   condText: 'Each picture shows a toy box with 100 red and blue balls. For each picture, decide whether the box has more red balls or more blue balls.',
-  payNote: (cur, p) => `You earn ${cur}${p} for every correct answer in this section.`,
+  payNote: (cur, p) => `If this section is picked for payment, you earn ${cur}${p} for every correct answer.`,
   wmNote: (cur, b) => `! Memory task: you will be shown a number to remember while you look at the next pictures. You will be asked to type it in afterwards. Each number typed exactly right earns ${cur}${b}.`,
   soundNote: 'In this section you may sometimes hear short noises through the headphones. You do not need to do anything when you hear them.',
   switchNote: 'In this section the row of 10 boxes at the top can change from one picture to the next, so look at it each time.',
@@ -279,7 +281,7 @@ en: {
   /* executive-function battery */
   efTitle: 'Two short games',
   efText: 'Before the main game you will play two short games about memory and attention. Each one starts with a practice.',
-  efNote: 'These two games do not change the money you receive.',
+  efNote: (cur, p) => `In these two games, correct answers earn money. At the end, ONE block is picked by chance, and you get ${cur}${p} for each correct answer in that block. So try your best in every block.`,
   efDone: 'Well done. Now the main game.',
   cbTitle: 'Block game',
   cbText: 'Some blocks will light up one after another. Watch carefully.',
@@ -311,7 +313,7 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   practiceText: 'प्रत्येक चित्रात खेळण्यांचा एक डबा आहे, त्यात 100 लाल आणि निळे चेंडू आहेत. डबा पाहा आणि ठरवा: त्यात लाल चेंडू जास्त आहेत की निळे चेंडू जास्त?',
   practiceText2: 'वर 10 लहान डब्यांची एक रांग आहे. ती सांगते की इथे प्रत्येक 10 डब्यांपैकी किती डब्यांत लाल चेंडू जास्त आहेत आणि किती डब्यांत निळे चेंडू जास्त आहेत. चित्रातील डबा त्यांपैकीच एक आहे, तो न पाहता निवडलेला आहे. उदाहरण:',
   practiceText3: 'या सरावाच्या चित्रांसाठी पैसे मिळत नाहीत.',
-  payLater: 'तुम्हाला पैसे भेटीच्या शेवटी, काही शेवटच्या प्रश्नांनंतर मिळतील.',
+  payLater: 'आज आल्याबद्दल तुम्हाला भेटीचे शुल्क मिळेल. शेवटी योगायोगाने निवडलेल्या एका भागाचेही पैसे तुम्हाला मिळतील, म्हणून प्रत्येक भागात पूर्ण प्रयत्न करा. पैसे भेटीच्या शेवटी, काही शेवटच्या प्रश्नांनंतर मिळतील.',
   priorLbl: 'इथे प्रत्येक 10 डब्यांपैकी',
   priorSplit: (r, b) => `<span class="r">${r} डब्यांत लाल जास्त</span> &nbsp;·&nbsp; <span class="b">${b} डब्यांत निळे जास्त</span>`,
   chk1Q: 'इथे प्रत्येक 10 डब्यांपैकी किती डब्यांत लाल चेंडू जास्त आहेत?',
@@ -328,7 +330,7 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   sectionOf: (k, n) => `भाग ${k} / ${n}`,
   condTitle: { baseline: 'लाल की निळा?', wm: 'एक संख्या लक्षात ठेवा', sound: 'पार्श्वभूमीचे आवाज', switch: 'बदलणारी चित्रे' },
   condText: 'प्रत्येक चित्रात खेळण्यांचा एक डबा आहे, त्यात 100 लाल आणि निळे चेंडू आहेत. प्रत्येक चित्रासाठी ठरवा की डब्यात लाल चेंडू जास्त आहेत की निळे.',
-  payNote: (cur, p) => `या भागात प्रत्येक बरोबर उत्तरासाठी तुम्हाला ${cur}${p} मिळतील.`,
+  payNote: (cur, p) => `हा भाग पैशांसाठी निवडला गेला तर प्रत्येक बरोबर उत्तरासाठी तुम्हाला ${cur}${p} मिळतील.`,
   wmNote: (cur, b) => `! स्मरणशक्तीचे काम: पुढची चित्रे पाहताना तुम्हाला एक संख्या लक्षात ठेवायची आहे. नंतर ती टाइप करायची आहे. अगदी बरोबर टाइप केलेल्या प्रत्येक संख्येसाठी ${cur}${b} मिळतील.`,
   soundNote: 'या भागात हेडफोनमध्ये अधूनमधून छोटे आवाज येऊ शकतात. ते ऐकून तुम्हाला काहीही करायचे नाही.',
   switchNote: 'या भागात वरची 10 डब्यांची रांग एका चित्रातून दुसऱ्या चित्रात बदलू शकते, म्हणून ती प्रत्येक वेळी पाहा.',
@@ -367,7 +369,7 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   /* executive-function battery (DRAFT) */
   efTitle: 'दोन छोटे खेळ',
   efText: 'मुख्य खेळाआधी तुम्ही स्मरणशक्ती आणि लक्ष यांचे दोन छोटे खेळ खेळाल. प्रत्येक खेळात आधी सराव असेल.',
-  efNote: 'या दोन खेळांमुळे तुम्हाला मिळणारे पैसे बदलत नाहीत.',
+  efNote: (cur, p) => `या दोन खेळांमध्ये बरोबर उत्तरांचे पैसे मिळतात. शेवटी योगायोगाने एक गट निवडला जाईल आणि त्या गटातील प्रत्येक बरोबर उत्तरासाठी तुम्हाला ${cur}${p} मिळतील. म्हणून प्रत्येक गटात पूर्ण प्रयत्न करा.`,
   efDone: 'छान. आता मुख्य खेळ.',
   cbTitle: 'ठोकळ्यांचा खेळ',
   cbText: 'काही ठोकळे एकापाठोपाठ एक उजळतील. काळजीपूर्वक पाहा.',
@@ -399,7 +401,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   practiceText: 'हर तस्वीर में खिलौने का एक डिब्बा है, जिसमें 100 लाल और नीली गेंदें हैं। डिब्बे को देखिए और तय कीजिए: इसमें लाल गेंदें ज़्यादा हैं या नीली गेंदें ज़्यादा?',
   practiceText2: 'ऊपर 10 छोटे डिब्बों की एक कतार है। वह बताती है कि यहाँ हर 10 डिब्बों में से कितनों में लाल गेंदें ज़्यादा हैं और कितनों में नीली गेंदें ज़्यादा हैं। तस्वीर वाला डिब्बा इन्हीं में से कोई एक है, जो बिना देखे चुना गया है। उदाहरण:',
   practiceText3: 'इन अभ्यास वाली तस्वीरों से पैसे नहीं मिलते।',
-  payLater: 'आपको भुगतान मुलाक़ात के अंत में, कुछ आख़िरी सवालों के बाद मिलेगा।',
+  payLater: 'आज आने के लिए आपको एक मुलाक़ात शुल्क मिलेगा। आपको अंत में संयोग से चुने गए एक भाग का भी भुगतान मिलेगा, इसलिए हर भाग में अपनी पूरी कोशिश कीजिए। भुगतान मुलाक़ात के अंत में, कुछ आख़िरी सवालों के बाद मिलेगा।',
   priorLbl: 'यहाँ हर 10 डिब्बों में से',
   priorSplit: (r, b) => `<span class="r">${r} में लाल ज़्यादा</span> &nbsp;·&nbsp; <span class="b">${b} में नीला ज़्यादा</span>`,
   chk1Q: 'यहाँ हर 10 डिब्बों में से कितनों में लाल गेंदें ज़्यादा हैं?',
@@ -416,7 +418,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   sectionOf: (k, n) => `भाग ${k} / ${n}`,
   condTitle: { baseline: 'लाल या नीला?', wm: 'एक संख्या याद रखिए', sound: 'पीछे की आवाज़ें', switch: 'बदलती तस्वीरें' },
   condText: 'हर तस्वीर में खिलौने का एक डिब्बा है, जिसमें 100 लाल और नीली गेंदें हैं। हर तस्वीर के लिए तय कीजिए कि डिब्बे में लाल गेंदें ज़्यादा हैं या नीली।',
-  payNote: (cur, p) => `इस भाग में हर सही जवाब पर आपको ${cur}${p} मिलेंगे।`,
+  payNote: (cur, p) => `अगर यह भाग भुगतान के लिए चुना गया, तो हर सही जवाब पर आपको ${cur}${p} मिलेंगे।`,
   wmNote: (cur, b) => `! याददाश्त का काम: अगली तस्वीरें देखते समय आपको एक संख्या याद रखनी है। बाद में उसे टाइप करना होगा। जो संख्या बिल्कुल सही टाइप होगी, उस पर ${cur}${b} मिलेंगे।`,
   soundNote: 'इस भाग में हेडफ़ोन में कभी-कभी छोटी आवाज़ें आ सकती हैं। उन्हें सुनकर आपको कुछ करने की ज़रूरत नहीं है।',
   switchNote: 'इस भाग में ऊपर के 10 डिब्बों की कतार एक तस्वीर से दूसरी तस्वीर में बदल सकती है, इसलिए हर बार उसे देखिए।',
@@ -455,7 +457,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   /* executive-function battery (DRAFT) */
   efTitle: 'दो छोटे खेल',
   efText: 'मुख्य खेल से पहले आप याददाश्त और ध्यान के दो छोटे खेल खेलेंगे। हर खेल में पहले अभ्यास होगा।',
-  efNote: 'इन दो खेलों से आपको मिलने वाले पैसे नहीं बदलते।',
+  efNote: (cur, p) => `इन दो खेलों में सही जवाबों पर पैसे मिलते हैं। अंत में संयोग से एक ब्लॉक चुना जाएगा, और उस ब्लॉक में हर सही जवाब पर आपको ${cur}${p} मिलेंगे। इसलिए हर ब्लॉक में पूरी कोशिश कीजिए।`,
   efDone: 'शाबाश। अब मुख्य खेल।',
   cbTitle: 'ब्लॉक वाला खेल',
   cbText: 'कुछ ब्लॉक एक के बाद एक चमकेंगे। ध्यान से देखिए।',
@@ -577,7 +579,19 @@ function makeZip(files) {
   return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
 }
 
-/* pay, computed from the recorded rows (the single source of truth) */
+/* Pay, computed from the recorded rows (the single source of truth). Show-up fee + ONE executive-function test block picked at random
+   (efPayPerCorrect per correct answer) + ONE information-task section picked at random (its rate per correct answer, plus the memory bonus).
+   Both draws use the session seed, so the same session always gives the same draw; the draw is only among blocks/sections that were played. */
+function efPayment(rec) {
+  const E = rec.ef, per = (rec.config.ef && rec.config.ef.payPerCorrect) || 0; if (!E) return { block: null, blocks: [], pay: 0 };
+  const blocks = [], add = (key, label, rows) => { if (rows.length) blocks.push({ key, label, n: rows.length, correct: rows.reduce((a, x) => a + x.correct, 0) }); };
+  const cs = E.corsi.filter(x => x.phase === 'test' && x.attempt === E.attempts.corsi), hf = E.hf.filter(x => x.phase === 'test' && x.attempt === E.attempts.hf);
+  ['forward', 'backward'].forEach(d => add('corsi_' + d, 'Corsi blocks, ' + d, cs.filter(x => x.direction === d)));
+  [['congruent', 'Hearts block'], ['incongruent', 'Flowers block'], ['mixed', 'Mixed hearts and flowers block']].forEach(([b, l]) => add('hf_' + b, l, hf.filter(x => x.block === b)));
+  if (!blocks.length) return { block: null, blocks, pay: 0 };
+  const r = mulberry32((((rec.seed || 0) >>> 0) ^ hashStr('pay_ef')) >>> 0), block = blocks[Math.floor(r() * blocks.length)];
+  return { block, blocks, per, pay: block.correct * per };
+}
 function computePayment(rec) {
   const cfg = rec.config, secs = {};
   rec.trials.filter(t => !t.practice).forEach(t => {
@@ -588,7 +602,15 @@ function computePayment(rec) {
   rec.memory.forEach(m => { const s = secs[m.section_position]; if (!s) return; s.mem_n++; s.mem_correct += m.correct; });
   const rows = Object.values(secs).sort((a, b) => a.position - b.position).map(s => ({ pid: rec.pid, ...s,
     earned_answers: s.correct * s.pay, earned_memory: s.mem_correct * cfg.wmBonus, earned_total: s.correct * s.pay + s.mem_correct * cfg.wmBonus }));
-  return { rows, total: rows.reduce((a, r) => a + r.earned_total, 0) };
+  const full = rows.filter(r => r.n_done >= r.n_planned), pool = full.length ? full : rows;
+  const rs = mulberry32((((rec.seed || 0) >>> 0) ^ hashStr('pay_section')) >>> 0), section = pool.length ? pool[Math.floor(rs() * pool.length)] : null;
+  rows.forEach(r => { r.selected_for_pay = section && r.position === section.position ? 1 : 0; r.paid_total = r.selected_for_pay ? r.earned_total : 0; });
+  const ef = efPayment(rec), showUp = cfg.showUpFee || 0;
+  return { rows, section, ef, showUp, total: showUp + ef.pay + (section ? section.earned_total : 0) };
+}
+function payCols(r) {
+  const p = computePayment(r);
+  return { total_payment: p.total, payment_showup: p.showUp, payment_ef: p.ef.pay, ef_block_paid: p.ef.block ? p.ef.block.key : '', payment_section: p.section ? p.section.earned_total : 0, section_paid_position: p.section ? p.section.position : '' };
 }
 /** One flat row of executive-function scores per session (only the latest attempt of each task counts; earlier attempts stay in ef_*.csv). */
 function efSummary(r) {
@@ -629,7 +651,7 @@ function filesFor(recs, combined) {
   f.push({ name: 'sections_and_payment.csv', text: toCSV(recs.flatMap(r => computePayment(r).rows)) });
   f.push({ name: 'sessions.csv', text: toCSV(recs.map(r => ({ pid: r.pid, centre: r.centre, group: r.group, tablet: r.tablet, language_start: r.languageLog[0] ? r.languageLog[0].to : '', language_end: r.language,
     language_switches: Math.max(0, r.languageLog.length - 1), started_at: r.startedAt, finished_at: r.finishedAt || '', stopped_early: r.stoppedEarly ? 1 : 0, colour_check_failed: r.colourCheckFailed ? 1 : 0,
-    resumes: r.resumes.length, red_button_left: r.redButtonLeft ? 1 : 0, seed: r.seed, section_order: (r.sectionOrder || []).join('|'), total_payment: computePayment(r).total, app_version: r.appVersion, demo: r.demo ? 1 : 0, dev: r.dev ? 1 : 0,
+    resumes: r.resumes.length, red_button_left: r.redButtonLeft ? 1 : 0, seed: r.seed, section_order: (r.sectionOrder || []).join('|'), ...payCols(r), app_version: r.appVersion, demo: r.demo ? 1 : 0, dev: r.dev ? 1 : 0,
     ...efSummary(r) }))) });
   f.push({ name: combined ? 'sessions.json' : 'session.json', text: JSON.stringify(combined ? recs : recs[0], null, 2) });
   return f.filter(x => x.text);
@@ -1161,7 +1183,7 @@ async function runEF(startK = 0, resumed = false) {
   try {
     if (!resumed) {
       DATA.progress = { stage: 'ef', idx: 0 }; save();
-      await efInfo(tok, () => `${topBar('', true, true)}<h1>${T.efTitle}</h1><p>${T.efText}</p><div class="note blue">${T.efNote}</div><button class="btn" id="go">${T.cont}</button>`);
+      await efInfo(tok, () => `${topBar('', true, true)}<h1>${T.efTitle}</h1><p>${T.efText}</p><div class="note amber">${T.efNote(cur, CONFIG.ef.payPerCorrect)}</div><button class="btn" id="go">${T.cont}</button>`);
     }
     for (let k = startK; k < E.order.length; k++) {
       DATA.progress = { stage: 'ef', idx: k }; save();
@@ -1549,19 +1571,25 @@ function screenDone() {
 }
 /** Researcher only (PIN). The participant never sees earnings or per-section counts; pay after the outtake form. */
 function screenPayout() {
-  const pay = computePayment(DATA);
-  const rows = pay.rows.map(r => `<tr class="sec"><td>${T.doneSec(r.position, T.condTitle[r.condition])}<br><span class="small" style="color:#6B7280">${T.doneAns(r.correct, r.n_done, cur, r.pay)}</span></td><td class="r">${cur}${r.earned_answers}</td></tr>` +
-    (r.condition === 'wm' ? `<tr class="sub"><td>${T.doneMem(r.mem_correct, r.mem_n, cur, DATA.config.wmBonus)}</td><td class="r">${cur}${r.earned_memory}</td></tr>` : '')).join('');
+  const pay = computePayment(DATA), sec = pay.section, ef = pay.ef, line = (a, b, strong) => `<tr class="${strong ? 'total' : 'sec'}"><td>${a}</td><td class="r">${b}</td></tr>`;
+  const names = { baseline: 'Red or blue', wm: 'Memory', sound: 'Noise', switch: 'Changing priors' };
+  let rows = line('Visit fee', `${cur}${pay.showUp}`);
+  rows += ef.block ? line(`Executive-function tasks: <b>${esc(ef.block.label)}</b> picked by chance<br><span class="small" style="color:#6B7280">${ef.block.correct} of ${ef.block.n} correct × ${cur}${ef.per}</span>`, `${cur}${ef.pay}`) : line('Executive-function tasks: nothing played', `${cur}0`);
+  if (sec) {
+    rows += line(`Information task: <b>Section ${sec.position} (${names[sec.condition] || sec.condition})</b> picked by chance<br><span class="small" style="color:#6B7280">${sec.correct} of ${sec.n_done} correct × ${cur}${sec.pay}</span>`, `${cur}${sec.earned_answers}`);
+    if (sec.condition === 'wm') rows += line(`<span class="small" style="color:#6B7280">Numbers remembered exactly: ${sec.mem_correct} of ${sec.mem_n} × ${cur}${DATA.config.wmBonus}</span>`, `${cur}${sec.earned_memory}`);
+  } else rows += line('Information task: nothing played', `${cur}0`);
+  rows += line('Total to pay', `${cur}${pay.total}`, true);
+  const ref = pay.rows.map(r => `<tr><td>Section ${r.position} · ${names[r.condition] || r.condition}${r.dose ? ' (' + esc(r.dose) + ')' : ''}${r.selected_for_pay ? ' <b>(paid)</b>' : ''}</td><td class="r">${r.correct} / ${r.n_done}${r.condition === 'wm' ? ` · memory ${r.mem_correct}/${r.mem_n}` : ''}</td></tr>`).join('');
   show(`${topBar('', false, false)}<div class="card"><h2>Payout (researcher only)</h2>
-    <p>Do not show this to the participant. Pay after the outtake form, then enter the amount in the outtake form.</p><table class="sum">${rows}
-    <tr class="total"><td>${T.doneTotal}</td><td class="r">${cur}${pay.total}</td></tr></table></div>
+    <p>Do not show this to the participant. Pay after the outtake form, then enter the total in the outtake form.</p><table class="sum">${rows}</table></div>
+    <div class="card"><h2>Correct answers per section (not paid, for explaining)</h2><table class="sum">${ref}</table></div>
     <div class="rlink"><button class="btn secondary small" id="dl">Researcher: save session file (.zip)</button> <button class="btn secondary small" id="up">Upload to Dropbox</button> <button class="stop" id="pn">Researcher panel</button> <button class="stop" id="bk">Back to participant screen</button><div class="small" id="saved">${DATA.exportedAt ? 'Saved ' + DATA.exportedAt.slice(0, 16).replace('T', ' ') + ' UTC' : ''}</div></div>`);
   document.getElementById('dl').onclick = async () => { const t = await exportRecs([DATA], `${DATA.pid}_${DATA.startedAt.slice(0, 16).replace(/[:T]/g, '-')}`); document.getElementById('saved').textContent = 'Saved ' + t.slice(0, 16).replace('T', ' ') + ' UTC'; };
   document.getElementById('up').onclick = () => uploadPending(m => { document.getElementById('saved').textContent = m; });
   document.getElementById('pn').onclick = screenPanel;
   document.getElementById('bk').onclick = screenDone;
 }
-
 
 /* ---------------- DEV jump menu (only with ?dev=1) ---------------- */
 function devJump(fn, label) {
