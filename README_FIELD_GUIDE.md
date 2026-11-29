@@ -1,0 +1,64 @@
+# Toy Box Game: field guide
+
+One folder = the whole app. Nothing is ever sent anywhere by the app. Data stays on each tablet until you export it.
+
+## 1. One-time setup (needs wifi, do it at home)
+
+1. **Put the folder online once.** Easiest: drag the whole folder onto Netlify Drop (app.netlify.com/drop) and note the web address it gives you. GitHub Pages also works. The address only serves the app and the prompt audio. No participant data ever goes there. Keep the address private (anyone with it could open the game).
+2. **On every tablet, on wifi, in Chrome:** open that address. Wait until the ID screen appears, then choose Chrome's menu → *Install app* / *Add to Home screen*. Open the app from the new home-screen icon once.
+3. **Check:** tap *Researcher* (bottom of the ID screen), PIN, then look at the top line: it should say `persistent: yes`. Tap *Check audio files* to see which recordings are present.
+4. **Test it offline:** switch the tablet to airplane mode, close the app, reopen it from the icon. It must open. Run `?demo=1` (add it to the address in a Chrome tab, not the icon) for a 5-minute dry run.
+
+## 2. Before fieldwork
+
+- **Change the researcher PIN** (default 2468): ask Claude, or edit `researcherPin` near the top of `index.html`.
+- **Calibrate the noise:** with a sound-level meter at the headphones, the full-volume noise (65 dB condition) should read 65 dB, and the low one is exactly 20 dB quieter. If not, change `noise.rms` in `index.html`; keep tablet volume fixed.
+- **Noise type** (`noise.type`: white / pink / brown) is chosen in the pilot.
+- **Recordings:** put the prompt audio in `prompts/mr/` and `prompts/hi/` (and `prompts/en/` if wanted), named exactly as listed in `prompts/README.txt`. Until a file exists, the tablet reads the text aloud with computer speech. That is for testing only, and each rating row records how it was played (`played_how`).
+- **Translations:** Marathi and Hindi are first drafts and need a native-speaker check. Send the translator the `mr` and `hi` blocks in `index.html` (they are labelled). This now includes the new executive-function instructions (keys starting `ef`, `cb`, `hf`).
+- After ANY change: bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` (same date string), re-upload, then open the app once on wifi on every tablet.
+
+## 3. Running a session
+
+Session flow: ID screen → headphones → colour check → **executive-function battery (Corsi blocks + Hearts & Flowers, unpaid, random order)** → practice and comprehension checks → 16 paid sections of 25 pictures (rest breaks only; **no feedback of any kind after a section**; a progress bar at the top shows overall progress) → hold screen → prompt ratings → thank-you screen. The participant never sees her earnings on the tablet.
+
+1. ID screen: participant ID, ICDS centre code, session group code, language → *Start*.
+2. The participant does everything up to the *Please wait* screen. Language can be switched on most screens with the buttons at the top.
+3. When the researcher is ready for the rating exercise: *Researcher* link → PIN → it continues.
+4. The final screen only thanks the participant and asks her to call the researcher. Run the outtake form with her first. Then tap *Researcher* → PIN: the **payout screen** (researcher only) shows the total and the correct count per section. Pay from it, enter the amount in the outtake form (`payment_given_lab`), and tap **Researcher: save session file (.zip)**. Do not show the payout screen to the participant.
+5. *Researcher* → PIN → *Start next participant*.
+
+**If a tablet crashes or the page reloads:** open the app, enter the same ID. It offers *Resume this session*. It continues from the last answered picture. (A memory number that was on screen is shown again and that memory row is marked `resumed=1`; exclude or flag those in analysis.) If the crash happened inside Corsi or Hearts & Flowers, that task restarts from its beginning with the same sequences; `attempt` in `ef_corsi.csv` / `ef_hf.csv` counts the restarts and the scores in `sessions.csv` use the latest attempt only.
+
+**Stopping early:** *Stop session* (small link, top right). The participant keeps what they earned; the thank-you screen appears and the payout is available behind the PIN as above.
+
+## 4. Executive-function battery (new)
+
+Purpose: person-level measures of the stress → executive-function link, collected before the information-acquisition task. About 10 minutes, unpaid, tasks in random (seeded) order.
+
+- **Corsi blocks** (visuospatial working memory). Nine blocks light up one at a time; the participant taps them in the same order (forward) and then in reverse (backward). Two practice rounds with feedback per direction. Test spans start at 2 and go up to 9, two rounds per span; a direction ends when both rounds at a span are wrong. Scores: span (longest span passed), number correct, total score (span × number correct).
+- **Hearts & Flowers** (inhibition and cognitive flexibility; Davidson et al. 2006). Hearts block: tap the button on the SAME side as the picture. Flowers block: tap the OPPOSITE side. Mixed block: both rules alternate. Practice with feedback before each block; under 75% correct repeats the practice once, then the participant is told to call the researcher. Scores are accuracy-based because reaction-time difference scores are unreliable.
+  - Inhibition cost = hearts accuracy − flowers accuracy.
+  - Mixing cost = pure-block accuracy − accuracy on repeat trials in the mixed block.
+  - Switch cost = repeat − switch trials inside the mixed block.
+  - RT versions are also given (correct trials, RT ≥ 200 ms).
+- Stimuli are grey, amber and dark grey (never red or blue), so they do not interfere with the colour check or the main task.
+- Knobs in `CONFIG.ef`: `corsi.directions` (e.g. `['backward']` saves about 2 minutes), `corsi.maxSpan`, `hf.nCongruent / nIncongruent / nMixed`, `hf.respWindowMs`, `hf.minPracticeAcc`.
+- **Ethics:** this adds two tasks and about 10 minutes, so it needs a v10 amendment. Corsi and Hearts & Flowers involve no deception and no payment.
+
+## 5. Getting the data off the tablets
+
+- Each saved zip goes to the tablet's *Downloads* folder. The Researcher panel lists every session on the tablet with an *Exported* column (red NO = not yet exported) and can export *all not-yet-exported* sessions as one zip.
+- At home: copy the zips off (USB cable, or upload from the tablet over your home wifi to your own cloud storage).
+- **Only delete sessions from a tablet after the zip is safely copied elsewhere.** The panel's delete button only removes sessions already exported. Do **not** clear Chrome's site data or uninstall the app. That erases unexported data.
+
+Each zip contains: `trials.csv` (one row per picture), `memory.csv`, `ratings.csv`, `ef_corsi.csv` (one row per Corsi round, practice and test), `ef_hf.csv` (one row per Hearts & Flowers trial, practice and test), `checks.csv` (colour and comprehension checks), `sections_and_payment.csv` (per-section accuracy and pay), `sessions.csv` (one row per session, now including the executive-function scores: `corsi_forward_span`, `corsi_backward_span`, `hf_inhibition_acc_cost`, `hf_mixing_acc_cost`, `hf_switch_acc_cost`, and the RT versions), and `session.json` (everything). Open the memory CSV with digits imported as *text*, or leading zeros (e.g. 012) are lost in Excel.
+
+## 6. Notes for the ethics description (v9, to become v10)
+
+- The app now stores an optional **tablet label** (a study code you type in the Researcher panel). Leave blank if you want no device-level code at all.
+- No device identifiers, user-agent or audio are stored. The researcher PIN is not saved in the data.
+- Practice includes comprehension checks on the box row and on the question, with the explanation shown after a wrong answer and "call the researcher" after two wrong tries.
+- The payout screen is researcher-only (PIN). It lists every section with its correct count, rate and amount (memory bonus on its own line). The participant is told on the practice screen that she will be paid at the end of the visit, after a few last questions.
+- Sections have 25 pictures. In memory sections the pictures are split into two blocks (12 and 13) with one number each. There is no feedback after a section; practice pictures still show right/wrong.
+- **v10:** executive-function battery (Corsi blocks, Hearts & Flowers) added before the practice, about 10 minutes, unpaid.

@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2563EB">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<title>Toy Box Game</title>
+<style>
+  :root {
+    --bg: #F3F4F6; --card: #FFFFFF; --ink: #111827; --muted: #4B5563; --light: #9CA3AF;
+    --blue: #2563EB; --blue-bg: #EFF6FF; --blue-bd: #BFDBFE; --blue-tx: #1D4ED8;
+    --amb-bg: #FFFBEB; --amb-bd: #FDE68A; --amb-tx: #92400E;
+    --grn-bg: #ECFDF5; --grn-bd: #A7F3D0; --grn-tx: #065F46;
+    --red-bg: #FEF2F2; --red-bd: #FECACA; --red-tx: #991B1B;
+    --dark: #374151; --border: #D1D5DB;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif; }
+  body { user-select: none; -webkit-user-select: none; touch-action: manipulation; overscroll-behavior: none; }
+  #app { max-width: 720px; margin: 0 auto; padding: 16px; min-height: 100vh; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--light); font-size: 13px; margin-bottom: 8px; min-height: 28px; }
+  .stop { background: none; border: none; color: var(--light); font-size: 12px; text-decoration: underline; padding: 6px; cursor: pointer; }
+  .langs { display: flex; gap: 4px; }
+  .langs button { background: #fff; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; font-size: 12px; padding: 4px 10px; cursor: pointer; }
+  .langs button.on { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-tx); font-weight: 700; }
+  h1 { font-size: 24px; margin: 8px 0 12px; }
+  h2 { font-size: 20px; margin: 8px 0 10px; }
+  p { font-size: 16px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+  .note { border-radius: 10px; padding: 12px 14px; font-weight: 600; font-size: 15px; line-height: 1.45; margin-bottom: 12px; border: 1px solid; }
+  .note.blue { background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue-tx); }
+  .note.amber { background: var(--amb-bg); border-color: var(--amb-bd); color: var(--amb-tx); }
+  .note.green { background: var(--grn-bg); border-color: var(--grn-bd); color: var(--grn-tx); }
+  .note.red { background: var(--red-bg); border-color: var(--red-bd); color: var(--red-tx); }
+  .pill { display: inline-block; background: var(--blue-bg); border: 1px solid var(--blue-bd); color: var(--blue-tx);
+    font-weight: 700; font-size: 12px; border-radius: 999px; padding: 4px 12px; letter-spacing: .04em; }
+  button.btn { display: block; width: 100%; border: none; border-radius: 10px; padding: 15px; font-size: 18px; font-weight: 700;
+    background: var(--blue); color: #fff; margin-top: 10px; cursor: pointer; }
+  button.btn.secondary { background: #fff; color: var(--blue); border: 2px solid var(--blue); }
+  button.btn.dark { background: var(--dark); }
+  button.btn.small { font-size: 14px; padding: 8px 12px; width: auto; display: inline-block; margin: 0; }
+  button.btn:disabled { background: #E5E7EB; color: var(--light); border-color: #E5E7EB; cursor: default; }
+  .row { display: flex; gap: 12px; }
+  .row > * { flex: 1; }
+  input.text, select.text { width: 100%; font-size: 20px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; user-select: text; -webkit-user-select: text; }
+  .lab { font-weight: 600; margin: 12px 0 6px; font-size: 14px; color: var(--muted); }
+  .progress { height: 5px; background: #E5E7EB; border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
+  .progress > div { height: 100%; background: var(--blue); }
+  .prior { background: var(--blue-bg); border: 1px solid var(--blue-bd); border-radius: 10px; padding: 8px 12px 10px; margin-bottom: 10px; }
+  .prior .lbl { text-align: center; font-size: 11px; font-weight: 700; color: var(--blue-tx); letter-spacing: .03em; margin-bottom: 6px; }
+  .prior .boxicons { display: flex; justify-content: center; gap: 5px; }
+  .prior .split { text-align: center; font-weight: 700; font-size: 14px; color: var(--ink); margin-top: 6px; }
+  .prior .split .r { color: #C62828; } .prior .split .b { color: #1565C0; }
+  .stim { background: #fff; border: 1px solid var(--border); border-radius: 12px; }
+  .stim svg { display: block; width: 100%; height: auto; max-height: 44vh; }
+  .question { text-align: center; font-weight: 700; font-size: 18px; margin: 14px 0 4px; line-height: 1.35; }
+  button.btn.choice { background: #fff; color: var(--ink); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 10px; }
+  button.btn.choice .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; flex: none; }
+  button.btn.choice:disabled { background: #F9FAFB; color: var(--light); }
+  button.btn.opt { background: #fff; color: var(--ink); border: 2px solid var(--border); text-align: left; font-weight: 600; font-size: 17px; }
+  .scene { background: #fff; border: 1px solid var(--border); border-radius: 12px; margin: 4px 0 12px; }
+  .scene svg { display: block; width: 100%; height: auto; max-height: 30vh; }
+  .scale5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+  .scale5 button { background: #fff; border: 3px solid var(--border); border-radius: 12px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; font-size: 22px; font-weight: 700; color: var(--ink); }
+  .scale5 button .sw { width: 80%; max-width: 64px; height: 52px; border-radius: 10px; display: block; }
+  .scale5 button.sel { border-color: var(--blue); background: var(--blue-bg); }
+  .rateanch { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; font-weight: 600; color: var(--muted); margin: 8px 2px 0; }
+  .digits { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 40px; font-weight: 800; letter-spacing: .25em; text-align: center;
+    background: var(--blue-bg); border: 1px solid var(--blue-bd); border-radius: 12px; padding: 22px 8px; margin: 12px 0; }
+  .boxes { display: flex; justify-content: center; gap: 8px; margin: 10px 0 16px; }
+  .boxes div { width: 44px; height: 54px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+    font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto; }
+  .keypad button { font-size: 22px; padding: 14px 0; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+  .keypad button.ok { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 700; }
+  .timer { font-size: 44px; font-weight: 800; text-align: center; margin: 12px 0; }
+  table.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.sum td { padding: 6px 4px; color: var(--muted); vertical-align: top; }
+  table.sum td.r { text-align: right; color: var(--ink); font-weight: 700; white-space: nowrap; }
+  table.sum tr.sub td { padding-top: 0; font-size: 13px; }
+  table.sum tr.total td { border-top: 2px solid #E5E7EB; color: var(--ink); font-weight: 800; font-size: 18px; padding-top: 10px; }
+  table.sum tr.sec td { border-top: 1px solid #F3F4F6; }
+  table.panel { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.panel th, table.panel td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #E5E7EB; color: var(--ink); }
+  .fb { text-align: center; font-weight: 700; font-size: 18px; padding: 12px; border-radius: 10px; margin-top: 10px; }
+  .fb.ok { background: var(--grn-bg); color: var(--grn-tx); }
+  .fb.no { background: var(--amb-bg); color: var(--amb-tx); }
+  .swatches { display: flex; justify-content: space-around; margin: 20px 0; }
+  .swatches button { width: 110px; height: 110px; border-radius: 50%; border: none; cursor: pointer; }
+  .small { font-size: 12px; color: var(--light); }
+  .err { color: var(--red-tx); font-weight: 600; font-size: 14px; min-height: 18px; margin: 8px 0 0; }
+  .rlink { text-align: center; margin-top: 10px; }
+  #savebanner { position: fixed; top: 0; left: 0; right: 0; background: #B91C1C; color: #fff; font-weight: 700; text-align: center; padding: 10px; z-index: 50; font-size: 15px; }
+  #savebanner[hidden] { display: none; }
+  /* executive-function battery */
+  .corsi svg { display: block; width: 100%; height: auto; max-height: 56vh; touch-action: manipulation; }
+  .corsi h2 { text-align: center; min-height: 28px; }
+  .corsi .cnt { text-align: center; font-size: 22px; letter-spacing: .2em; color: var(--muted); margin-top: 8px; min-height: 30px; }
+  .hf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .hfcell { background: #fff; border: 1px solid var(--border); border-radius: 12px; height: 30vh; min-height: 150px; max-height: 240px; display: flex; align-items: center; justify-content: center; }
+  .hfcell svg { width: 60%; max-width: 120px; height: auto; }
+  .hfbtn { display: flex; align-items: center; justify-content: center; height: 96px; border: 2px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; padding: 0; }
+  .hfbtn .dot { width: 30px; height: 30px; border-radius: 50%; background: #374151; display: inline-block; }
+  .hfbtn .tick { margin-left: 10px; font-size: 26px; font-weight: 800; color: var(--grn-tx); }
+  .hfbtn.hl { border-color: var(--blue); background: var(--blue-bg); }
+  .hfbtn:disabled { background: #F9FAFB; cursor: default; }
+  .hf.demo { margin: 6px 0 14px; }
+  .hf.demo .hfcell { height: 96px; min-height: 0; }
+  .hf.demo .hfcell svg { width: auto; height: 70px; }
+  .hf.demo .hfbtn { height: 52px; cursor: default; }
+</style>
+</head>
+<body>
+<div id="savebanner" hidden>DATA COULD NOT BE SAVED ON THIS TABLET. Tell the researcher now.</div>
+<div id="app"></div>
+<script>
+'use strict';
+/* =====================================================================
+   TOY BOX TASK (SDSC, red/blue balls) - field build, matches study description v9 (+ EF battery, pending v10 amendment)
+   Each picture: a toy box of 100 red and blue balls. Question: "Does this toy box
+   have more red balls or more blue balls?" (More red / More blue; left-right order
+   fixed per participant and counterbalanced). Prior: a row of 10 small boxes
+   (e.g. 3 red + 7 blue = "out of every 10 boxes here, 3 have more red, 7 more blue");
+   the box shown is drawn at random WITHOUT replacement from a set of 10 with exactly
+   that mix, so the prior is literally true.
+
+   SESSION: ID/centre/group > headphones > colour check >
+   EXECUTIVE-FUNCTION BATTERY (Corsi blocks forward + backward, Hearts & Flowers; ~10 min, unpaid, random order) >
+   practice intro + 2 comprehension checks > 20 unpaid practice > 16 sections x 25 pictures (random order,
+   2 min rest after section 8) > researcher hold screen > 24 audio prompts rated 1-5
+   (unpaid) > payout screen with per-section breakdown.
+   Everything is stored on the tablet (IndexedDB), survives crashes and can be resumed
+   (a crash inside the EF battery restarts the task it happened in; the earlier attempt is kept and flagged).
+   Export = one .zip per session (or all sessions) from the last screen or the
+   Researcher panel. Nothing is ever sent over the internet by this app.
+
+   URL options:  ?dev=1 (testing: jump menu to any section/task)  ?demo=1 (short sections/breaks/EF tasks, 3 rating prompts)  ?lang=en|mr|hi
+                 ?seed=N  ?redleft=1|0
+   ===================================================================== */
+
+const APP_VERSION = '2026-11-29.3';   // bump together with CACHE in sw.js when you change anything
+const params = new URLSearchParams(location.search);
+const DEMO = params.get('demo') === '1';
+const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
+
+const CONFIG = {
+  nBalls: 100,
+  nMajority: 55,            // majority colour count (55 vs 45); set from pilot (separately for grouped/mixed if needed - see majorityBy)
+  majorityBy: { clustered: 55, scattered: 55 }, // per-arrangement majority count; v9: set separately in the pilot
+  clusterNoise: 0.18,       // how loosely colours are grouped (0 = perfectly split left/right)
+  ball: { radius: 6.2, gap: 3 }, // px in the 360-wide drawing; balls never overlap
+  priors: [3, 5, 7],        // out of every 10 boxes, how many have more red balls
+  showChild: false,         // v9: grey child figure removed
+  trialsPerSection: DEMO ? 6 : 25,
+  miniBlock: DEMO ? 3 : 6,  // grouped / mixed presented in runs of this length (12 + 12 per section)
+  priorRun: DEMO ? 2 : 8,   // blocked sections: prior stays the same for this many pictures
+  practiceTrials: DEMO ? 4 : 20,
+  practiceMiniBlock: DEMO ? 2 : 5,
+  payLow: 1, payHigh: 4,    // rupees per correct answer
+  currency: '₹',
+  design: [
+    { cond: 'baseline', dose: 'none', reps: 2 },
+    { cond: 'wm',     dose: 'low', reps: 1 }, { cond: 'wm',     dose: 'high', reps: 1 },
+    { cond: 'sound',  dose: 'low', reps: 1 }, { cond: 'sound',  dose: 'high', reps: 1 },
+    { cond: 'switch', dose: 'low', reps: 1 }, { cond: 'switch', dose: 'high', reps: 1 },
+  ],
+  // dose values: memory = digits; sound = target level in dB at the headphones; switch = prior stays for N pictures
+  doses: { wm: { low: 3, high: 7 }, sound: { low: 45, high: 65 }, switch: { low: DEMO ? 2 : 4, high: 1 } },
+  // Noise is synthesised on the tablet (no audio files). Calibrate with a sound-level meter at the headphones:
+  // gain 1 should read 65 dB; 0.1 is exactly 20 dB lower (45 dB). If 1 does not read 65, change noise.rms until it does.
+  noise: { type: 'pink',     // 'white' | 'pink' | 'brown' - chosen in the pilot
+           durationMs: [1000, 2000], fadeInMs: 400, fadeOutMs: 250, rms: 0.12 },
+  soundGain: { low: 0.1, high: 1 },
+  wmBlocks: DEMO ? 1 : 2,   // memory numbers per section: the section's pictures are split into this many near-equal blocks (12 + 13 for 25)
+  wmBonus: 5,               // rupees per number recalled exactly
+  soundShare: 1 / 3,        // share of pictures with noise in noise sections
+  soundOnsetMs: [300, 2500],// noise starts at a random time in this window after the picture appears
+  restSec: DEMO ? 3 : 60, midRestSec: DEMO ? 5 : 120,
+  nRatingPrompts: DEMO ? 3 : 24,
+  exampleText: 'Point to one thing that is blue.', // example on the rating intro screen (not one of the 24); also record prompts/<lang>/example.mp3
+  practiceFeedbackMs: 1400,
+  interTrialMs: 350,
+  researcherPin: '2468',    // CHANGE THIS before fieldwork. Opens the hold screen and the researcher panel.
+  translationStatus: { mr: 'DRAFT - needs translator review', hi: 'DRAFT - needs translator review' },
+  colors: { red: '#E24B4A', blue: '#378ADD', figure: '#9CA3AF', line: '#6B7280' },
+  // Executive-function battery: person-level measures (WM capacity, inhibition, flexibility) for the stress -> EF link.
+  // Unpaid, run once before the practice. Stimuli avoid red/blue. Total about 10 minutes.
+  ef: {
+    corsi: { directions: ['forward', 'backward'],   // use ['backward'] to save about 2 minutes
+             startSpan: 2, maxSpan: DEMO ? 3 : 9, trialsPerSpan: DEMO ? 1 : 2, practiceSpan: 2, showMs: 900, gapMs: 300 },
+    hf: { nCongruent: DEMO ? 4 : 16, nIncongruent: DEMO ? 4 : 16, nMixed: DEMO ? 8 : 40,   // counts must be multiples of 4
+          practiceN: 4, practiceMixedN: DEMO ? 4 : 8, minPracticeAcc: 0.75, respWindowMs: 2500, isiMs: 500, feedbackMs: 1100 },
+  },
+};
+const LANGS = ['en', 'mr', 'hi'];
+const LANG_NAMES = { en: 'English', mr: 'मराठी', hi: 'हिन्दी' };
+
+/* Researcher-facing text (English only, not translated). */
+const R = {
+  pid: 'Participant ID', centre: 'ICDS centre code', group: 'Session group code', language: 'Participant language',
+  start: 'Start', researcher: 'Researcher', needAll: 'Please fill in the participant ID, centre code and group code.',
+  existsTitle: 'This ID already has a saved session on this tablet',
+  resume: 'Resume this session', startNew: 'Start a NEW session with this ID (the old one stays saved)', back: 'Back',
+  pinTitle: 'Researcher PIN', pinWrong: 'Wrong PIN', cancel: 'Cancel',
+  noResume: 'This session cannot be resumed (it finished, or it was made with a different app version).',
+};
+
+/* Participant-facing text. English is the reference; Marathi and Hindi are DRAFTS pending translator review. */
+const STRINGS = {
+en: {
+  title: 'Toy Box Game', cont: 'Continue', begin: 'Begin Section', ready: "I'm ready",
+  moreRed: 'More red', moreBlue: 'More blue',
+  hpTitle: 'Put on your headphones',
+  hpText: 'Please wear the headphones for the whole session. In some sections you will hear short noises through the headphones. You do not need to do anything when you hear them.',
+  hpNote: 'Tap "Play sample noise". If it is uncomfortably loud, tell the researcher.',
+  hpPlay: '▶  Play sample noise', hpOk: 'The sound is comfortable',
+  ccTitle: 'Colour check', ccRed: 'Tap the RED ball', ccBlue: 'Tap the BLUE ball',
+  ccFail: 'Thank you. This task needs telling red and blue apart easily, so we will stop here. Please call the researcher.',
+  practiceTitle: 'Practice',
+  practiceText: 'Each picture shows a toy box with 100 red and blue balls. Look at the box and decide: does it have more red balls or more blue balls?',
+  practiceText2: 'The row of 10 small boxes at the top tells you, out of every 10 boxes here, how many have more red balls and how many have more blue balls. The box in the picture is one of these, picked at random. For example:',
+  practiceText3: 'These practice pictures do not earn money.',
+  payLater: 'You will receive your payment at the end of the visit, after a few last questions.',
+  priorLbl: 'OUT OF EVERY 10 BOXES HERE',
+  priorSplit: (r, b) => `<span class="r">${r} have more red</span> &nbsp;·&nbsp; <span class="b">${b} have more blue</span>`,
+  chk1Q: 'Out of every 10 boxes here, how many have more RED balls?',
+  chk1Fix: 'Count the red boxes. In this row 7 boxes are red, so 7 of every 10 boxes have more red balls.',
+  chk2Q: 'You will be asked the same question on every picture. Which question is it?',
+  chk2Opts: ['Does the box have more red balls or more blue balls?', 'How many balls are in the box in total?', 'How many boxes are in the picture?'],
+  chk2Fix: 'The question is: does the box have more red balls or more blue balls?',
+  chkRight: 'Correct!', chkAgain: 'Try again', chkAsk: 'Please call the researcher.',
+  question: 'Does this toy box have more red balls or more blue balls?',
+  lookHint: 'Look at the box as long as you like.',
+  fbOk: 'Correct!', fbNo: 'Not this time.',
+  fbCounts: (r, b) => `This box had ${r} red and ${b} blue balls.`,
+  sectionPill: (k, n) => `SECTION ${k} OF ${n}`,
+  sectionOf: (k, n) => `Section ${k} of ${n}`,
+  condTitle: { baseline: 'Red or blue?', wm: 'Remember a number', sound: 'Background noise', switch: 'Changing pictures' },
+  condText: 'Each picture shows a toy box with 100 red and blue balls. For each picture, decide whether the box has more red balls or more blue balls.',
+  payNote: (cur, p) => `You earn ${cur}${p} for every correct answer in this section.`,
+  wmNote: (cur, b) => `! Memory task: you will be shown a number to remember while you look at the next pictures. You will be asked to type it in afterwards. Each number typed exactly right earns ${cur}${b}.`,
+  soundNote: 'In this section you may sometimes hear short noises through the headphones. You do not need to do anything when you hear them.',
+  switchNote: 'In this section the row of 10 boxes at the top can change from one picture to the next, so look at it each time.',
+  wmTitle: 'Remember this number',
+  wmText: n => `Keep it in mind while you look at the next ${n} pictures. You will then type it in.`,
+  wmHint: 'Take as much time as you need. Press "I\'m ready" when you have memorised it. Please do not write it down.',
+  recallTitle: 'Type the number',
+  recallText: 'Please type the number you were asked to remember before these pictures.',
+  del: 'Del', ok: 'OK',
+  fbTitle: k => `Section ${k} complete`,
+  fbIntro: 'Well done. Here is how you did in this section.',
+  fbCorrect: 'Correct answers', fbMem: 'Numbers remembered exactly',
+  fbLater: 'Your total payment will be shown at the end of the session.',
+  restTitle: 'Rest break',
+  restText: 'Please take a short break before the next section begins. You may take off the headphones.',
+  restLeft: 'TIME REMAINING', restWait: 'Waiting for timer…',
+  holdTitle: 'Please wait', holdText: 'The pictures are finished. Please wait until the researcher calls you.',
+  ratePill: 'Short exercise',
+  rateTitle: 'Listen and choose',
+  rateIntro: n => `You will hear ${n} short suggestions that a grown-up might make to a young child. They are the kind of suggestions found on activity cards.`,
+  rateIntro2: 'After each one, tap a colour and number to show <b>how hard it would be to tell whether a child understood it</b>. There are no right or wrong answers.',
+  rateNote: 'This exercise is part of the study. It does not change the money you receive.',
+  rateExample: '▶  Hear an example', rateBegin: 'Begin',
+  rateK: (k, n) => `Suggestion ${k} of ${n}`,
+  rateQ: 'How hard would it be to tell whether a child understood this?',
+  rateLo: 'Very easy to tell', rateHi: 'Very hard to tell',
+  ratePlay: '▶  Play again', rateNext: 'Next',
+  doneWait: 'Thank you for taking part! Please call the researcher. You will be paid at the end of your visit, after a few last questions.',
+  doneTitle: "You're done!", doneText: 'Thank you for taking part. Here is how your payment is made up.',
+  doneSec: (k, name) => `Section ${k} · ${name}`,
+  doneAns: (c, n, cur, p) => `${c} of ${n} correct × ${cur}${p}`,
+  doneMem: (c, n, cur, b) => `Numbers remembered exactly: ${c} of ${n} × ${cur}${b}`,
+  doneTotal: 'Total payment',
+  doneShow: 'Please show this screen to the researcher to collect your payment.',
+  stop: 'Stop session', stopConfirm: 'Stop the session now? The participant keeps everything earned so far.',
+  /* executive-function battery */
+  efTitle: 'Two short games',
+  efText: 'Before the main game you will play two short games about memory and attention. Each one starts with a practice.',
+  efNote: 'These two games do not change the money you receive.',
+  efDone: 'Well done. Now the main game.',
+  cbTitle: 'Block game',
+  cbText: 'Some blocks will light up one after another. Watch carefully.',
+  cbFwd: 'When they stop, tap the blocks in the SAME order.',
+  cbBwd: 'This time, tap the blocks in the REVERSE order. The block that lit up last is tapped first.',
+  cbPractice: 'First, two practice rounds.',
+  cbReal: 'Practice is over. Now the real game. The rounds get longer, and you will not be told if you were right.',
+  cbWatch: 'Watch…', cbTapF: 'Your turn: same order', cbTapB: 'Your turn: reverse order',
+  hfTitle: 'Hearts and flowers',
+  hfText: 'A picture will appear on the left or on the right. Tap a button as fast as you can, without making mistakes.',
+  hfHeart: 'HEART: tap the button on the SAME side as the heart.',
+  hfFlower: 'FLOWER: tap the button on the OPPOSITE side from the flower.',
+  hfMixed: 'Now hearts and flowers will both appear. Remember: heart = same side, flower = opposite side.',
+  hfAgain: 'Let us try the practice again.',
+  hfReal: 'Now the real game. You will not be told if you were right. Go as fast as you can.',
+  hfGo: 'Start',
+  hfFbHeart: 'Heart: tap the SAME side.', hfFbFlower: 'Flower: tap the OPPOSITE side.',
+},
+mr: { /* DRAFT Marathi - needs review by a native speaker */
+  title: 'खेळण्याच्या डब्याचा खेळ', cont: 'पुढे जा', begin: 'भाग सुरू करा', ready: 'मी तयार आहे',
+  moreRed: 'लाल जास्त', moreBlue: 'निळे जास्त',
+  hpTitle: 'हेडफोन लावा',
+  hpText: 'कृपया संपूर्ण वेळ हेडफोन लावून ठेवा. काही भागांमध्ये तुम्हाला हेडफोनमध्ये छोटे आवाज ऐकू येतील. ते ऐकून तुम्हाला काहीही करण्याची गरज नाही.',
+  hpNote: '"आवाज ऐका" दाबा. आवाज खूप मोठा वाटला तर संशोधकाला सांगा.',
+  hpPlay: '▶  आवाज ऐका', hpOk: 'आवाज ठीक आहे',
+  ccTitle: 'रंग तपासणी', ccRed: 'लाल चेंडूवर दाबा', ccBlue: 'निळ्या चेंडूवर दाबा',
+  ccFail: 'धन्यवाद. या खेळात लाल आणि निळा रंग सहज ओळखता येणे गरजेचे आहे, म्हणून आपण इथे थांबतो. कृपया संशोधकाला बोलवा.',
+  practiceTitle: 'सराव',
+  practiceText: 'प्रत्येक चित्रात खेळण्यांचा एक डबा आहे, त्यात 100 लाल आणि निळे चेंडू आहेत. डबा पाहा आणि ठरवा: त्यात लाल चेंडू जास्त आहेत की निळे चेंडू जास्त?',
+  practiceText2: 'वर 10 लहान डब्यांची एक रांग आहे. ती सांगते की इथे प्रत्येक 10 डब्यांपैकी किती डब्यांत लाल चेंडू जास्त आहेत आणि किती डब्यांत निळे चेंडू जास्त आहेत. चित्रातील डबा त्यांपैकीच एक आहे, तो न पाहता निवडलेला आहे. उदाहरण:',
+  practiceText3: 'या सरावाच्या चित्रांसाठी पैसे मिळत नाहीत.',
+  payLater: 'तुम्हाला पैसे भेटीच्या शेवटी, काही शेवटच्या प्रश्नांनंतर मिळतील.',
+  priorLbl: 'इथे प्रत्येक 10 डब्यांपैकी',
+  priorSplit: (r, b) => `<span class="r">${r} डब्यांत लाल जास्त</span> &nbsp;·&nbsp; <span class="b">${b} डब्यांत निळे जास्त</span>`,
+  chk1Q: 'इथे प्रत्येक 10 डब्यांपैकी किती डब्यांत लाल चेंडू जास्त आहेत?',
+  chk1Fix: 'लाल रंगाचे डबे मोजा. या रांगेत 7 डबे लाल आहेत, म्हणजे 7 डब्यांत लाल चेंडू जास्त आहेत.',
+  chk2Q: 'प्रत्येक चित्रात तुम्हाला हाच प्रश्न विचारला जाईल. तो कोणता?',
+  chk2Opts: ['डब्यात लाल चेंडू जास्त आहेत की निळे?', 'डब्यात एकूण किती चेंडू आहेत?', 'चित्रात किती डबे आहेत?'],
+  chk2Fix: 'बरोबर उत्तर: डब्यात लाल चेंडू जास्त आहेत की निळे?',
+  chkRight: 'बरोबर!', chkAgain: 'पुन्हा प्रयत्न करा', chkAsk: 'कृपया संशोधकाला बोलवा.',
+  question: 'या खेळण्याच्या डब्यात लाल चेंडू जास्त आहेत की निळे चेंडू जास्त?',
+  lookHint: 'हवा तितका वेळ डबा पाहा.',
+  fbOk: 'बरोबर!', fbNo: 'या वेळी नाही.',
+  fbCounts: (r, b) => `या डब्यात ${r} लाल आणि ${b} निळे चेंडू होते.`,
+  sectionPill: (k, n) => `भाग ${k} / ${n}`,
+  sectionOf: (k, n) => `भाग ${k} / ${n}`,
+  condTitle: { baseline: 'लाल की निळा?', wm: 'एक संख्या लक्षात ठेवा', sound: 'पार्श्वभूमीचे आवाज', switch: 'बदलणारी चित्रे' },
+  condText: 'प्रत्येक चित्रात खेळण्यांचा एक डबा आहे, त्यात 100 लाल आणि निळे चेंडू आहेत. प्रत्येक चित्रासाठी ठरवा की डब्यात लाल चेंडू जास्त आहेत की निळे.',
+  payNote: (cur, p) => `या भागात प्रत्येक बरोबर उत्तरासाठी तुम्हाला ${cur}${p} मिळतील.`,
+  wmNote: (cur, b) => `! स्मरणशक्तीचे काम: पुढची चित्रे पाहताना तुम्हाला एक संख्या लक्षात ठेवायची आहे. नंतर ती टाइप करायची आहे. अगदी बरोबर टाइप केलेल्या प्रत्येक संख्येसाठी ${cur}${b} मिळतील.`,
+  soundNote: 'या भागात हेडफोनमध्ये अधूनमधून छोटे आवाज येऊ शकतात. ते ऐकून तुम्हाला काहीही करायचे नाही.',
+  switchNote: 'या भागात वरची 10 डब्यांची रांग एका चित्रातून दुसऱ्या चित्रात बदलू शकते, म्हणून ती प्रत्येक वेळी पाहा.',
+  wmTitle: 'ही संख्या लक्षात ठेवा',
+  wmText: n => `पुढची ${n} चित्रे पाहताना ती लक्षात ठेवा. मग तुम्हाला ती टाइप करायची आहे.`,
+  wmHint: 'हवा तितका वेळ घ्या. लक्षात राहिली की "मी तयार आहे" दाबा. संख्या कुठे लिहू नका.',
+  recallTitle: 'संख्या टाइप करा',
+  recallText: 'या चित्रांआधी जी संख्या लक्षात ठेवायला सांगितली होती ती टाइप करा.',
+  del: 'पुसा', ok: 'ठीक आहे',
+  fbTitle: k => `भाग ${k} पूर्ण झाला`,
+  fbIntro: 'छान. या भागात तुमचा निकाल:',
+  fbCorrect: 'बरोबर उत्तरे', fbMem: 'अगदी बरोबर लक्षात ठेवलेल्या संख्या',
+  fbLater: 'तुमचे एकूण पैसे सत्राच्या शेवटी दाखवले जातील.',
+  restTitle: 'विश्रांती',
+  restText: 'पुढचा भाग सुरू होण्यापूर्वी थोडी विश्रांती घ्या. तुम्ही हेडफोन काढू शकता.',
+  restLeft: 'उरलेला वेळ', restWait: 'टाइमरची वाट पाहत आहे…',
+  holdTitle: 'कृपया थांबा', holdText: 'चित्रांचा भाग पूर्ण झाला. कृपया संशोधक बोलावेपर्यंत थांबा.',
+  ratePill: 'छोटे काम',
+  rateTitle: 'ऐका आणि निवडा',
+  rateIntro: n => `तुम्ही ${n} छोट्या सूचना ऐकाल, ज्या एखादी मोठी व्यक्ती लहान मुलाला सांगू शकते. अॅक्टिव्हिटी कार्ड्सवर असतात तशा या सूचना आहेत.`,
+  rateIntro2: 'प्रत्येक सूचनेनंतर एक रंग आणि संख्या दाबा, ज्यावरून कळेल की <b>मुलाला ती समजली की नाही हे ओळखणे किती कठीण असेल</b>. यात कोणतेही उत्तर बरोबर किंवा चूक नाही.',
+  rateNote: 'हे काम अभ्यासाचा भाग आहे. यामुळे तुम्हाला मिळणारे पैसे बदलत नाहीत.',
+  rateExample: '▶  एक उदाहरण ऐका', rateBegin: 'सुरू करा',
+  rateK: (k, n) => `सूचना ${k} / ${n}`,
+  rateQ: 'मुलाला ही सूचना समजली की नाही हे ओळखणे किती कठीण असेल?',
+  rateLo: 'ओळखणे खूप सोपे', rateHi: 'ओळखणे खूप कठीण',
+  ratePlay: '▶  पुन्हा ऐका', rateNext: 'पुढे',
+  doneWait: 'सहभागी झाल्याबद्दल धन्यवाद! कृपया संशोधकाला बोलवा. काही शेवटच्या प्रश्नांनंतर, भेटीच्या शेवटी तुम्हाला पैसे दिले जातील.',
+  doneTitle: 'तुमचे काम पूर्ण झाले!', doneText: 'सहभागी झाल्याबद्दल धन्यवाद. तुमचे पैसे असे ठरले आहेत.',
+  doneSec: (k, name) => `भाग ${k} · ${name}`,
+  doneAns: (c, n, cur, p) => `${n} पैकी ${c} बरोबर × ${cur}${p}`,
+  doneMem: (c, n, cur, b) => `अगदी बरोबर लक्षात ठेवलेल्या संख्या: ${n} पैकी ${c} × ${cur}${b}`,
+  doneTotal: 'एकूण पैसे',
+  doneShow: 'पैसे घेण्यासाठी कृपया ही स्क्रीन संशोधकाला दाखवा.',
+  stop: 'सत्र थांबवा', stopConfirm: 'सत्र आता थांबवायचे का? आतापर्यंत मिळवलेले पैसे प्रतिभागीला मिळतील.',
+  /* executive-function battery (DRAFT) */
+  efTitle: 'दोन छोटे खेळ',
+  efText: 'मुख्य खेळाआधी तुम्ही स्मरणशक्ती आणि लक्ष यांचे दोन छोटे खेळ खेळाल. प्रत्येक खेळात आधी सराव असेल.',
+  efNote: 'या दोन खेळांमुळे तुम्हाला मिळणारे पैसे बदलत नाहीत.',
+  efDone: 'छान. आता मुख्य खेळ.',
+  cbTitle: 'ठोकळ्यांचा खेळ',
+  cbText: 'काही ठोकळे एकापाठोपाठ एक उजळतील. काळजीपूर्वक पाहा.',
+  cbFwd: 'ते थांबले की ठोकळे त्याच क्रमाने दाबा.',
+  cbBwd: 'या वेळी ठोकळे उलट क्रमाने दाबा. जो ठोकळा सर्वात शेवटी उजळला तो सर्वात आधी दाबा.',
+  cbPractice: 'आधी दोन सरावाच्या फेऱ्या.',
+  cbReal: 'सराव संपला. आता खरा खेळ. फेऱ्या हळूहळू मोठ्या होतील, आणि उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही.',
+  cbWatch: 'पाहा…', cbTapF: 'तुमची पाळी: त्याच क्रमाने', cbTapB: 'तुमची पाळी: उलट क्रमाने',
+  hfTitle: 'हृदय आणि फुले',
+  hfText: 'चित्र डाव्या किंवा उजव्या बाजूला दिसेल. चूक न करता, शक्य तितक्या लवकर एक बटण दाबा.',
+  hfHeart: 'हृदय: हृदयाच्या त्याच बाजूचे बटण दाबा.',
+  hfFlower: 'फूल: फुलाच्या उलट बाजूचे बटण दाबा.',
+  hfMixed: 'आता हृदय आणि फूल दोन्ही दिसतील. लक्षात ठेवा: हृदय = त्याच बाजू, फूल = उलट बाजू.',
+  hfAgain: 'चला, सराव पुन्हा करूया.',
+  hfReal: 'आता खरा खेळ. उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही. शक्य तितक्या लवकर दाबा.',
+  hfGo: 'सुरू करा',
+  hfFbHeart: 'हृदय: त्याच बाजू दाबा.', hfFbFlower: 'फूल: उलट बाजू दाबा.',
+},
+hi: { /* DRAFT Hindi - needs review by a native speaker */
+  title: 'खिलौने के डिब्बे का खेल', cont: 'आगे बढ़ें', begin: 'भाग शुरू करें', ready: 'मैं तैयार हूँ',
+  moreRed: 'लाल ज़्यादा', moreBlue: 'नीला ज़्यादा',
+  hpTitle: 'हेडफ़ोन लगाइए',
+  hpText: 'कृपया पूरे समय हेडफ़ोन पहने रखिए। कुछ भागों में आपको हेडफ़ोन में छोटी-छोटी आवाज़ें सुनाई देंगी। आवाज़ सुनकर आपको कुछ भी करने की ज़रूरत नहीं है।',
+  hpNote: '"आवाज़ सुनें" दबाइए। अगर आवाज़ बहुत तेज़ लगे तो शोधकर्ता को बताइए।',
+  hpPlay: '▶  आवाज़ सुनें', hpOk: 'आवाज़ ठीक है',
+  ccTitle: 'रंग की जाँच', ccRed: 'लाल गेंद को दबाइए', ccBlue: 'नीली गेंद को दबाइए',
+  ccFail: 'धन्यवाद। इस खेल में लाल और नीले रंग को आसानी से पहचानना ज़रूरी है, इसलिए हम यहीं रुकते हैं। कृपया शोधकर्ता को बुलाइए।',
+  practiceTitle: 'अभ्यास',
+  practiceText: 'हर तस्वीर में खिलौने का एक डिब्बा है, जिसमें 100 लाल और नीली गेंदें हैं। डिब्बे को देखिए और तय कीजिए: इसमें लाल गेंदें ज़्यादा हैं या नीली गेंदें ज़्यादा?',
+  practiceText2: 'ऊपर 10 छोटे डिब्बों की एक कतार है। वह बताती है कि यहाँ हर 10 डिब्बों में से कितनों में लाल गेंदें ज़्यादा हैं और कितनों में नीली गेंदें ज़्यादा हैं। तस्वीर वाला डिब्बा इन्हीं में से कोई एक है, जो बिना देखे चुना गया है। उदाहरण:',
+  practiceText3: 'इन अभ्यास वाली तस्वीरों से पैसे नहीं मिलते।',
+  payLater: 'आपको भुगतान मुलाक़ात के अंत में, कुछ आख़िरी सवालों के बाद मिलेगा।',
+  priorLbl: 'यहाँ हर 10 डिब्बों में से',
+  priorSplit: (r, b) => `<span class="r">${r} में लाल ज़्यादा</span> &nbsp;·&nbsp; <span class="b">${b} में नीला ज़्यादा</span>`,
+  chk1Q: 'यहाँ हर 10 डिब्बों में से कितनों में लाल गेंदें ज़्यादा हैं?',
+  chk1Fix: 'लाल रंग वाले डिब्बे गिनिए। इस कतार में 7 डिब्बे लाल हैं, यानी 10 में से 7 डिब्बों में लाल गेंदें ज़्यादा हैं।',
+  chk2Q: 'हर तस्वीर में आपसे यही सवाल पूछा जाएगा। वह सवाल कौन सा है?',
+  chk2Opts: ['डिब्बे में लाल गेंदें ज़्यादा हैं या नीली?', 'डिब्बे में कुल कितनी गेंदें हैं?', 'तस्वीर में कितने डिब्बे हैं?'],
+  chk2Fix: 'सही सवाल: डिब्बे में लाल गेंदें ज़्यादा हैं या नीली?',
+  chkRight: 'सही!', chkAgain: 'फिर से कोशिश कीजिए', chkAsk: 'कृपया शोधकर्ता को बुलाइए।',
+  question: 'क्या इस खिलौने के डिब्बे में लाल गेंदें ज़्यादा हैं या नीली गेंदें ज़्यादा?',
+  lookHint: 'जितनी देर चाहें, डिब्बे को देखिए।',
+  fbOk: 'सही!', fbNo: 'इस बार नहीं।',
+  fbCounts: (r, b) => `इस डिब्बे में ${r} लाल और ${b} नीली गेंदें थीं।`,
+  sectionPill: (k, n) => `भाग ${k} / ${n}`,
+  sectionOf: (k, n) => `भाग ${k} / ${n}`,
+  condTitle: { baseline: 'लाल या नीला?', wm: 'एक संख्या याद रखिए', sound: 'पीछे की आवाज़ें', switch: 'बदलती तस्वीरें' },
+  condText: 'हर तस्वीर में खिलौने का एक डिब्बा है, जिसमें 100 लाल और नीली गेंदें हैं। हर तस्वीर के लिए तय कीजिए कि डिब्बे में लाल गेंदें ज़्यादा हैं या नीली।',
+  payNote: (cur, p) => `इस भाग में हर सही जवाब पर आपको ${cur}${p} मिलेंगे।`,
+  wmNote: (cur, b) => `! याददाश्त का काम: अगली तस्वीरें देखते समय आपको एक संख्या याद रखनी है। बाद में उसे टाइप करना होगा। जो संख्या बिल्कुल सही टाइप होगी, उस पर ${cur}${b} मिलेंगे।`,
+  soundNote: 'इस भाग में हेडफ़ोन में कभी-कभी छोटी आवाज़ें आ सकती हैं। उन्हें सुनकर आपको कुछ करने की ज़रूरत नहीं है।',
+  switchNote: 'इस भाग में ऊपर के 10 डिब्बों की कतार एक तस्वीर से दूसरी तस्वीर में बदल सकती है, इसलिए हर बार उसे देखिए।',
+  wmTitle: 'यह संख्या याद रखिए',
+  wmText: n => `अगली ${n} तस्वीरें देखते समय इसे याद रखिए। फिर आपको इसे टाइप करना होगा।`,
+  wmHint: 'जितना समय चाहिए, लीजिए। याद हो जाने पर "मैं तैयार हूँ" दबाइए। संख्या कहीं लिखिए नहीं।',
+  recallTitle: 'संख्या टाइप कीजिए',
+  recallText: 'इन तस्वीरों से पहले जो संख्या याद रखने को कही गई थी, उसे टाइप कीजिए।',
+  del: 'मिटाएँ', ok: 'ठीक है',
+  fbTitle: k => `भाग ${k} पूरा हुआ`,
+  fbIntro: 'शाबाश। इस भाग में आपका नतीजा:',
+  fbCorrect: 'सही जवाब', fbMem: 'बिल्कुल सही याद की गई संख्याएँ',
+  fbLater: 'आपका कुल भुगतान सत्र के अंत में दिखाया जाएगा।',
+  restTitle: 'आराम',
+  restText: 'अगला भाग शुरू होने से पहले थोड़ा आराम कीजिए। आप हेडफ़ोन उतार सकते हैं।',
+  restLeft: 'बचा हुआ समय', restWait: 'टाइमर का इंतज़ार…',
+  holdTitle: 'कृपया रुकिए', holdText: 'तस्वीरों वाला हिस्सा पूरा हुआ। कृपया शोधकर्ता के बुलाने का इंतज़ार कीजिए।',
+  ratePill: 'छोटा अभ्यास',
+  rateTitle: 'सुनिए और चुनिए',
+  rateIntro: n => `आप ${n} छोटे सुझाव सुनेंगे, जो कोई बड़ा व्यक्ति किसी छोटे बच्चे से कह सकता है। ये गतिविधि कार्ड्स में मिलने वाले सुझावों जैसे हैं।`,
+  rateIntro2: 'हर सुझाव के बाद एक रंग और संख्या दबाइए, जो बताए कि <b>यह जानना कितना मुश्किल होगा कि बच्चे ने इसे समझा या नहीं</b>। इसमें कोई जवाब सही या गलत नहीं है।',
+  rateNote: 'यह काम अध्ययन का हिस्सा है। इससे आपको मिलने वाले पैसे नहीं बदलते।',
+  rateExample: '▶  एक उदाहरण सुनिए', rateBegin: 'शुरू करें',
+  rateK: (k, n) => `सुझाव ${k} / ${n}`,
+  rateQ: 'यह जानना कितना मुश्किल होगा कि बच्चे ने इसे समझा या नहीं?',
+  rateLo: 'जानना बहुत आसान', rateHi: 'जानना बहुत मुश्किल',
+  ratePlay: '▶  फिर से सुनिए', rateNext: 'आगे',
+  doneWait: 'हिस्सा लेने के लिए धन्यवाद! कृपया शोधकर्ता को बुलाइए। कुछ आख़िरी सवालों के बाद, मुलाक़ात के अंत में आपको भुगतान किया जाएगा।',
+  doneTitle: 'आप पूरा कर चुके हैं!', doneText: 'हिस्सा लेने के लिए धन्यवाद। आपका भुगतान इस तरह बना है।',
+  doneSec: (k, name) => `भाग ${k} · ${name}`,
+  doneAns: (c, n, cur, p) => `${n} में से ${c} सही × ${cur}${p}`,
+  doneMem: (c, n, cur, b) => `बिल्कुल सही याद की गई संख्याएँ: ${n} में से ${c} × ${cur}${b}`,
+  doneTotal: 'कुल भुगतान',
+  doneShow: 'भुगतान लेने के लिए कृपया यह स्क्रीन शोधकर्ता को दिखाइए।',
+  stop: 'सत्र रोकें', stopConfirm: 'क्या सत्र अभी रोकना है? अब तक की कमाई प्रतिभागी को मिलेगी।',
+  /* executive-function battery (DRAFT) */
+  efTitle: 'दो छोटे खेल',
+  efText: 'मुख्य खेल से पहले आप याददाश्त और ध्यान के दो छोटे खेल खेलेंगे। हर खेल में पहले अभ्यास होगा।',
+  efNote: 'इन दो खेलों से आपको मिलने वाले पैसे नहीं बदलते।',
+  efDone: 'शाबाश। अब मुख्य खेल।',
+  cbTitle: 'ब्लॉक वाला खेल',
+  cbText: 'कुछ ब्लॉक एक के बाद एक चमकेंगे। ध्यान से देखिए।',
+  cbFwd: 'जब वे रुक जाएँ, तो ब्लॉकों को उसी क्रम में दबाइए।',
+  cbBwd: 'इस बार ब्लॉकों को उलटे क्रम में दबाइए। जो ब्लॉक सबसे आख़िर में चमका, उसे सबसे पहले दबाइए।',
+  cbPractice: 'पहले दो अभ्यास दौर।',
+  cbReal: 'अभ्यास पूरा हुआ। अब असली खेल। दौर धीरे-धीरे लंबे होंगे, और आपको नहीं बताया जाएगा कि जवाब सही था या नहीं।',
+  cbWatch: 'देखिए…', cbTapF: 'आपकी बारी: उसी क्रम में', cbTapB: 'आपकी बारी: उलटे क्रम में',
+  hfTitle: 'दिल और फूल',
+  hfText: 'तस्वीर बाईं या दाईं ओर दिखेगी। गलती किए बिना, जितनी जल्दी हो सके एक बटन दबाइए।',
+  hfHeart: 'दिल: दिल की उसी तरफ़ वाला बटन दबाइए।',
+  hfFlower: 'फूल: फूल की उलटी तरफ़ वाला बटन दबाइए।',
+  hfMixed: 'अब दिल और फूल दोनों दिखेंगे। याद रखिए: दिल = उसी तरफ़, फूल = उलटी तरफ़।',
+  hfAgain: 'चलिए, अभ्यास फिर से करते हैं।',
+  hfReal: 'अब असली खेल। आपको नहीं बताया जाएगा कि जवाब सही था या नहीं। जितना जल्दी हो सके दबाइए।',
+  hfGo: 'शुरू करें',
+  hfFbHeart: 'दिल: उसी तरफ़ दबाइए।', hfFbFlower: 'फूल: उलटी तरफ़ दबाइए।',
+},
+};
+let LANG = LANGS.includes(params.get('lang')) ? params.get('lang') : 'en';
+function makeT(k) { const base = STRINGS[k] || {}; return new Proxy(base, { get: (t, p) => (p in t ? t[p] : STRINGS.en[p]) }); }
+let T = makeT(LANG);   // any string missing in a language falls back to English
+
+/* ---------------- helpers ---------------- */
+const iso = () => new Date().toISOString();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function hashStr(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry32(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+let rand = Math.random;
+const U = (a, b, r = rand) => a + (b - a) * r();
+const randint = (n, r = rand) => Math.floor(r() * n);
+function shuffle(arr, r = rand) { for (let i = arr.length - 1; i > 0; i--) { const j = randint(i + 1, r); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+let efTok = 0;                 // incremented to cancel a running executive-function task (stop session)
+const ABORT = { aborted: true };
+
+/* ---------------- storage: IndexedDB (falls back to localStorage) ---------------- */
+const Store = {
+  db: null, mode: 'none',
+  ready: null,
+  open() {
+    this.ready = new Promise(resolve => {
+      try {
+        const rq = indexedDB.open('toybox', 1);
+        rq.onupgradeneeded = () => rq.result.createObjectStore('sessions');
+        rq.onsuccess = () => { this.db = rq.result; this.mode = 'indexeddb'; resolve(); };
+        rq.onerror = () => { this.mode = 'localstorage'; resolve(); };
+        rq.onblocked = () => { this.mode = 'localstorage'; resolve(); };
+      } catch (e) { this.mode = 'localstorage'; resolve(); }
+    });
+    return this.ready;
+  },
+  put(key, val) {
+    if (this.mode === 'indexeddb') return new Promise(res => {
+      try { const tx = this.db.transaction('sessions', 'readwrite'); tx.objectStore('sessions').put(val, key); tx.oncomplete = () => res(true); tx.onerror = tx.onabort = () => res(false); } catch (e) { res(false); }
+    });
+    try { localStorage.setItem('tb|' + key, JSON.stringify(val)); return Promise.resolve(true); } catch (e) { return Promise.resolve(false); }
+  },
+  getAll() {
+    if (this.mode === 'indexeddb') return new Promise(res => {
+      try { const rq = this.db.transaction('sessions').objectStore('sessions').getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => res([]); } catch (e) { res([]); }
+    });
+    const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('tb|')) out.push(JSON.parse(localStorage.getItem(k))); } } catch (e) { /* ignore */ }
+    return Promise.resolve(out);
+  },
+  del(key) {
+    if (this.mode === 'indexeddb') return new Promise(res => { try { const tx = this.db.transaction('sessions', 'readwrite'); tx.objectStore('sessions').delete(key); tx.oncomplete = () => res(true); tx.onerror = () => res(false); } catch (e) { res(false); } });
+    try { localStorage.removeItem('tb|' + key); } catch (e) { /* ignore */ } return Promise.resolve(true);
+  },
+};
+function getMeta() { try { return JSON.parse(localStorage.getItem('tb_meta') || '{}'); } catch (e) { return {}; } }
+function setMeta(m) { try { localStorage.setItem('tb_meta', JSON.stringify({ ...getMeta(), ...m })); } catch (e) { /* ignore */ } }
+
+/* ---------------- data ---------------- */
+const newData = () => ({ appVersion: APP_VERSION, demo: DEMO, key: '', pid: '', centre: '', group: '', tablet: '', language: 'en', languageLog: [],
+  dev: DEV, startedAt: '', finishedAt: null, exportedAt: null, config: (({ researcherPin, ...rest }) => rest)(CONFIG), progress: { stage: 'start' }, resumes: [],
+  colourCheck: [], checks: [], trials: [], memory: [], ratings: [], audioEvents: [], stoppedEarly: false,
+  ef: { order: [], attempts: { corsi: 1, hf: 1 }, corsi: [], hf: [] } });
+let DATA = newData();
+let state = { sectionIdx: -1, session: null };
+const cur = CONFIG.currency;
+
+function save() {
+  if (!DATA.pid) return;
+  DATA.savedAt = iso();
+  Store.put(DATA.key, DATA).then(ok => { const b = document.getElementById('savebanner'); if (b) b.hidden = !!ok; });
+}
+function toCSV(rows) {
+  if (!rows.length) return '';
+  const cols = []; rows.forEach(r => Object.keys(r).forEach(c => { if (!cols.includes(c)) cols.push(c); }));
+  const e = v => { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  return [cols.join(','), ...rows.map(r => cols.map(c => e(r[c])).join(','))].join('\n');
+}
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+/* tiny ZIP writer (no compression) so one export = one file */
+function crc32(buf) {
+  if (!crc32.t) { crc32.t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; crc32.t[n] = c >>> 0; } }
+  let crc = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) crc = crc32.t[(crc ^ buf[i]) & 255] ^ (crc >>> 8);
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function makeZip(files) {
+  const enc = new TextEncoder(), chunks = [], central = []; let offset = 0;
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(8, 0, true); lh.setUint16(10, 0, true); lh.setUint16(12, 0x21, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true); lh.setUint16(26, name.length, true); lh.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(lh.buffer), name, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(10, 0, true); ch.setUint16(12, 0, true); ch.setUint16(14, 0x21, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true); ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+    central.push(new Uint8Array(ch.buffer), name);
+    offset += 30 + name.length + data.length;
+  });
+  const cdSize = central.reduce((a, b) => a + b.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+
+/* pay, computed from the recorded rows (the single source of truth) */
+function computePayment(rec) {
+  const cfg = rec.config, secs = {};
+  rec.trials.filter(t => !t.practice).forEach(t => {
+    const s = secs[t.section_position] || (secs[t.section_position] = { position: t.section_position, condition: t.condition, dose: t.dose, dose_value: t.dose_value, pay: t.pay,
+      n_planned: cfg.trialsPerSection, n_done: 0, correct: 0, mem_n: 0, mem_correct: 0 });
+    s.n_done++; s.correct += t.correct;
+  });
+  rec.memory.forEach(m => { const s = secs[m.section_position]; if (!s) return; s.mem_n++; s.mem_correct += m.correct; });
+  const rows = Object.values(secs).sort((a, b) => a.position - b.position).map(s => ({ pid: rec.pid, ...s,
+    earned_answers: s.correct * s.pay, earned_memory: s.mem_correct * cfg.wmBonus, earned_total: s.correct * s.pay + s.mem_correct * cfg.wmBonus }));
+  return { rows, total: rows.reduce((a, r) => a + r.earned_total, 0) };
+}
+/** One flat row of executive-function scores per session (only the latest attempt of each task counts; earlier attempts stay in ef_*.csv). */
+function efSummary(r) {
+  const E = r.ef; if (!E || (!E.corsi.length && !E.hf.length)) return {};
+  const out = { ef_order: E.order.join('|'), ef_attempts_corsi: E.attempts.corsi, ef_attempts_hf: E.attempts.hf };
+  const test = (arr, task) => arr.filter(x => x.phase === 'test' && x.attempt === E.attempts[task]);
+  const cs = test(E.corsi, 'corsi');
+  ['forward', 'backward'].forEach(d => {
+    const rows = cs.filter(x => x.direction === d); if (!rows.length) return;
+    const ok = rows.filter(x => x.correct), span = ok.length ? Math.max(...ok.map(x => x.span)) : 0;
+    out[`corsi_${d}_span`] = span; out[`corsi_${d}_n_correct`] = ok.length; out[`corsi_${d}_total_score`] = span * ok.length; out[`corsi_${d}_n_trials`] = rows.length;
+  });
+  const hf = test(E.hf, 'hf'), blk = b => hf.filter(x => x.block === b);
+  const acc = a => (a.length ? +(a.filter(x => x.correct).length / a.length).toFixed(4) : '');
+  const rt = a => { const v = a.filter(x => x.correct && x.rt_ms >= 200).map(x => x.rt_ms); return v.length ? Math.round(v.reduce((s, x) => s + x, 0) / v.length) : ''; };
+  const diff = (a, b) => (a === '' || b === '' ? '' : +(a - b).toFixed(4));
+  const cg = blk('congruent'), ic = blk('incongruent'), mx = blk('mixed'), pure = cg.concat(ic);
+  const rep = mx.filter(x => x.is_switch === 0), sw = mx.filter(x => x.is_switch === 1);
+  Object.assign(out, {
+    hf_acc_congruent: acc(cg), hf_acc_incongruent: acc(ic), hf_acc_mixed: acc(mx),
+    hf_rt_congruent: rt(cg), hf_rt_incongruent: rt(ic), hf_rt_mixed: rt(mx),
+    hf_inhibition_acc_cost: diff(acc(cg), acc(ic)), hf_inhibition_rt_cost: diff(rt(ic), rt(cg)),   // flowers vs hearts
+    hf_mixing_acc_cost: diff(acc(pure), acc(rep)), hf_mixing_rt_cost: diff(rt(rep), rt(pure)),     // mixed repeat trials vs pure blocks
+    hf_switch_acc_cost: diff(acc(rep), acc(sw)), hf_switch_rt_cost: diff(rt(sw), rt(rep)),         // switch vs repeat inside the mixed block
+    hf_timeouts: hf.filter(x => x.timeout).length,
+  });
+  return out;
+}
+function filesFor(recs, combined) {
+  const f = [];
+  const rows = k => recs.flatMap(r => r[k]);
+  f.push({ name: 'trials.csv', text: toCSV(rows('trials')) });
+  f.push({ name: 'memory.csv', text: toCSV(rows('memory')) });
+  f.push({ name: 'ratings.csv', text: toCSV(rows('ratings')) });
+  f.push({ name: 'ef_corsi.csv', text: toCSV(recs.flatMap(r => (r.ef ? r.ef.corsi : []))) });
+  f.push({ name: 'ef_hf.csv', text: toCSV(recs.flatMap(r => (r.ef ? r.ef.hf : []))) });
+  f.push({ name: 'checks.csv', text: toCSV(recs.flatMap(r => r.checks.concat(r.colourCheck.map(c => ({ check: 'colour', ...c }))).map(c => ({ pid: r.pid, ...c })))) });
+  f.push({ name: 'sections_and_payment.csv', text: toCSV(recs.flatMap(r => computePayment(r).rows)) });
+  f.push({ name: 'sessions.csv', text: toCSV(recs.map(r => ({ pid: r.pid, centre: r.centre, group: r.group, tablet: r.tablet, language_start: r.languageLog[0] ? r.languageLog[0].to : '', language_end: r.language,
+    language_switches: Math.max(0, r.languageLog.length - 1), started_at: r.startedAt, finished_at: r.finishedAt || '', stopped_early: r.stoppedEarly ? 1 : 0, colour_check_failed: r.colourCheckFailed ? 1 : 0,
+    resumes: r.resumes.length, red_button_left: r.redButtonLeft ? 1 : 0, seed: r.seed, section_order: (r.sectionOrder || []).join('|'), total_payment: computePayment(r).total, app_version: r.appVersion, demo: r.demo ? 1 : 0, dev: r.dev ? 1 : 0,
+    ...efSummary(r) }))) });
+  f.push({ name: combined ? 'sessions.json' : 'session.json', text: JSON.stringify(combined ? recs : recs[0], null, 2) });
+  return f.filter(x => x.text);
+}
+async function exportRecs(recs, name) {
+  download(name + '.zip', makeZip(filesFor(recs, recs.length !== 1 || name.startsWith('ALL'))));
+  const t = iso();
+  for (const r of recs) { r.exportedAt = t; await Store.put(r.key, r); }
+  if (recs.includes(DATA) || recs.some(r => r.key === DATA.key)) DATA.exportedAt = t;
+  return t;
+}
+
+/* ---------------- audio ---------------- */
+let audioCtx = null; const audioBuffers = {};
+const PROMPTS = [
+  ['1.3', 'Close your eyes, turn around, and guess one object in front of you.', 'How do you think we can tell what something is by touching or hearing it?'],
+  ['2.5', 'Imitate one sound you hear right now.', 'Why do you think we can imitate some sounds but not others?'],
+  ['2.6', 'Find one thing that makes a small noise.', 'Why do you think small things can still make noise?'],
+  ['3.2', 'Touch one rough thing and one smooth thing.', 'Why do you think things feel rough or smooth when we touch them?'],
+  ['3.5', 'Match two things that are the same colour.', 'What do you think would happen if everything were the same colour?'],
+  ['4.1', 'Name three colours you see on your plate tonight.', 'Why do you think we eat different foods every day?'],
+  ['4.4', 'Taste one salty food and one that is not salty.', 'Why do you think foods taste different from each other?'],
+  ['6.1', 'Point to one thing that makes light.', 'Why do you think we need electricity?'],
+  ['6.5', 'Touch one thing made of metal.', 'Why do you think metal is used to make strong things?'],
+  ['9.2', 'Name one thing you saw that moved faster than you.', 'What do you think makes some things move fast and others slow?'],
+  ['11.1', 'Name one animal you saw today that has wings.', 'Why do you think some animals have wings and others don’t?'],
+  ['12.6', 'Did you see the moon today?', 'Why do you think we usually see the moon at night?'],
+].flatMap(([card, hp, lp]) => [
+  { id: `c${card.replace('.', '_')}_hp`, card, type: 'HP', text: hp },
+  { id: `c${card.replace('.', '_')}_lp`, card, type: 'LP', text: lp },
+]);
+const RATING_IDS = PROMPTS.map(p => p.id);
+function clipURL(name, lang = LANG) { return `prompts/${lang}/${name}.mp3`; }
+function unlockAudio() {
+  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  preloadPrompts();
+}
+function preloadPrompts() { ['example', ...RATING_IDS].forEach(n => loadSound(clipURL(n))); }
+function loadSound(url) {
+  if (!audioCtx || url in audioBuffers) return;
+  audioBuffers[url] = null;
+  fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(b => audioCtx.decodeAudioData(b)).then(buf => { audioBuffers[url] = buf; })
+    .catch(() => { audioBuffers[url] = 'missing'; });
+}
+/** A short noise burst made on the tablet. type: white | pink | brown. Normalised to a fixed RMS so types are comparable. */
+function makeNoiseBuffer(type, ms) {
+  const sr = audioCtx.sampleRate, n = Math.floor(sr * ms / 1000), buf = audioCtx.createBuffer(1, n, sr), d = buf.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, last = 0;
+  for (let i = 0; i < n; i++) {
+    const w = Math.random() * 2 - 1; let v;
+    if (type === 'white') v = w;
+    else if (type === 'brown') { last = (last + 0.02 * w) / 1.02; v = last * 3.5; }
+    else { b0 = 0.99886 * b0 + w * 0.0555179; b1 = 0.99332 * b1 + w * 0.0750759; b2 = 0.969 * b2 + w * 0.153852; b3 = 0.8665 * b3 + w * 0.3104856; b4 = 0.55 * b4 + w * 0.5329522; b5 = -0.7616 * b5 - w * 0.016898; v = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11; b6 = w * 0.115926; }
+    d[i] = v;
+  }
+  let ss = 0; for (let i = 0; i < n; i++) ss += d[i] * d[i];
+  const k = CONFIG.noise.rms / (Math.sqrt(ss / n) || 1); for (let i = 0; i < n; i++) d[i] *= k;
+  return buf;
+}
+/** Fades in over fadeInMs, out over fadeOutMs. gain 1 = 65 dB condition, 0.1 = 45 dB condition (calibrate). */
+function playNoise(gain, ms) {
+  if (!audioCtx) return 'none';
+  const N = CONFIG.noise, t = audioCtx.currentTime, dur = ms / 1000, fi = N.fadeInMs / 1000, fo = N.fadeOutMs / 1000;
+  const src = audioCtx.createBufferSource(); src.buffer = makeNoiseBuffer(N.type, ms);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + fi); g.gain.setValueAtTime(gain, t + Math.max(fi, dur - fo)); g.gain.linearRampToValueAtTime(0, t + dur);
+  src.connect(g); g.connect(audioCtx.destination); src.start(t);
+  return 'synth';
+}
+function playSound(url) {
+  if (!audioCtx) return 'none';
+  const buf = audioBuffers[url];
+  if (buf && buf !== 'missing') { const s = audioCtx.createBufferSource(); s.buffer = buf; s.connect(audioCtx.destination); s.start(); return 'file'; }
+  return 'none';
+}
+/** Plays a spoken prompt. While a recording is missing, falls back to browser speech, then to a short noise (placeholder, logged). */
+function playClip(name, fallbackText) {
+  const r = playSound(clipURL(name));
+  if (r === 'file') return r;
+  if (fallbackText && 'speechSynthesis' in window) {
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(fallbackText); u.lang = LANG === 'en' ? 'en-IN' : LANG === 'mr' ? 'mr-IN' : 'hi-IN'; speechSynthesis.speak(u); return 'speech_placeholder'; } catch (e) { /* fall through */ }
+  }
+  playNoise(0.3, 600); return 'noise_placeholder';
+}
+function stopSpeech() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
+
+/* ---------------- drawing ---------------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function drawChild(svg, cx, top, s = 1, color = CONFIG.colors.figure) {
+  const g = svgEl('g', { stroke: color, fill: 'none', 'stroke-linecap': 'round' }, svg);
+  svgEl('circle', { cx, cy: top, r: 9 * s, 'stroke-width': 2.4 * s }, g);
+  svgEl('line', { x1: cx, y1: top + 9 * s, x2: cx, y2: top + 36 * s, 'stroke-width': 5.5 * s }, g);
+  svgEl('line', { x1: cx, y1: top + 15 * s, x2: cx - 16 * s, y2: top + 32 * s, 'stroke-width': 2.4 * s }, g);
+  svgEl('line', { x1: cx, y1: top + 15 * s, x2: cx + 16 * s, y2: top + 32 * s, 'stroke-width': 2.4 * s }, g);
+  svgEl('line', { x1: cx, y1: top + 36 * s, x2: cx - 10 * s, y2: top + 56 * s, 'stroke-width': 2.4 * s }, g);
+  svgEl('line', { x1: cx, y1: top + 36 * s, x2: cx + 10 * s, y2: top + 56 * s, 'stroke-width': 2.4 * s }, g);
+}
+function drawBox(svg, x0, y0, x1, y1, color = CONFIG.colors.line) {
+  const g = svgEl('g', { stroke: color, fill: 'none', 'stroke-width': 1.6 }, svg);
+  svgEl('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 2 }, g);
+  const ym = (y0 + y1) / 2, hh = 16, hw = 11;
+  svgEl('path', { d: `M ${x0} ${ym - hh} A ${hw} ${hh} 0 0 0 ${x0} ${ym + hh}` }, g);
+  svgEl('path', { d: `M ${x1} ${ym - hh} A ${hw} ${hh} 0 0 1 ${x1} ${ym + hh}` }, g);
+}
+const GEOM = () => { const top = CONFIG.showChild ? 84 : 14; return { W: 360, bx0: 26, bx1: 334, by0: top, by1: top + 234, H: top + 246, pad: 7 }; };
+/**
+ * Ball layout in normalised box coordinates (0..1), reproducible from a seed.
+ * Positions are random within the box (no grid); balls never overlap (minimum distance).
+ * Grouped: colours split left/right with soft noise (side random). Mixed: colours shuffled.
+ */
+function makeDisplay(seed, nRed, arrangement) {
+  const r = mulberry32(seed), g = GEOM(), iw = g.bx1 - g.bx0 - 2 * g.pad, ih = g.by1 - g.by0 - 2 * g.pad;
+  const rad = CONFIG.ball.radius, minD = 2 * rad + CONFIG.ball.gap, mx = rad / iw, my = rad / ih, nBalls = CONFIG.nBalls;
+  const pts = [];
+  for (let tries = 0; pts.length < nBalls && tries < 200000; tries++) {
+    const x = mx + r() * (1 - 2 * mx), y = my + r() * (1 - 2 * my);
+    if (pts.every(p => Math.hypot((p.x - x) * iw, (p.y - y) * ih) >= minD)) pts.push({ x, y });
+  }
+  let redSide = null;
+  if (arrangement === 'clustered') {
+    redSide = r() < 0.5 ? 'left' : 'right';
+    pts.forEach(p => { p.key = p.x + U(-CONFIG.clusterNoise, CONFIG.clusterNoise, r); });
+    pts.sort((a, b) => a.key - b.key);
+    pts.forEach((p, k) => { p.color = (redSide === 'left' ? k < nRed : k >= nBalls - nRed) ? 'red' : 'blue'; });
+  } else {
+    const cols = shuffle(Array.from({ length: nBalls }, (_, k) => (k < nRed ? 'red' : 'blue')), r);
+    pts.forEach((p, k) => { p.color = cols[k]; });
+  }
+  return { pts, redSide };
+}
+function drawStimulus(display) {
+  const g = GEOM(), svg = svgEl('svg', { viewBox: `0 0 ${g.W} ${g.H}`, role: 'img', 'aria-label': 'A toy box of red and blue balls' });
+  if (CONFIG.showChild) drawChild(svg, 52, 16, 0.95);
+  drawBox(svg, g.bx0, g.by0, g.bx1, g.by1);
+  const iw = g.bx1 - g.bx0 - 2 * g.pad, ih = g.by1 - g.by0 - 2 * g.pad, grp = svgEl('g', {}, svg);
+  display.pts.forEach(p => svgEl('circle', { cx: (g.bx0 + g.pad + p.x * iw).toFixed(1), cy: (g.by0 + g.pad + p.y * ih).toFixed(1), r: CONFIG.ball.radius, fill: CONFIG.colors[p.color] }, grp));
+  return svg;
+}
+function boxIconSVG(color) {
+  const c = CONFIG.colors[color];
+  return `<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="1.5" fill="${c}"/>` +
+    `<path d="M4 6.5 A3 3.5 0 0 0 4 13.5 M20 6.5 A3 3.5 0 0 1 20 13.5" stroke="${CONFIG.colors.line}" stroke-width="1.3" fill="none"/></svg>`;
+}
+function priorIconsHTML(n) {
+  return `<div class="prior" data-prior="${n}"><div class="lbl">${T.priorLbl}</div><div class="boxicons">${
+    Array.from({ length: 10 }, (_, i) => boxIconSVG(i < n ? 'red' : 'blue')).join('')}</div><div class="split">${T.priorSplit(n, 10 - n)}</div></div>`;
+}
+
+/* ---------------- trial schedules ---------------- */
+function arrangementSeq(n, block) {
+  const out = [];
+  while (out.length < n) for (const a of shuffle(['clustered', 'scattered'])) for (let i = 0; i < block && out.length < n; i++) out.push(a);
+  return out;
+}
+function blockedPriors(n, run) {
+  const out = []; let order = shuffle(CONFIG.priors.slice());
+  while (out.length < n) {
+    for (const p of order) for (let i = 0; i < run && out.length < n; i++) out.push(p);
+    let next = shuffle(CONFIG.priors.slice());
+    while (next[0] === order[order.length - 1]) next = shuffle(CONFIG.priors.slice());
+    order = next;
+  }
+  return out;
+}
+function switchingPriors(n) {
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const left = {}; CONFIG.priors.forEach(p => { left[p] = Math.floor(n / CONFIG.priors.length); });
+    let extra = n - Object.values(left).reduce((a, b) => a + b, 0);
+    shuffle(CONFIG.priors.slice()).forEach(p => { if (extra > 0) { left[p]++; extra--; } });
+    const out = []; let ok = true;
+    for (let t = 0; t < n; t++) {
+      const opts = CONFIG.priors.filter(p => left[p] > 0 && p !== out[t - 1]);
+      if (!opts.length) { ok = false; break; }
+      const w = opts.map(p => left[p]); let x = rand() * w.reduce((a, b) => a + b, 0), k = 0;
+      while (x > w[k]) { x -= w[k]; k++; }
+      out.push(opts[k]); left[opts[k]]--;
+    }
+    if (ok) return out;
+  }
+  return shuffle(blockedPriors(n, 1));
+}
+/* Prior made literally true: per prior level p there is a set of 10 boxes (p red-majority, 10-p blue-majority);
+   each picture is drawn without replacement from the current set; when used up a new set opens. */
+function makeBags() { return {}; }
+function drawState(bags, p) {
+  if (!bags[p] || !bags[p].length) bags[p] = shuffle(Array.from({ length: 10 }, (_, k) => (k < p ? 1 : 0)));
+  return bags[p].pop();
+}
+function assignStatesInOrder(sectionList, bags) {
+  sectionList.forEach(sec => sec.trials.forEach(t => {
+    t.redMajority = drawState(bags, t.prior);
+    const maj = (CONFIG.majorityBy && CONFIG.majorityBy[t.arrangement]) || CONFIG.nMajority;
+    t.nRed = t.redMajority ? maj : CONFIG.nBalls - maj;
+  }));
+}
+function buildTrials(n, cond, priors, arrangement) {
+  const sound = new Array(n).fill(false);
+  if (cond === 'sound') shuffle([...Array(n).keys()]).slice(0, Math.round(n * CONFIG.soundShare)).forEach(i => { sound[i] = true; });
+  return priors.map((p, i) => ({
+    trial: i + 1, prior: p, arrangement: arrangement[i], redMajority: null, nRed: null,
+    seed: randint(2 ** 31), sound: sound[i],
+    soundOnset: sound[i] ? Math.round(U(CONFIG.soundOnsetMs[0], CONFIG.soundOnsetMs[1])) : null,
+    noiseMs: sound[i] ? Math.round(U(CONFIG.noise.durationMs[0], CONFIG.noise.durationMs[1])) : null,
+  }));
+}
+function buildSession() {
+  const sections = [];
+  CONFIG.design.forEach(cell => [CONFIG.payLow, CONFIG.payHigh].forEach(pay => {
+    for (let rep = 0; rep < cell.reps; rep++) {
+      const n = CONFIG.trialsPerSection, doseValue = cell.dose === 'none' ? null : CONFIG.doses[cell.cond][cell.dose];
+      let priors;
+      if (cell.cond === 'switch') priors = cell.dose === 'high' ? switchingPriors(n) : blockedPriors(n, doseValue);
+      else priors = blockedPriors(n, CONFIG.priorRun);
+      sections.push({ cond: cell.cond, dose: cell.dose, doseValue, pay,
+        digits: cell.cond === 'wm' ? doseValue : null,
+        soundGain: cell.cond === 'sound' ? CONFIG.soundGain[cell.dose] : null,
+        trials: buildTrials(n, cell.cond, priors, arrangementSeq(n, CONFIG.miniBlock)) });
+    }
+  }));
+  shuffle(sections);
+  sections.forEach((s, k) => { s.position = k + 1; });
+  const pn = CONFIG.practiceTrials;   // v9: practice covers all three levels (3, 5, 7 in 10)
+  const practice = { cond: 'practice', dose: '', doseValue: null, pay: 0, position: 0,
+    trials: buildTrials(pn, 'practice', switchingPriors(pn), arrangementSeq(pn, CONFIG.practiceMiniBlock)) };
+  assignStatesInOrder([practice], makeBags());
+  assignStatesInOrder(sections, makeBags());
+  return { practice, sections };
+}
+
+/* ---------------- screen plumbing ---------------- */
+const app = document.getElementById('app');
+let redraw = null;
+const progBar = pct => `<div class="progress"><div style="width:${pct.toFixed(1)}%"></div></div>`;
+/** Overall progress through the paid sections (or through the practice), for the bar at the top. */
+function overallPct(sec, i) { const n = state.session.sections.length, len = sec.trials.length; return sec.cond === 'practice' ? 100 * i / len : 100 * (Math.max(state.sectionIdx, 0) * len + i) / (n * len); }
+function setLang(k, where) {
+  if (k === LANG || !LANGS.includes(k)) return;
+  DATA.languageLog.push({ t: iso(), from: LANG, to: k, at: where || '' });
+  LANG = k; T = makeT(k); DATA.language = k; document.documentElement.lang = k; save(); if (audioCtx) preloadPrompts();
+}
+function topBar(left = '', showStop = true, langSwitch = false) {
+  const langs = langSwitch ? `<span class="langs">${LANGS.map(k => `<button data-lg="${k}" class="${k === LANG ? 'on' : ''}">${LANG_NAMES[k]}</button>`).join('')}</span>` : '';
+  return `<div class="topbar"><span>${left}</span>${langs}${showStop && DATA.pid ? `<button class="stop" id="stopBtn">${T.stop}</button>` : '<span></span>'}</div>`;
+}
+function wireBar() {
+  const b = document.getElementById('stopBtn');
+  if (b) b.onclick = () => { if (confirm(T.stopConfirm)) { efTok++; stopSpeech(); DATA.stoppedEarly = true; DATA.stoppedAt = iso(); save(); screenDone(); } };
+  app.querySelectorAll('[data-lg]').forEach(x => x.onclick = () => { setLang(x.dataset.lg, 'screen'); if (redraw) redraw(); });
+}
+function show(html, again) { app.innerHTML = html; redraw = again || null; window.scrollTo(0, 0); wireBar(); }
+
+/* ---------------- researcher PIN ---------------- */
+function askPin(ok, cancel) {
+  let typed = '', msg = '';
+  const L = CONFIG.researcherPin.length;
+  const draw = () => {
+    show(`${topBar('', false)}<div class="card"><h2>${R.pinTitle}</h2><div class="boxes">${Array.from({ length: L }, (_, k) => `<div>${typed[k] ? '•' : ''}</div>`).join('')}</div>
+      <p class="err" style="text-align:center">${msg}</p>
+      <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(k => `<button data-k="${k}" class="${k === 'ok' ? 'ok' : ''}">${k === 'del' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`).join('')}</div>
+      <button class="btn secondary" id="cancel">${R.cancel}</button></div>`);
+    document.getElementById('cancel').onclick = cancel;
+    app.querySelectorAll('.keypad button').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === 'del') { typed = typed.slice(0, -1); msg = ''; return draw(); }
+      if (k === 'ok') { if (typed === CONFIG.researcherPin) return ok(); typed = ''; msg = R.pinWrong; return draw(); }
+      if (typed.length < L) { typed += k; msg = ''; draw(); if (typed.length === L && typed === CONFIG.researcherPin) ok(); }
+    });
+  };
+  draw();
+}
+
+/* ---------------- screens: start, resume, panel ---------------- */
+function readID() { const v = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : ''); return { pid: v('pid').toUpperCase(), centre: v('centre').toUpperCase(), group: v('group').toUpperCase() }; }
+function screenID(pre = {}) {
+  if (DEV && !pre.pid) pre = { pid: 'DEV' + new Date().toISOString().slice(11, 19).replace(/:/g, ''), centre: 'X', group: 'X' };
+  show(`${topBar('', false)}<div class="card"><h1>${T.title}</h1><p class="small">v${APP_VERSION}${DEMO ? ' · DEMO MODE' : ''}</p>
+    <p class="lab">${R.pid}</p><input class="text" id="pid" value="${esc(pre.pid || '')}" placeholder="e.g. P001" autocomplete="off" autocapitalize="characters">
+    <div class="row"><div><p class="lab">${R.centre}</p><input class="text" id="centre" value="${esc(pre.centre || '')}" autocomplete="off" autocapitalize="characters"></div>
+    <div><p class="lab">${R.group}</p><input class="text" id="group" value="${esc(pre.group || '')}" autocomplete="off" autocapitalize="characters"></div></div>
+    <p class="lab">${R.language}</p><select class="text" id="lang">${LANGS.map(k => `<option value="${k}"${k === LANG ? ' selected' : ''}>${LANG_NAMES[k]}</option>`).join('')}</select>
+    <p class="small" id="draftnote"></p><p class="err" id="err"></p>
+    <button class="btn" id="go">${R.start}</button></div>
+    <div class="rlink"><button class="stop" id="rs">${R.researcher}</button><div class="small" id="unexp"></div></div>`, () => screenID(readID()));
+  const note = () => { const s = CONFIG.translationStatus[LANG]; document.getElementById('draftnote').textContent = s ? `${LANG_NAMES[LANG]}: ${s}` : ''; };
+  note();
+  document.getElementById('lang').onchange = e => { setLang(e.target.value, 'id'); note(); };
+  document.getElementById('rs').onclick = () => askPin(screenPanel, () => screenID(readID()));
+  Store.ready.then(() => Store.getAll()).then(all => {
+    const n = all.filter(r => !r.exportedAt && r.trials.length).length, el = document.getElementById('unexp');
+    if (el) el.textContent = n ? `${n} session${n > 1 ? 's' : ''} on this tablet not yet exported` : '';
+  });
+  document.getElementById('go').onclick = async () => {
+    const { pid, centre, group } = readID();
+    if (!pid || (!DEMO && !DEV && (!centre || !group))) { document.getElementById('err').textContent = R.needAll; return; }
+    unlockAudio(); await Store.ready;
+    const prior = (await Store.getAll()).filter(r => r.pid === pid).sort((a, b) => (b.startedAt || '').localeCompare(a.startedAt || ''));
+    if (prior.length) return screenExisting(pid, centre, group, prior);
+    startNew(pid, centre, group);
+  };
+}
+function statusOf(r) {
+  if (r.colourCheckFailed) return 'colour check not passed';
+  if (r.finishedAt) return r.stoppedEarly ? 'stopped early' : 'complete';
+  return `in progress (${r.progress.stage}${r.progress.idx !== undefined ? ' ' + (r.progress.idx + 1) : ''})`;
+}
+function screenExisting(pid, centre, group, prior) {
+  const last = prior[0], canResume = !last.finishedAt && !last.colourCheckFailed && last.appVersion === APP_VERSION && last.demo === DEMO && last.progress.stage !== 'start';
+  show(`${topBar('', false)}<div class="card"><h2>${R.existsTitle}</h2>
+    <p>${esc(pid)} · started ${esc(last.startedAt.replace('T', ' ').slice(0, 16))} UTC · ${esc(statusOf(last))} · ${last.trials.filter(t => !t.practice).length} paid pictures recorded.</p>
+    ${canResume ? '' : `<div class="note amber">${R.noResume}</div>`}
+    ${canResume ? `<button class="btn" id="res">${R.resume}</button>` : ''}
+    <button class="btn secondary" id="new">${R.startNew}</button><button class="btn dark" id="back">${R.back}</button></div>`);
+  if (canResume) document.getElementById('res').onclick = () => { unlockAudio(); resumeSession(last); };
+  document.getElementById('new').onclick = () => startNew(pid, centre, group);
+  document.getElementById('back').onclick = () => screenID({ pid, centre, group });
+}
+function startNew(pid, centre, group) {
+  DATA = newData();
+  Object.assign(DATA, { pid, centre, group, tablet: getMeta().tablet || '', language: LANG, startedAt: iso() });
+  DATA.key = `S|${pid}|${DATA.startedAt}`;
+  DATA.languageLog.push({ t: iso(), from: '', to: LANG, at: 'start' });
+  const seed = params.get('seed') ? Number(params.get('seed')) : hashStr(pid + '|' + DATA.startedAt);
+  DATA.seed = seed; rand = mulberry32(seed);
+  DATA.redButtonLeft = params.has('redleft') ? params.get('redleft') === '1' : mulberry32(seed ^ 0x5bd1e995)() < 0.5;
+  state = { sectionIdx: -1, session: buildSession() };
+  DATA.sectionOrder = state.session.sections.map(s => `${s.cond}_${s.dose || 'none'}_${s.pay}`);
+  DATA.progress = { stage: 'pre' }; save(); unlockAudio(); keepAwake(); screenHeadphones();
+}
+function resumeSession(rec) {
+  DATA = rec; LANG = rec.language; T = makeT(LANG); document.documentElement.lang = LANG;
+  if (!DATA.ef) DATA.ef = { order: [], attempts: { corsi: 1, hf: 1 }, corsi: [], hf: [] };
+  rand = mulberry32(rec.seed); state = { sectionIdx: -1, session: buildSession() };   // same seed + same app version => identical schedule
+  const p = rec.progress, secs = state.session.sections;
+  DATA.resumes.push({ t: iso(), stage: p.stage, idx: p.idx ?? null, i: p.i ?? null }); save();
+  switch (p.stage) {
+    case 'pre': return screenHeadphones();
+    case 'ef': { const task = DATA.ef.order[p.idx]; if (task) DATA.ef.attempts[task]++; save(); return runEF(p.idx, true); }   // restarts the task it stopped in
+    case 'practice_intro': return screenPracticeIntro();
+    case 'practice': state.sectionIdx = -1; return runSection(state.session.practice, () => nextSection(), p.i, null);
+    case 'intro': state.sectionIdx = p.idx; return screenSectionIntro(secs[p.idx]);
+    case 'section': state.sectionIdx = p.idx; return runSection(secs[p.idx], afterSection, p.i, p.digits, p.phase);
+    case 'between': state.sectionIdx = p.idx; secs[p.idx].summary = summaryFromData(secs[p.idx]); return afterSection();
+    case 'hold': state.sectionIdx = secs.length - 1; return screenHold();
+    case 'rating_intro': state.sectionIdx = secs.length - 1; return screenRatingIntro();
+    case 'rating': state.sectionIdx = secs.length - 1; return screenRating(p.order, p.k);
+    default: return screenDone();
+  }
+}
+
+async function screenPanel() {
+  await Store.ready;
+  const all = (await Store.getAll()).sort((a, b) => (b.startedAt || '').localeCompare(a.startedAt || ''));
+  let est = '';
+  try { const e = await navigator.storage.estimate(), per = navigator.storage.persisted ? await navigator.storage.persisted() : false;
+    est = `Storage used ${(e.usage / 1048576).toFixed(1)} MB of ${(e.quota / 1048576).toFixed(0)} MB · persistent: ${per ? 'yes' : 'no'} · engine: ${Store.mode}`; } catch (e) { est = `engine: ${Store.mode}`; }
+  const meta = getMeta();
+  show(`${topBar('', false)}<div class="card"><h2>Researcher panel</h2>
+    <p class="small">App v${APP_VERSION} · ${esc(est)}</p>
+    <p class="lab">Tablet label (optional study code, saved with each session)</p><div class="row"><input class="text" id="tab" value="${esc(meta.tablet || '')}" style="flex:3"><button class="btn small" id="tabsave" style="flex:1">Save</button></div>
+    <p class="lab">Sessions on this tablet (${all.length})</p>
+    <table class="panel"><tr><th>ID</th><th>Centre/Group</th><th>Status</th><th>Pics</th><th>Exported</th><th></th></tr>${
+      all.map((r, k) => `<tr><td>${esc(r.pid)}${r.demo ? ' (demo)' : ''}</td><td>${esc(r.centre)}/${esc(r.group)}</td><td>${esc(statusOf(r))}</td><td>${r.trials.filter(t => !t.practice).length}</td>
+      <td>${r.exportedAt ? esc(r.exportedAt.slice(5, 16).replace('T', ' ')) : '<b style="color:#B91C1C">NO</b>'}</td><td><button class="btn small" data-k="${k}">Export</button></td></tr>`).join('') || '<tr><td colspan="6">None yet</td></tr>'}</table>
+    <button class="btn" id="expnew">Export all NOT yet exported (one zip)</button>
+    <button class="btn secondary" id="expall">Export everything (one zip)</button>
+    <button class="btn secondary" id="del">Delete sessions that are already exported…</button>
+    <button class="btn secondary" id="aud">Check audio files for all languages</button>
+    <div id="out" class="small" style="margin-top:10px;white-space:pre-wrap"></div>
+    <button class="btn" id="next">Start next participant (ID screen)</button>
+    <button class="btn dark" id="back">Back</button></div>`);
+  document.getElementById('next').onclick = () => {
+    if (DATA.pid && !DATA.finishedAt && !confirm('The current session is not finished. It stays saved and can be resumed by entering the same ID. Go to the ID screen?')) return;
+    DATA = newData(); state = { sectionIdx: -1, session: null }; rand = Math.random; screenID();
+  };
+  const out = m => { document.getElementById('out').textContent = m; };
+  const stamp = () => iso().slice(0, 16).replace(/[:T]/g, '-');
+  document.getElementById('back').onclick = () => (DATA.pid && DATA.finishedAt ? screenDone() : screenID());
+  document.getElementById('tabsave').onclick = () => { setMeta({ tablet: document.getElementById('tab').value.trim().toUpperCase() }); out('Saved.'); };
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const r = all[Number(b.dataset.k)]; await exportRecs([r], `${r.pid}_${r.startedAt.slice(0, 16).replace(/[:T]/g, '-')}`); screenPanel(); });
+  document.getElementById('expnew').onclick = async () => { const recs = all.filter(r => !r.exportedAt && r.trials.length); if (!recs.length) return out('Nothing new to export.'); await exportRecs(recs, `ALL_new_${stamp()}`); screenPanel(); };
+  document.getElementById('expall').onclick = async () => { if (!all.length) return out('Nothing to export.'); await exportRecs(all, `ALL_${stamp()}`); screenPanel(); };
+  document.getElementById('del').onclick = async () => {
+    const gone = all.filter(r => r.exportedAt && r.finishedAt);
+    if (!gone.length) return out('No finished, exported sessions to delete.');
+    if (!confirm(`Delete ${gone.length} session(s) from this tablet? Only do this after the zip files are safely copied off the tablet.`)) return;
+    for (const r of gone) await Store.del(r.key); screenPanel();
+  };
+  document.getElementById('aud').onclick = async () => {
+    out('Checking…'); const lines = [];
+    for (const lg of LANGS) { const miss = []; for (const n of ['example', ...RATING_IDS]) { try { const r = await fetch(clipURL(n, lg)); if (!r.ok) miss.push(n); } catch (e) { miss.push(n); } }
+      lines.push(`${LANG_NAMES[lg]}: ${25 - miss.length}/25 present${miss.length ? ' · missing: ' + miss.join(', ') : ''}`); }
+    out(lines.join('\n') + '\n(A missing clip is replaced by computer speech, which is for testing only.)');
+  };
+}
+
+/* ---------------- screens: pre-task ---------------- */
+function screenHeadphones() {
+  DATA.progress = { stage: 'pre' };
+  show(`${topBar('', true, true)}<h1>${T.hpTitle}</h1><p>${T.hpText}</p><div class="note blue">${T.hpNote}</div>
+    <button class="btn secondary" id="play">${T.hpPlay}</button><button class="btn" id="ok">${T.hpOk}</button>`, screenHeadphones);
+  document.getElementById('play').onclick = () => { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample', at: iso(), how: playNoise(CONFIG.soundGain.high, 1500) }), 100); };
+  document.getElementById('ok').onclick = () => { unlockAudio(); screenColourCheck(0, 0); };
+}
+function screenColourCheck(round, attempt) {
+  const asks = ['red', 'blue', 'red', 'blue'];
+  if (round >= asks.length) { runEF(0, false); return; }   // executive-function battery, then the practice
+  const target = asks[round], redLeft = rand() < 0.5;
+  show(`${topBar('', true, true)}<h2>${T.ccTitle}</h2><p style="text-align:center;font-weight:700;font-size:20px;color:#111">${target === 'red' ? T.ccRed : T.ccBlue}</p>
+    <div class="swatches"><button id="L" style="background:${CONFIG.colors[redLeft ? 'red' : 'blue']}"></button><button id="R" style="background:${CONFIG.colors[redLeft ? 'blue' : 'red']}"></button></div>`, () => screenColourCheck(round, attempt));
+  const answer = side => {
+    const picked = (side === 'L') === redLeft ? 'red' : 'blue', ok = picked === target;
+    DATA.colourCheck.push({ attempt, round, target, picked, ok: ok ? 1 : 0 }); save();
+    if (ok) return screenColourCheck(round + 1, attempt);
+    if (attempt === 0) return screenColourCheck(0, 1);
+    DATA.colourCheckFailed = true; DATA.finishedAt = iso(); DATA.progress = { stage: 'cc_failed' }; save();
+    show(`${topBar('', false, true)}<div class="card"><h2>${T.ccTitle}</h2><p>${T.ccFail}</p></div><div class="rlink"><button class="stop" id="rs">${R.researcher}</button></div>`);
+    document.getElementById('rs').onclick = () => askPin(screenPanel, () => screenColourCheck(0, 1));
+  };
+  document.getElementById('L').onclick = () => answer('L');
+  document.getElementById('R').onclick = () => answer('R');
+}
+
+/* ---------------- executive-function battery: Corsi blocks + Hearts & Flowers (unpaid, before the practice) ---------------- */
+/* Person-level measures for the stress -> executive-function link. Corsi: visuospatial working memory (forward = span, backward = WM).
+   Hearts & Flowers (Davidson et al. 2006): hearts-only block (baseline), flowers-only block (inhibition), mixed block (cognitive flexibility, also loads WM).
+   Sequences come from a per-participant seeded stream, so a resumed task shows the same sequences again. Stimuli are grey/amber/dark (never red or blue). */
+const EF_PTS = [[12, 18], [48, 8], [80, 22], [28, 45], [62, 40], [86, 58], [14, 76], [46, 70], [76, 86]];   // 9 block centres on a 100 x 100 board
+const EF_BASE = '#9CA3AF', EF_HI = '#F59E0B', EF_TAP = '#374151', EF_INK = '#374151';
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const efRng = task => mulberry32((DATA.seed ^ hashStr('ef_' + task)) >>> 0);
+const efBase = () => ({ pid: DATA.pid, centre: DATA.centre, group: DATA.group });
+function efCheck(tok) { if (tok !== efTok) throw ABORT; }
+/** An instruction screen: build() returns HTML containing <button id="go">. Resolves on tap; language buttons redraw it. */
+function efInfo(tok, build) {
+  return new Promise((res, rej) => {
+    const draw = () => { show(build(), draw); document.getElementById('go').onclick = () => (tok === efTok ? res() : rej(ABORT)); };
+    draw();
+  });
+}
+async function runEF(startK = 0, resumed = false) {
+  const tok = ++efTok, E = DATA.ef;
+  if (!E.order.length) E.order = shuffle(['corsi', 'hf'], mulberry32((DATA.seed ^ 0x0EF0EF) >>> 0));   // random but reproducible order
+  try {
+    if (!resumed) {
+      DATA.progress = { stage: 'ef', idx: 0 }; save();
+      await efInfo(tok, () => `${topBar('', true, true)}<h1>${T.efTitle}</h1><p>${T.efText}</p><div class="note blue">${T.efNote}</div><button class="btn" id="go">${T.cont}</button>`);
+    }
+    for (let k = startK; k < E.order.length; k++) {
+      DATA.progress = { stage: 'ef', idx: k }; save();
+      await (E.order[k] === 'corsi' ? runCorsi(tok) : runHF(tok));
+    }
+    await efInfo(tok, () => `${topBar('', true, true)}<div class="card"><h2>${T.efDone}</h2></div><button class="btn" id="go">${T.cont}</button>`);
+    DATA.progress = { stage: 'practice_intro' }; save();
+    screenPracticeIntro();
+  } catch (e) { if (e !== ABORT) throw e; }
+}
+
+/* ----- Corsi blocks ----- */
+function corsiSVG() {
+  return `<svg viewBox="0 0 100 100" role="img" aria-label="blocks">${EF_PTS.map((p, i) => `<rect class="blk" data-i="${i}" x="${p[0] - 8}" y="${p[1] - 8}" width="16" height="16" rx="2.5" fill="${EF_BASE}"/>`).join('')}</svg>`;
+}
+/** One round: blocks light up, then the participant taps them (same order, or reverse). Returns the row to log. */
+async function corsiTrial(tok, dir, span, seq, o) {
+  const C = CONFIG.ef.corsi, chk = () => efCheck(tok);
+  show(`${topBar(o.label)}<div class="card corsi"><h2 id="cap">${T.cbWatch}</h2><div class="stim">${corsiSVG()}</div><div class="cnt" id="cnt"></div></div>`);
+  const rects = [...app.querySelectorAll('rect.blk')], cap = document.getElementById('cap'), cnt = document.getElementById('cnt');
+  await sleep(800); chk();
+  for (const i of seq) {
+    rects[i].setAttribute('fill', EF_HI); await sleep(C.showMs); chk();
+    rects[i].setAttribute('fill', EF_BASE); await sleep(C.gapMs); chk();
+  }
+  cap.textContent = dir === 'forward' ? T.cbTapF : T.cbTapB;
+  cnt.textContent = '○'.repeat(span);
+  const t0 = performance.now(), taps = [];
+  await new Promise(done => {
+    rects.forEach((r, i) => r.addEventListener('pointerdown', ev => {
+      ev.preventDefault();
+      if (tok !== efTok || taps.length >= span) return;
+      taps.push({ i, t: Math.round(performance.now() - t0) });
+      r.setAttribute('fill', EF_TAP); setTimeout(() => r.setAttribute('fill', EF_BASE), 180);
+      cnt.textContent = '●'.repeat(taps.length) + '○'.repeat(span - taps.length);
+      if (taps.length === span) setTimeout(done, 250);
+    }));
+  });
+  chk();
+  const want = dir === 'forward' ? seq : seq.slice().reverse(), correct = taps.every((t, k) => t.i === want[k]) ? 1 : 0;
+  if (o.fb) { cap.textContent = correct ? T.fbOk : T.fbNo; await sleep(1300); chk(); }
+  const row = { ...efBase(), attempt: DATA.ef.attempts.corsi, phase: o.phase, direction: dir, span, trial_in_span: o.t, sequence: seq.map(i => i + 1).join('-'),
+    response: taps.map(t => t.i + 1).join('-'), correct, first_tap_ms: taps[0].t, total_ms: taps[taps.length - 1].t, tap_ms: taps.map(t => t.t).join('-'), language: LANG, timestamp: iso() };
+  DATA.ef.corsi.push(row); save();
+  return row;
+}
+async function runCorsi(tok) {
+  const C = CONFIG.ef.corsi, R = efRng('corsi'), pick = n => shuffle([...Array(EF_PTS.length).keys()], R).slice(0, n);
+  for (const dir of C.directions) {
+    await efInfo(tok, () => `${topBar('', true, true)}<span class="pill">${T.cbTitle.toUpperCase()}</span><h1>${T.cbTitle}</h1><p>${T.cbText}</p>
+      <div class="note blue">${dir === 'forward' ? T.cbFwd : T.cbBwd}</div><p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+    for (let k = 1; k <= 2; k++) await corsiTrial(tok, dir, C.practiceSpan, pick(C.practiceSpan), { phase: 'practice', t: k, fb: true, label: T.practiceTitle });
+    await efInfo(tok, () => `${topBar('', true, true)}<h2>${T.cbTitle}</h2><div class="note blue">${T.cbReal}</div><button class="btn" id="go">${T.hfGo}</button>`);
+    for (let span = C.startSpan; span <= C.maxSpan; span++) {
+      let fails = 0;
+      for (let t = 1; t <= C.trialsPerSpan; t++) { const r = await corsiTrial(tok, dir, span, pick(span), { phase: 'test', t, fb: false, label: T.cbTitle }); if (!r.correct) fails++; }
+      if (fails >= C.trialsPerSpan) break;   // every round at this length failed: stop this direction
+    }
+  }
+}
+
+/* ----- Hearts & Flowers ----- */
+const hfHeartSVG = () => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88 C14 62 8 36 24 22 C36 12 48 20 50 30 C52 20 64 12 76 22 C92 36 86 62 50 88 Z" fill="${EF_INK}"/></svg>`;
+const hfFlowerSVG = () => `<svg viewBox="0 0 100 100" aria-hidden="true">${[0, 60, 120, 180, 240, 300].map(a => `<circle cx="${(50 + 27 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(50 + 27 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="17" fill="${EF_INK}"/>`).join('')}<circle cx="50" cy="50" r="11" fill="#fff"/></svg>`;
+const hfSVG = stim => (stim === 'heart' ? hfHeartSVG() : hfFlowerSVG());
+const hfWant = (stim, side) => (stim === 'heart' ? side : (side === 'L' ? 'R' : 'L'));
+/** A small non-interactive picture of one trial with the correct button marked. */
+function hfDemoHTML(stim, side) {
+  const want = hfWant(stim, side), cell = s => `<div class="hfcell">${s === side ? hfSVG(stim) : ''}</div>`,
+    btn = s => `<div class="hfbtn${s === want ? ' hl' : ''}"><span class="dot"></span>${s === want ? '<span class="tick">✓</span>' : ''}</div>`;
+  return `<div class="hf demo">${cell('L')}${cell('R')}${btn('L')}${btn('R')}</div>`;
+}
+/** Trial list for a block: balanced sides (and stimuli in the mixed block), shuffled with no run of more than 3. n must be a multiple of 4. */
+function hfTrials(Rg, block, n) {
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    if (block === 'mixed') items.push({ stim: i % 2 ? 'flower' : 'heart', side: Math.floor(i / 2) % 2 ? 'R' : 'L' });
+    else items.push({ stim: block === 'congruent' ? 'heart' : 'flower', side: i % 2 ? 'R' : 'L' });
+  }
+  const maxRun = (a, key) => { let m = 1, c = 1; for (let i = 1; i < a.length; i++) { c = key(a[i]) === key(a[i - 1]) ? c + 1 : 1; m = Math.max(m, c); } return m; };
+  let s = items;
+  for (let t = 0; t < 300; t++) {
+    s = shuffle(items.slice(), Rg);
+    if (maxRun(s, x => x.side) <= 3 && (block !== 'mixed' || maxRun(s, x => x.stim) <= 3)) break;
+  }
+  return s;
+}
+/** One trial: blank gap, then the picture on the left or right; tap the button on the correct side. */
+async function hfTrial(tok, tr, o) {
+  const H = CONFIG.ef.hf, chk = () => efCheck(tok), cellId = tr.side === 'L' ? 'cL' : 'cR';
+  show(`${topBar(T.hfTitle)}<div class="progress"><div style="width:${(100 * o.k / o.total).toFixed(1)}%"></div></div>
+    <div class="hf"><div class="hfcell" id="cL"></div><div class="hfcell" id="cR"></div>
+    <button class="hfbtn" id="bL" disabled><span class="dot"></span></button><button class="hfbtn" id="bR" disabled><span class="dot"></span></button></div><div id="fb"></div>`);
+  await sleep(H.isiMs); chk();
+  const bL = document.getElementById('bL'), bR = document.getElementById('bR');
+  document.getElementById(cellId).innerHTML = hfSVG(tr.stim);
+  bL.disabled = bR.disabled = false;
+  const onset = await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(performance.now()))));
+  const resp = await new Promise(resolve => {
+    let done = false, to = null;
+    const fin = side => { if (done) return; done = true; clearTimeout(to); resolve({ side, rt: Math.round(performance.now() - onset) }); };
+    bL.onpointerdown = () => fin('L'); bR.onpointerdown = () => fin('R');
+    to = setTimeout(() => fin(''), H.respWindowMs);
+  });
+  chk();
+  bL.disabled = bR.disabled = true;
+  document.getElementById(cellId).innerHTML = '';
+  const want = hfWant(tr.stim, tr.side), correct = resp.side === want ? 1 : 0, timeout = resp.side === '' ? 1 : 0;
+  DATA.ef.hf.push({ ...efBase(), attempt: DATA.ef.attempts.hf, practice_attempt: o.att ?? '', phase: o.phase, block: o.block, trial: o.k + 1, stim: tr.stim, side: tr.side, correct_side: want,
+    resp_side: resp.side, correct, timeout, rt_ms: timeout ? '' : resp.rt, prev_stim: o.prev || '', is_switch: o.block === 'mixed' && o.prev ? (o.prev !== tr.stim ? 1 : 0) : '',
+    language: LANG, timestamp: iso() });
+  save();
+  if (o.fb) {
+    document.getElementById('fb').innerHTML = `<div class="fb ${correct ? 'ok' : 'no'}">${correct ? T.fbOk : `${T.fbNo} ${tr.stim === 'heart' ? T.hfFbHeart : T.hfFbFlower}`}</div>`;
+    await sleep(H.feedbackMs); chk();
+  }
+  return { correct };
+}
+async function hfBlock(tok, Rg, block, n, phase, att) {
+  const list = hfTrials(Rg, block, n); let ok = 0, prev = null;
+  for (let k = 0; k < list.length; k++) {
+    const r = await hfTrial(tok, list[k], { phase, block, k, total: list.length, fb: phase === 'practice', prev, att });
+    ok += r.correct; prev = list[k].stim;
+  }
+  return ok / list.length;
+}
+/** Practice with feedback; if fewer than minPracticeAcc correct, repeat once; after a second miss the participant is told to call the researcher. */
+async function hfPractice(tok, Rg, block, n, reminder) {
+  const H = CONFIG.ef.hf;
+  for (let att = 1; att <= 2; att++) {
+    if (await hfBlock(tok, Rg, block, n, 'practice', att) >= H.minPracticeAcc) return;
+    await efInfo(tok, () => `${topBar('', true, true)}<h2>${att === 1 ? T.hfAgain : T.chkAsk}</h2>${reminder()}<button class="btn" id="go">${T.cont}</button>`);
+  }
+}
+async function runHF(tok) {
+  const H = CONFIG.ef.hf, Rg = efRng('hf'), head = () => `${topBar('', true, true)}<span class="pill">${T.hfTitle.toUpperCase()}</span><h1>${T.hfTitle}</h1>`;
+  const real = () => efInfo(tok, () => `${topBar('', true, true)}<h2>${T.hfTitle}</h2><div class="note blue">${T.hfReal}</div><button class="btn" id="go">${T.hfGo}</button>`);
+  const heartRule = () => `<div class="note blue">${T.hfHeart}</div>${hfDemoHTML('heart', 'L')}${hfDemoHTML('heart', 'R')}`;
+  const flowerRule = () => `<div class="note blue">${T.hfFlower}</div>${hfDemoHTML('flower', 'L')}${hfDemoHTML('flower', 'R')}`;
+  const mixedRule = () => `<div class="note blue">${T.hfMixed}</div>${hfDemoHTML('heart', 'L')}${hfDemoHTML('flower', 'L')}`;
+  await efInfo(tok, () => `${head()}<p>${T.hfText}</p><button class="btn" id="go">${T.cont}</button>`);
+  await efInfo(tok, () => `${head()}${heartRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+  await hfPractice(tok, Rg, 'congruent', H.practiceN, heartRule); await real();
+  await hfBlock(tok, Rg, 'congruent', H.nCongruent, 'test', '');
+  await efInfo(tok, () => `${head()}${flowerRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+  await hfPractice(tok, Rg, 'incongruent', H.practiceN, flowerRule); await real();
+  await hfBlock(tok, Rg, 'incongruent', H.nIncongruent, 'test', '');
+  await efInfo(tok, () => `${head()}${mixedRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+  await hfPractice(tok, Rg, 'mixed', H.practiceMixedN, mixedRule); await real();
+  await hfBlock(tok, Rg, 'mixed', H.nMixed, 'test', '');
+}
+
+/* ---------------- screens: sections ---------------- */
+function screenPracticeIntro() {
+  DATA.progress = { stage: 'practice_intro' };
+  show(`${topBar('', true, true)}<span class="pill">${T.practiceTitle.toUpperCase()}</span><h1>${T.practiceTitle}</h1><p>${T.practiceText}</p>
+    <p>${T.practiceText2}</p>${priorIconsHTML(3)}<p>${T.practiceText3} ${T.payLater}</p><button class="btn" id="go">${T.cont}</button>`, screenPracticeIntro);
+  document.getElementById('go').onclick = () => screenChecks(0, 0);
+}
+/** Two comprehension checks (row of boxes; the question). Wrong answers get the explanation; after two wrong tries the participant is told to call the researcher. */
+function screenChecks(step, tries) {
+  if (step >= 2) { DATA.progress = { stage: 'practice', i: 0, digits: null }; save(); return runSection(state.session.practice, () => nextSection(), 0, null); }
+  const defs = [
+    { key: 'box_row', q: T.chk1Q, intro: priorIconsHTML(7), opts: ['3', '7', '10'], correct: 1, fix: T.chk1Fix },
+    { key: 'question', q: T.chk2Q, intro: '', opts: Array.from(T.chk2Opts), correct: 0, fix: T.chk2Fix },
+  ], d = defs[step];
+  const order = shuffle(d.opts.map((_, k) => k));
+  show(`${topBar('', true, true)}<span class="pill">${T.practiceTitle.toUpperCase()}</span><h2 style="margin-top:12px">${d.q}</h2>${d.intro}
+    ${order.map(k => `<button class="btn opt" data-k="${k}">${esc(d.opts[k])}</button>`).join('')}<div id="fb"></div>`, () => screenChecks(step, tries));
+  app.querySelectorAll('.btn.opt').forEach(b => b.onclick = () => {
+    const k = Number(b.dataset.k), ok = k === d.correct;
+    DATA.checks.push({ check: d.key, attempt: tries + 1, picked: d.opts[k], ok: ok ? 1 : 0, t: iso() }); save();
+    app.querySelectorAll('.btn.opt').forEach(x => { x.disabled = true; });
+    const last = !ok && tries >= 1;
+    document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? T.chkRight : d.fix}${last ? '<br>' + T.chkAsk : ''}</div>
+      <button class="btn" id="nx">${ok || last ? T.cont : T.chkAgain}</button>`;
+    document.getElementById('nx').onclick = () => (ok || last ? screenChecks(step + 1, 0) : screenChecks(step, tries + 1));
+  });
+}
+function nextSection() {
+  state.sectionIdx++;
+  const secs = state.session.sections;
+  if (state.sectionIdx >= secs.length) { DATA.progress = { stage: 'hold' }; save(); return screenHold(); }
+  DATA.progress = { stage: 'intro', idx: state.sectionIdx }; save();
+  screenSectionIntro(secs[state.sectionIdx]);
+}
+function screenSectionIntro(sec) {
+  const n = state.session.sections.length;
+  let notes = `<div class="note blue">${T.payNote(cur, sec.pay)}</div>`;
+  if (sec.cond === 'wm') notes += `<div class="note amber">${T.wmNote(cur, CONFIG.wmBonus)}</div>`;
+  if (sec.cond === 'sound') notes += `<div class="note amber">${T.soundNote}</div>`;
+  if (sec.cond === 'switch') notes += `<div class="note amber">${T.switchNote}</div>`;
+  show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, n)}</span><h1>${T.condTitle[sec.cond]}</h1><p>${T.condText}</p>${notes}
+    <button class="btn" id="go">${T.begin}</button>`, () => screenSectionIntro(sec));
+  document.getElementById('go').onclick = () => runSection(sec, afterSection, 0, null);
+}
+function summaryFromData(sec) {
+  const prac = sec.cond === 'practice' ? 1 : 0;
+  const rows = DATA.trials.filter(t => t.practice === prac && t.section_position === sec.position), mem = DATA.memory.filter(m => m.section_position === sec.position);
+  const correct = rows.reduce((a, t) => a + t.correct, 0), memCorrect = mem.reduce((a, m) => a + m.correct, 0);
+  return { correct, memCorrect, n: sec.trials.length };
+}
+/** Runs the trials of a section from picture `startAt`. In memory sections a number is shown at the start of each of wmBlocks blocks and typed in afterwards.
+    resumeDigits is only used when resuming mid-way: the number is shown again (or recall is asked directly) and the row is flagged `resumed`. */
+function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'trial') {
+  const isPractice = sec.cond === 'practice', len = sec.trials.length;
+  sec.summary = summaryFromData(sec);
+  let i = startAt, digits = null;
+  // pending = resuming inside a memory block: 'recall' asks for the number directly, anything else shows it again first
+  let pending = (sec.cond === 'wm' && resumeDigits) ? { digits: resumeDigits, recall: phase === 'recall' } : null;
+  const wmStarts = Array.from({ length: CONFIG.wmBlocks }, (_, k) => Math.floor(k * len / CONFIG.wmBlocks)), wmEnds = wmStarts.slice(1).concat([len]);
+  const blockLen = at => { const k = Math.max(0, wmStarts.filter(x => x <= at).length - 1); return wmEnds[k] - wmStarts[k]; };
+  let block = !pending ? wmStarts.filter(x => x < startAt).length : pending.recall ? Math.max(1, wmEnds.indexOf(startAt) + 1) : wmStarts.filter(x => x <= startAt).length;
+  const mark = ph => { DATA.progress = { stage: isPractice ? 'practice' : 'section', idx: state.sectionIdx, i, digits: sec.cond === 'wm' ? digits : null, phase: ph || 'trial' }; save(); };
+  const step = () => {
+    if (pending) {
+      const p = pending; pending = null; digits = p.digits; sec._resumed = true;
+      if (p.recall) { mark('recall'); return screenRecall(digits, sec, block, () => { digits = null; mark('trial'); step(); }); }
+      mark('encode'); return screenEncode(digits, sec, blockLen(i), () => { mark('trial'); step(); });
+    }
+    if (i >= len) { if (!isPractice) DATA.progress = { stage: 'between', idx: state.sectionIdx }; save(); return onDone(); }
+    if (sec.cond === 'wm' && digits === null && wmStarts.includes(i)) {
+      block++; digits = Array.from({ length: sec.digits }, () => randint(10)).join('');
+      mark('encode');
+      return screenEncode(digits, sec, blockLen(i), () => { mark('trial'); step(); });
+    }
+    runTrial(sec, sec.trials[i], () => {
+      i++;
+      if (sec.cond === 'wm' && wmEnds.includes(i)) { mark('recall'); const shown = digits; return screenRecall(shown, sec, block, () => { digits = null; mark('trial'); step(); }); }
+      mark('trial');
+      setTimeout(step, CONFIG.interTrialMs);
+    });
+  };
+  step();
+}
+function screenEncode(digits, sec, n, done) {
+  const t0 = performance.now();
+  show(`${topBar(T.sectionOf(sec.position, state.session.sections.length))}${progBar(overallPct(sec, DATA.progress.i || 0))}<div class="card"><h2>${T.wmTitle}</h2><p>${T.wmText(n)}</p>
+    <div class="digits">${digits.split('').join(' ')}</div><p class="small">${T.wmHint}</p><button class="btn" id="go">${T.ready}</button></div>`);
+  document.getElementById('go').onclick = () => { sec._encodeMs = Math.round(performance.now() - t0); done(); };
+}
+function screenRecall(shown, sec, block, done) {
+  const t0 = performance.now(); let typed = '';
+  const draw = () => {
+    show(`${topBar(T.sectionOf(sec.position, state.session.sections.length))}${progBar(overallPct(sec, DATA.progress.i || 0))}<div class="card"><h2>${T.recallTitle}</h2><p>${T.recallText}</p>
+      <div class="boxes">${Array.from({ length: sec.digits }, (_, k) => `<div>${typed[k] || ''}</div>`).join('')}</div>
+      <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(k => `<button data-k="${k}" class="${k === 'ok' ? 'ok' : ''}">${k === 'del' ? T.del : k === 'ok' ? T.ok : k}</button>`).join('')}</div></div>`);
+    app.querySelectorAll('.keypad button').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === 'del') { typed = typed.slice(0, -1); return draw(); }
+      if (k === 'ok') {
+        const ok = typed === shown;
+        if (ok) sec.summary.memCorrect++;
+        DATA.memory.push({ pid: DATA.pid, section_position: sec.position, condition: sec.cond, dose: sec.dose, digits_n: sec.digits, pay: sec.pay, block,
+          digits_shown: shown, digits_typed: typed, correct: ok ? 1 : 0, resumed: sec._resumed ? 1 : 0, language: LANG,
+          encode_ms: sec._encodeMs ?? '', recall_ms: Math.round(performance.now() - t0), timestamp: iso() });
+        sec._resumed = false; save(); return done();
+      }
+      if (typed.length < sec.digits) { typed += k; draw(); }
+    });
+  };
+  draw();
+}
+function choiceBtn(color) {
+  return `<button class="btn choice" id="${color}"><span class="dot" style="background:${CONFIG.colors[color]}"></span>${color === 'red' ? T.moreRed : T.moreBlue}</button>`;
+}
+function runTrial(sec, tr, done) {
+  const isPractice = sec.cond === 'practice', n = state.session.sections.length, total = sec.trials.length, display = makeDisplay(tr.seed, tr.nRed, tr.arrangement);
+  const left = isPractice ? T.practiceTitle : T.sectionOf(sec.position, n);
+  show(`${topBar(left)}${progBar(overallPct(sec, tr.trial - 1))}
+    ${priorIconsHTML(tr.prior)}
+    <div class="stim" id="stim"></div><p class="small" style="text-align:center;margin:6px 0 0">${T.lookHint}</p>
+    <div class="question">${T.question}</div>
+    <div class="row">${DATA.redButtonLeft ? choiceBtn('red') + choiceBtn('blue') : choiceBtn('blue') + choiceBtn('red')}</div><div id="fb"></div>`);
+  document.getElementById('stim').appendChild(drawStimulus(display));
+  let onset = null, answered = false, soundTimer = null, soundInfo = { played: '', at: null };
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    onset = performance.now();
+    if (tr.sound) soundTimer = setTimeout(() => {
+      if (answered) return;
+      soundInfo = { played: playNoise(sec.soundGain ?? 1, tr.noiseMs), at: Math.round(performance.now() - onset) };
+    }, tr.soundOnset);
+  }));
+  const answer = red => {
+    if (answered || onset === null) return;
+    answered = true; clearTimeout(soundTimer);
+    const rt = Math.round(performance.now() - onset), correct = (red ? 1 : 0) === tr.redMajority ? 1 : 0;
+    if (!isPractice && correct) sec.summary.correct++;
+    DATA.trials.push({
+      pid: DATA.pid, centre: DATA.centre, group: DATA.group, practice: isPractice ? 1 : 0, section_position: sec.position, condition: sec.cond, dose: sec.dose || '', dose_value: sec.doseValue ?? '', pay: sec.pay,
+      trial: tr.trial, prior: tr.prior, arrangement: tr.arrangement, red_side: display.redSide || '',
+      n_red: tr.nRed, n_blue: CONFIG.nBalls - tr.nRed, red_majority: tr.redMajority,
+      response_red: red ? 1 : 0, correct, rt_ms: rt, red_button_left: DATA.redButtonLeft ? 1 : 0, display_seed: tr.seed, language: LANG,
+      sound_scheduled: tr.sound ? 1 : 0, noise_type: tr.sound ? CONFIG.noise.type : '', noise_ms: tr.noiseMs ?? '', sound_gain: sec.soundGain ?? '', sound_onset_planned_ms: tr.soundOnset ?? '',
+      sound_played: soundInfo.played, sound_onset_actual_ms: soundInfo.at ?? '', timestamp: iso(), app_version: APP_VERSION,
+    });
+    save();
+    app.querySelectorAll('.row button').forEach(b => { b.disabled = true; });
+    if (isPractice) {
+      document.getElementById('fb').innerHTML = `<div class="fb ${correct ? 'ok' : 'no'}">${correct ? T.fbOk : T.fbNo} ${T.fbCounts(tr.nRed, CONFIG.nBalls - tr.nRed)}</div>`;
+      setTimeout(done, CONFIG.practiceFeedbackMs);
+    } else done();
+  };
+  document.getElementById('red').onclick = () => answer(true);
+  document.getElementById('blue').onclick = () => answer(false);
+}
+/** After each section: no feedback of any kind (no counts, no money). Straight to the rest break, or on to the next section. */
+function afterSection() {
+  const idx = state.sectionIdx, n = state.session.sections.length;
+  if (idx === n - 1) return nextSection();
+  screenRest(idx === Math.floor(n / 2) - 1 ? CONFIG.midRestSec : CONFIG.restSec);
+}
+function screenRest(sec) {
+  let left = sec;
+  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  show(`${topBar()}${progBar(100 * (state.sectionIdx + 1) / state.session.sections.length)}<div class="card"><h2>${T.restTitle}</h2><p>${T.restText}</p><p class="small" style="text-align:center">${T.restLeft}</p>
+    <div class="timer" id="tm">${fmt(left)}</div><button class="btn" id="go" disabled>${T.restWait}</button></div>`);
+  const btn = document.getElementById('go');
+  const iv = setInterval(() => {
+    left--; const tm = document.getElementById('tm'); if (tm) tm.textContent = fmt(Math.max(left, 0));
+    if (left <= 0) { clearInterval(iv); btn.disabled = false; btn.textContent = T.cont; }
+  }, 1000);
+  btn.onclick = () => { clearInterval(iv); nextSection(); };
+}
+
+/* ---------------- hold screen, prompt rating, payout ---------------- */
+function screenHold() {
+  show(`${topBar('', false, true)}<div class="card"><h2>${T.holdTitle}</h2><p>${T.holdText}</p></div><div class="rlink"><button class="stop" id="rs">${R.researcher}</button></div>`, screenHold);
+  document.getElementById('rs').onclick = () => askPin(() => { DATA.progress = { stage: 'rating_intro' }; save(); screenRatingIntro(); }, screenHold);
+}
+const SCENE_SVG = '<svg viewBox="0 0 360 170" role="img" aria-label="A grey adult holding a card and speaking to a smaller grey child; the speech bubble shows a speaker icon">' +
+  '<g stroke="#9ca3af" fill="none" stroke-linecap="round"><circle cx="95" cy="42" r="13" stroke-width="3"/><line x1="95" y1="55" x2="95" y2="108" stroke-width="8"/>' +
+  '<line x1="95" y1="68" x2="128" y2="92" stroke-width="3"/><line x1="95" y1="68" x2="72" y2="96" stroke-width="3"/><line x1="95" y1="108" x2="82" y2="148" stroke-width="3"/><line x1="95" y1="108" x2="108" y2="148" stroke-width="3"/>' +
+  '<rect x="124" y="84" width="30" height="22" rx="3" stroke-width="2.4" fill="#ffffff" transform="rotate(-8 139 95)"/>' +
+  '<circle cx="225" cy="88" r="9" stroke-width="2.4"/><line x1="225" y1="97" x2="225" y2="124" stroke-width="5.5"/><line x1="225" y1="103" x2="210" y2="118" stroke-width="2.4"/><line x1="225" y1="103" x2="240" y2="118" stroke-width="2.4"/>' +
+  '<line x1="225" y1="124" x2="216" y2="148" stroke-width="2.4"/><line x1="225" y1="124" x2="234" y2="148" stroke-width="2.4"/></g>' +
+  '<path d="M118 12 h118 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 h-74 l-18 16 v-16 h-26 a10 10 0 0 1 -10 -10 v-34 a10 10 0 0 1 10 -10z" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>' +
+  '<g transform="translate(150 24)" fill="#2563eb"><path d="M0 12 h10 l14 -12 v44 l-14 -12 h-10z" transform="scale(.8) translate(0 2)"/><path d="M32 12 q8 10 0 20" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M41 6 q14 16 0 32" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>';
+const SCALE_COLOURS = ['#3a9d4a', '#9acb4a', '#f2d03b', '#f09a35', '#d9452f'];
+function screenRatingIntro() {
+  show(`${topBar('', true, true)}<span class="pill">${T.ratePill}</span><h1>${T.rateTitle}</h1><p>${T.rateIntro(CONFIG.nRatingPrompts)}</p>
+    <div class="scene">${SCENE_SVG}</div><p>${T.rateIntro2}</p><div class="note blue">${T.rateNote}</div>
+    <button class="btn secondary" id="ex">${T.rateExample}</button><button class="btn" id="go">${T.rateBegin}</button>`, screenRatingIntro);
+  document.getElementById('ex').onclick = () => { unlockAudio(); playClip('example', CONFIG.exampleText); };
+  document.getElementById('go').onclick = () => { unlockAudio(); stopSpeech(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); };
+}
+function screenRating(order, k) {
+  if (k >= order.length) { stopSpeech(); return screenDone(); }
+  DATA.progress = { stage: 'rating', order, k }; save();
+  const id = order[k], pr = PROMPTS.find(p => p.id === id);
+  let replays = 0, picked = 0, how = '', audioMs = '', tFirst = 0, tLast = 0;
+  show(`${topBar(T.rateK(k + 1, order.length))}<div class="progress"><div style="width:${(100 * k / order.length).toFixed(1)}%"></div></div>
+    <div class="scene">${SCENE_SVG}</div><button class="btn secondary" id="play">${T.ratePlay}</button>
+    <div class="question">${T.rateQ}</div>
+    <div class="scale5">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}"><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}</button>`).join('')}</div>
+    <div class="rateanch"><span>${T.rateLo}</span><span style="text-align:right">${T.rateHi}</span></div>
+    <button class="btn" id="next" disabled>${T.rateNext}</button>`);
+  const play = () => {
+    tLast = performance.now();
+    const buf = audioBuffers[clipURL(id)];
+    if (buf && buf !== 'missing') audioMs = Math.round(buf.duration * 1000);
+    return playClip(id, pr.text);
+  };
+  tFirst = performance.now(); how = play();
+  document.getElementById('play').onclick = () => { replays++; play(); };
+  app.querySelectorAll('.scale5 button').forEach(b => b.onclick = () => {
+    picked = Number(b.dataset.v);
+    app.querySelectorAll('.scale5 button').forEach(x => x.classList.toggle('sel', x === b));
+    document.getElementById('next').disabled = false;
+  });
+  document.getElementById('next').onclick = () => {
+    if (!picked) return;
+    stopSpeech(); const now = performance.now(), since = Math.round(now - tLast);
+    DATA.ratings.push({ pid: DATA.pid, order: k + 1, prompt_id: id, card: pr.card, prompt_type: pr.type, rating: picked, replays, language: LANG, played_how: how,
+      audio_ms: audioMs, rt_ms: Math.round(now - tFirst), rt_since_last_play_ms: since, rt_after_audio_ms: audioMs === '' ? '' : Math.max(0, since - audioMs), timestamp: iso() });
+    save(); screenRating(order, k + 1);
+  };
+}
+function screenDone() {
+  DATA.finishedAt = DATA.finishedAt || iso(); DATA.progress = { stage: 'done' };
+  const pay = computePayment(DATA); DATA.payment = pay; DATA.totalEarnings = pay.total; save();
+  show(`${topBar('', false, true)}<div class="card"><h1>${T.doneTitle}</h1><p>${T.doneWait}</p></div>
+    <div class="rlink"><button class="stop" id="rs">${R.researcher}</button></div>`, screenDone);
+  document.getElementById('rs').onclick = () => askPin(screenPayout, screenDone);
+}
+/** Researcher only (PIN). The participant never sees earnings or per-section counts; pay after the outtake form. */
+function screenPayout() {
+  const pay = computePayment(DATA);
+  const rows = pay.rows.map(r => `<tr class="sec"><td>${T.doneSec(r.position, T.condTitle[r.condition])}<br><span class="small" style="color:#6B7280">${T.doneAns(r.correct, r.n_done, cur, r.pay)}</span></td><td class="r">${cur}${r.earned_answers}</td></tr>` +
+    (r.condition === 'wm' ? `<tr class="sub"><td>${T.doneMem(r.mem_correct, r.mem_n, cur, DATA.config.wmBonus)}</td><td class="r">${cur}${r.earned_memory}</td></tr>` : '')).join('');
+  show(`${topBar('', false, false)}<div class="card"><h2>Payout (researcher only)</h2>
+    <p>Do not show this to the participant. Pay after the outtake form, then enter the amount in the outtake form.</p><table class="sum">${rows}
+    <tr class="total"><td>${T.doneTotal}</td><td class="r">${cur}${pay.total}</td></tr></table></div>
+    <div class="rlink"><button class="btn secondary small" id="dl">Researcher: save session file (.zip)</button> <button class="stop" id="pn">Researcher panel</button> <button class="stop" id="bk">Back to participant screen</button><div class="small" id="saved">${DATA.exportedAt ? 'Saved ' + DATA.exportedAt.slice(0, 16).replace('T', ' ') + ' UTC' : ''}</div></div>`);
+  document.getElementById('dl').onclick = async () => { const t = await exportRecs([DATA], `${DATA.pid}_${DATA.startedAt.slice(0, 16).replace(/[:T]/g, '-')}`); document.getElementById('saved').textContent = 'Saved ' + t.slice(0, 16).replace('T', ' ') + ' UTC'; };
+  document.getElementById('pn').onclick = screenPanel;
+  document.getElementById('bk').onclick = screenDone;
+}
+
+
+/* ---------------- DEV jump menu (only with ?dev=1) ---------------- */
+function devJump(fn, label) {
+  efTok++; stopSpeech();
+  if (label !== 'done' && label !== 'payout') DATA.finishedAt = null;
+  DATA.devJumps = (DATA.devJumps || []).concat([{ t: iso(), to: label }]); save();
+  const m = document.getElementById('devMenu'); if (m) m.remove();
+  fn();
+}
+function devMenu() {
+  const old = document.getElementById('devMenu'); if (old) { old.remove(); return; }
+  const m = document.createElement('div'); m.id = 'devMenu';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(17,24,39,.96);color:#fff;z-index:200;overflow:auto;padding:16px;font-size:15px';
+  const secs = state.session ? state.session.sections : null;
+  const item = (label, key) => `<button data-j="${key}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:11px;border-radius:8px;border:1px solid #4B5563;background:#1F2937;color:#fff;font-size:15px">${label}</button>`;
+  let h = '<div style="display:flex;justify-content:space-between;align-items:center"><b>DEV: jump to…</b><button id="devClose" style="padding:8px 14px;border-radius:8px">Close</button></div>';
+  if (!secs) h += '<p>Start a session first (enter an ID, tap Start). Then reopen this menu to jump anywhere. Add &amp;demo=1 for short sections.</p>';
+  else {
+    h += '<p style="color:#9CA3AF">Jumps skip data collection; the session is flagged dev=1. Sections run from the start of that section.</p>';
+    h += item('Headphones', 'hp') + item('Colour check', 'cc') + item('EF battery (whole)', 'ef') + item('Corsi blocks only', 'corsi') + item('Hearts &amp; Flowers only', 'hf');
+    h += item('Practice intro and checks', 'prac') + item('Practice pictures (skip checks)', 'pracrun');
+    const names = { baseline: 'Baseline', wm: 'Memory', sound: 'Noise', switch: 'Changing priors' };
+    secs.forEach((x, k) => { h += item(`Section ${k + 1}: ${names[x.cond]}${x.dose && x.dose !== 'none' ? ' (' + x.dose + ')' : ''}, pay ${cur}${x.pay}`, 's' + k); });
+    h += item('Rest break', 'rest') + item('Hold screen (researcher PIN)', 'hold') + item('Rating exercise intro', 'rate') + item('Thank-you screen', 'done') + item('Payout screen (researcher)', 'payout') + item('Researcher panel', 'panel') + item('ID screen (new session)', 'id');
+  }
+  m.innerHTML = h; document.body.appendChild(m);
+  document.getElementById('devClose').onclick = () => m.remove();
+  m.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
+    const j = b.dataset.j, S = state.session && state.session.sections;
+    const go = {
+      hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
+      corsi: () => devEF('corsi'), hf: () => devEF('hf'),
+      prac: () => screenPracticeIntro(), pracrun: () => { state.sectionIdx = -1; DATA.progress = { stage: 'practice', i: 0, digits: null }; runSection(state.session.practice, () => nextSection(), 0, null); },
+      rest: () => screenRest(CONFIG.restSec), hold: () => { state.sectionIdx = S.length - 1; screenHold(); }, rate: () => { state.sectionIdx = S.length - 1; screenRatingIntro(); },
+      done: () => screenDone(), payout: () => screenPayout(), panel: () => screenPanel(), id: () => { DATA = newData(); state = { sectionIdx: -1, session: null }; rand = Math.random; screenID(); },
+    }[j];
+    if (go) return devJump(go, j);
+    const k = Number(j.slice(1)); devJump(() => { state.sectionIdx = k; DATA.progress = { stage: 'intro', idx: k }; screenSectionIntro(S[k]); }, 'section' + (k + 1));
+  });
+}
+async function devEF(task) {
+  const tok = ++efTok;
+  try { await (task === 'corsi' ? runCorsi(tok) : runHF(tok)); } catch (e) { if (e !== ABORT) throw e; return; }
+  screenPracticeIntro();
+}
+if (DEV) { const b = document.createElement('button'); b.textContent = 'DEV'; b.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:150;padding:10px 14px;border-radius:999px;border:none;background:#DC2626;color:#fff;font-weight:700;font-size:14px;opacity:.9'; b.onclick = devMenu; document.body.appendChild(b); }
+
+/* ---------------- start-up ---------------- */
+window.addEventListener('beforeunload', e => { if (DATA.pid && !DATA.finishedAt) { e.preventDefault(); e.returnValue = ''; } });
+try { history.pushState(null, '', location.href); window.addEventListener('popstate', () => history.pushState(null, '', location.href)); } catch (e) { /* ignore */ }
+let wake = null;
+async function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen'); } catch (e) { /* ignore */ } }
+document.addEventListener('visibilitychange', keepAwake); keepAwake();
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* ignore */ }
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* offline caching unavailable */ });
+document.documentElement.lang = LANG;
+Store.open().then(() => {
+  if (Store.mode === 'localstorage') { const b = document.getElementById('savebanner'); b.textContent = 'Using fallback storage (IndexedDB unavailable). Export after every session.'; b.hidden = false; }
+  screenID();
+});
+</script>
+</body>
+</html>
