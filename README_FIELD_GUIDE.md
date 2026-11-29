@@ -20,7 +20,7 @@ One folder = the whole app. Nothing is ever sent anywhere by the app. Data stays
 
 ## 3. Running a session
 
-Session flow: ID screen → headphones → colour check → **PART 1: executive-function battery (Corsi blocks + Hearts & Flowers, random order; guided practice before each, test blocks paid by lottery) → short break → PART 2:** → practice and comprehension checks → 16 sections of 25 pictures (one is picked at random for pay) (rest breaks only; **no feedback of any kind after a section**; a progress bar at the top shows overall progress) → hold screen → prompt ratings → thank-you screen. The participant never sees her earnings on the tablet.
+Session flow: ID screen → **welcome cards (hello, about an hour, breaks, pay, how to get help)** → headphones → colour check → **PART 1: executive-function battery (Corsi blocks + Hearts & Flowers, random order; guided practice before each, test blocks paid by lottery) → short break → PART 2:** → practice and comprehension checks → 16 sections of 25 pictures (one is picked at random for pay) (rest breaks only; **no feedback of any kind after a section**; a progress bar at the top shows overall progress) → hold screen → prompt ratings → thank-you screen. The participant never sees her earnings on the tablet.
 
 1. ID screen: participant ID, ICDS centre code, session group code, language → *Start*.
 2. The participant does everything up to the *Please wait* screen. Language can be switched on most screens with the buttons at the top.
@@ -32,6 +32,10 @@ Session flow: ID screen → headphones → colour check → **PART 1: executive-
 
 **Stopping early:** *Stop session* (small link, top right). The visit fee is paid, and the draws are made among the blocks and sections played; the thank-you screen appears and the payout is available behind the PIN as above.
 
+
+## 3a. How information is shown (new)
+
+No walls of text. Every information screen is a short **card**: one idea, large text and an emoji, with a **Next** button, dots showing how many cards there are, and **Back** to step through them. The important lines (the visit fee, how pay is decided, the rules of each game) are shown in a large highlighted box. Cards are used for the welcome, the memory/attention-games intro, each game's instructions, the picture-game intro and the rating exercise intro. Section intros are one short screen with the section's special rule and its pay line in large text. All card texts are `w1`–`w7`, `ef1`–`ef3`, `pi1`–`pi7` (plus the existing instruction strings) in `index.html`; edit them there, and the Marathi and Hindi blocks need a native-speaker check.
 
 ## 3b. Self-paced learning and help (v2026-11-30.2)
 

@@ -28,9 +28,9 @@
   .langs button.on { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-tx); font-weight: 700; }
   h1 { font-size: 24px; margin: 8px 0 12px; }
   h2 { font-size: 20px; margin: 8px 0 10px; }
-  p { font-size: 16px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
+  p { font-size: 18px; line-height: 1.5; color: var(--muted); margin: 0 0 12px; }
   .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
-  .note { border-radius: 10px; padding: 12px 14px; font-weight: 600; font-size: 15px; line-height: 1.45; margin-bottom: 12px; border: 1px solid; }
+  .note { border-radius: 10px; padding: 12px 14px; font-weight: 600; font-size: 19px; line-height: 1.45; margin-bottom: 12px; border: 1px solid; }
   .note.blue { background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue-tx); }
   .note.amber { background: var(--amb-bg); border-color: var(--amb-bd); color: var(--amb-tx); }
   .note.green { background: var(--grn-bg); border-color: var(--grn-bd); color: var(--grn-tx); }
@@ -111,6 +111,14 @@
   .hf.demo .hfcell { height: 96px; min-height: 0; }
   .hf.demo .hfcell svg { width: auto; height: 70px; }
   .hf.demo .hfbtn { height: 52px; cursor: default; }
+  .story { text-align: center; padding: 8px 4px 0; }
+  .sicon { font-size: 84px; line-height: 1.1; margin: 10px 0; display: inline-block; animation: tbPulse 2.4s infinite; }
+  .story h1 { font-size: 30px; margin: 6px 0 14px; }
+  .stext { font-size: 24px; line-height: 1.5; color: var(--ink); margin: 0 0 14px; }
+  .sbig { font-size: 30px; line-height: 1.35; font-weight: 800; color: var(--blue-tx); background: var(--blue-bg); border: 2px solid var(--blue-bd); border-radius: 14px; padding: 16px; margin: 6px 0 14px; }
+  .dots { display: flex; justify-content: center; gap: 8px; margin: 14px 0 4px; }
+  .dots span { width: 10px; height: 10px; border-radius: 50%; background: #D1D5DB; } .dots span.on { background: var(--blue); }
+  .note.big { font-size: 24px; line-height: 1.4; }
   .backbtn { background: #fff; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; font-size: 14px; font-weight: 700; padding: 6px 14px; cursor: pointer; margin-right: 8px; }
   .helpbar { display: flex; gap: 10px; margin-top: 18px; }
   .helpbar button { flex: 1; font-size: 15px; padding: 12px 8px; }
@@ -164,7 +172,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.2';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-30.3';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -306,6 +314,18 @@ en: {
   callTitle: 'The researcher is coming', callText: 'Please knock on the table. The researcher will come to help you. You do not need to do anything else.',
   hubListen: '🔊 Listen to the explanation',
   expTitle: 'How the game works', expPause: '⏸ Pause', expPlay: '▶ Play', expPrev: '◀', expNext: '▶▶',
+  next: 'Next',
+  w1: 'Hello, and thank you for taking part!', w2: 'Today you will play some games on this tablet.', w2b: 'The session lasts about 1 hour.',
+  w3: "Don't worry. There will be breaks, and you can go at your own pace. There is no hurry.",
+  w4: 'You will be paid for taking part.', w4b: (cur, f) => `${cur}${f} just for coming today`,
+  w5: 'You can earn more from the games.', w5b: 'At the end, ONE part of the games is picked by chance. You are paid for your correct answers in that part. So try your best every time.',
+  w6: 'Not sure about something? Tap Back to go back, tap Listen to hear the screen, or tap Call the researcher and knock on the table.',
+  w7: "Are you ready? Let's begin!", w7b: 'First, put on your headphones.',
+  ef1: 'First, two short games about memory and attention.', ef2: 'These games earn money too.', ef2b: (cur, p) => `${cur}${p} for each correct answer in ONE block, picked by chance at the end`,
+  ef3: 'Each game starts with a practice, so you can learn it first. Take your time.',
+  pi1: 'Now the picture game!', pi1b: 'You will see toy boxes full of red and blue balls.',
+  pi4: 'In this game, ONE section is picked by chance at the end.', pi4b: 'You are paid for your correct answers in that section. So every picture counts.',
+  pi5: 'You will not be told after each picture if you were right.', pi6: 'You will be paid at the end of the visit, after a few last questions.', pi7: 'Now, a few practice pictures. They do not earn money.',
   readyTitle: 'Did the practice make sense?', readyText: 'Take your time. If you are not sure, you can listen to an explanation with pictures, or practise again. If you still need help, call the researcher. When you are ready, tap the blue button.',
   readyAgain: '↻ Practise again', readyGo: "I'm ready to start",
   brkTitle: 'Short break', brkText: 'The two short games are finished. Please take a short break. You may take off the headphones. When you are ready for the picture game, tap Continue.',
@@ -410,6 +430,18 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   callTitle: 'संशोधक येत आहेत', callText: 'कृपया टेबलावर ठोका. संशोधक तुम्हाला मदत करायला येतील. तुम्हाला आणखी काही करायची गरज नाही.',
   hubListen: '🔊 स्पष्टीकरण ऐका',
   expTitle: 'खेळ कसा चालतो', expPause: '⏸ थांबा', expPlay: '▶ सुरू', expPrev: '◀', expNext: '▶▶',
+  next: 'पुढे',
+  w1: 'नमस्कार, सहभागी झाल्याबद्दल धन्यवाद!', w2: 'आज तुम्ही या टॅबलेटवर काही खेळ खेळाल.', w2b: 'सत्र सुमारे 1 तास चालेल.',
+  w3: 'काळजी करू नका. मध्ये विश्रांती असेल आणि तुम्ही तुमच्या गतीने जाऊ शकता. घाई नाही.',
+  w4: 'सहभागी झाल्याबद्दल तुम्हाला पैसे मिळतील.', w4b: (cur, f) => `आज आल्याबद्दलच ${cur}${f}`,
+  w5: 'खेळांमधूनही तुम्ही अधिक कमवू शकता.', w5b: 'शेवटी खेळांचा एक भाग योगायोगाने निवडला जाईल. त्या भागातील तुमच्या बरोबर उत्तरांचे पैसे तुम्हाला मिळतील. म्हणून प्रत्येक वेळी पूर्ण प्रयत्न करा.',
+  w6: 'कशाबद्दल खात्री नसेल तर मागे जाण्यासाठी "मागे" दाबा, स्क्रीन ऐकण्यासाठी "ऐका" दाबा, किंवा "संशोधकाला बोलवा" दाबून टेबलावर ठोका.',
+  w7: 'तयार आहात? चला सुरू करूया!', w7b: 'आधी हेडफोन लावा.',
+  ef1: 'आधी स्मरणशक्ती आणि लक्ष यांचे दोन छोटे खेळ.', ef2: 'या खेळांमधूनही पैसे मिळतात.', ef2b: (cur, p) => `शेवटी योगायोगाने निवडलेल्या एका गटातील प्रत्येक बरोबर उत्तरासाठी ${cur}${p}`,
+  ef3: 'प्रत्येक खेळ सरावाने सुरू होतो, म्हणजे आधी शिकता येते. हवा तितका वेळ घ्या.',
+  pi1: 'आता चित्रांचा खेळ!', pi1b: 'तुम्हाला लाल आणि निळ्या चेंडूंनी भरलेले खेळण्यांचे डबे दिसतील.',
+  pi4: 'या खेळात शेवटी योगायोगाने एक भाग निवडला जाईल.', pi4b: 'त्या भागातील तुमच्या बरोबर उत्तरांचे पैसे तुम्हाला मिळतील. म्हणून प्रत्येक चित्र महत्त्वाचे आहे.',
+  pi5: 'प्रत्येक चित्रानंतर उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही.', pi6: 'भेटीच्या शेवटी, काही शेवटच्या प्रश्नांनंतर तुम्हाला पैसे दिले जातील.', pi7: 'आता काही सरावाची चित्रे. त्यांचे पैसे मिळत नाहीत.',
   readyTitle: 'सराव समजला का?', readyText: 'हवा तितका वेळ घ्या. खात्री नसेल तर चित्रांसह स्पष्टीकरण ऐकू शकता किंवा पुन्हा सराव करू शकता. तरीही मदत हवी असेल तर संशोधकाला बोलवा. तयार असाल तेव्हा निळे बटण दाबा.',
   readyAgain: '↻ पुन्हा सराव करा', readyGo: 'मी सुरू करायला तयार आहे',
   brkTitle: 'छोटी विश्रांती', brkText: 'दोन छोटे खेळ संपले. कृपया थोडी विश्रांती घ्या. तुम्ही हेडफोन काढू शकता. चित्रांच्या खेळासाठी तयार असाल तेव्हा "पुढे जा" दाबा.',
@@ -514,6 +546,18 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   callTitle: 'शोधकर्ता आ रहे हैं', callText: 'कृपया मेज़ पर खटखटाइए। शोधकर्ता आपकी मदद के लिए आएँगे। आपको और कुछ करने की ज़रूरत नहीं है।',
   hubListen: '🔊 स्पष्टीकरण सुनें',
   expTitle: 'खेल कैसे चलता है', expPause: '⏸ रुकें', expPlay: '▶ चलाएँ', expPrev: '◀', expNext: '▶▶',
+  next: 'आगे',
+  w1: 'नमस्ते, हिस्सा लेने के लिए धन्यवाद!', w2: 'आज आप इस टैबलेट पर कुछ खेल खेलेंगे।', w2b: 'यह सत्र लगभग 1 घंटे का है।',
+  w3: 'चिंता न कीजिए। बीच में आराम होगा और आप अपनी रफ़्तार से चल सकते हैं। कोई जल्दी नहीं है।',
+  w4: 'हिस्सा लेने के लिए आपको पैसे मिलेंगे।', w4b: (cur, f) => `आज आने के लिए ही ${cur}${f}`,
+  w5: 'खेलों से आप और भी कमा सकते हैं।', w5b: 'अंत में खेलों का एक भाग संयोग से चुना जाएगा। उस भाग में आपके सही जवाबों का भुगतान मिलेगा। इसलिए हर बार पूरी कोशिश कीजिए।',
+  w6: 'किसी बात का पक्का न हो? पीछे जाने के लिए "पीछे" दबाइए, स्क्रीन सुनने के लिए "सुनें" दबाइए, या "शोधकर्ता को बुलाएँ" दबाकर मेज़ पर खटखटाइए।',
+  w7: 'तैयार हैं? चलिए शुरू करते हैं!', w7b: 'पहले हेडफ़ोन लगाइए।',
+  ef1: 'पहले याददाश्त और ध्यान के दो छोटे खेल।', ef2: 'इन खेलों से भी पैसे मिलते हैं।', ef2b: (cur, p) => `अंत में संयोग से चुने गए एक ब्लॉक में हर सही जवाब पर ${cur}${p}`,
+  ef3: 'हर खेल अभ्यास से शुरू होता है, ताकि पहले सीख सकें। जितना समय चाहिए लीजिए।',
+  pi1: 'अब तस्वीरों वाला खेल!', pi1b: 'आपको लाल और नीली गेंदों से भरे खिलौनों के डिब्बे दिखेंगे।',
+  pi4: 'इस खेल में अंत में संयोग से एक भाग चुना जाएगा।', pi4b: 'उस भाग में आपके सही जवाबों का भुगतान मिलेगा। इसलिए हर तस्वीर मायने रखती है।',
+  pi5: 'हर तस्वीर के बाद आपको नहीं बताया जाएगा कि जवाब सही था या नहीं।', pi6: 'मुलाक़ात के अंत में, कुछ आख़िरी सवालों के बाद आपको भुगतान मिलेगा।', pi7: 'अब कुछ अभ्यास वाली तस्वीरें। इनसे पैसे नहीं मिलते।',
   readyTitle: 'क्या अभ्यास समझ आया?', readyText: 'जितना समय चाहिए लीजिए। पक्का न हो तो आप तस्वीरों के साथ स्पष्टीकरण सुन सकते हैं, या फिर से अभ्यास कर सकते हैं। फिर भी मदद चाहिए तो शोधकर्ता को बुलाइए। तैयार हों तो नीला बटन दबाइए।',
   readyAgain: '↻ फिर से अभ्यास करें', readyGo: 'मैं शुरू करने के लिए तैयार हूँ',
   brkTitle: 'छोटा आराम', brkText: 'दो छोटे खेल पूरे हुए। कृपया थोड़ा आराम कीजिए। आप हेडफ़ोन उतार सकते हैं। तस्वीरों वाले खेल के लिए तैयार हों तो "आगे बढ़ें" दबाइए।',
@@ -1067,7 +1111,7 @@ function wireBar() {
 }
 const helpLog = (screen, action) => { if (!DATA.pid) return; (DATA.help || (DATA.help = [])).push({ pid: DATA.pid, t: iso(), screen, action, language: LANG }); save(); };
 /** Visible text of the current screen (headings, paragraphs, notes), for the Listen button. */
-function screenText() { return [...app.querySelectorAll('h1, h2, p:not(.small):not(.err), .note, .question, .expcap')].filter(e => !e.closest('.helpbar, .topbar')).map(e => e.textContent.trim()).filter(Boolean).join('. '); }
+function screenText() { return [...app.querySelectorAll('h1, h2, p:not(.small):not(.err), .note, .question, .expcap, .stext, .sbig')].filter(e => !e.closest('.helpbar, .topbar')).map(e => e.textContent.trim()).filter(Boolean).join('. '); }
 /** o.back: function for a Back button at the top left. o.help: screen name; adds Listen and Call-the-researcher buttons at the bottom. */
 function wireExtras(o) {
   if (o.back) {
@@ -1171,7 +1215,7 @@ function startNew(pid, centre, group) {
   DATA.redButtonLeft = params.has('redleft') ? params.get('redleft') === '1' : mulberry32(seed ^ 0x5bd1e995)() < 0.5;
   state = { sectionIdx: -1, session: buildSession() };
   DATA.sectionOrder = state.session.sections.map(s => `${s.cond}_${s.dose || 'none'}_${s.pay}`);
-  DATA.progress = { stage: 'pre' }; save(); unlockAudio(); keepAwake(); screenHeadphones();
+  DATA.progress = { stage: 'welcome' }; save(); unlockAudio(); keepAwake(); screenWelcome();
 }
 function resumeSession(rec) {
   DATA = rec; LANG = rec.language; T = makeT(LANG); document.documentElement.lang = LANG;
@@ -1180,6 +1224,7 @@ function resumeSession(rec) {
   const p = rec.progress, secs = state.session.sections;
   DATA.resumes.push({ t: iso(), stage: p.stage, idx: p.idx ?? null, i: p.i ?? null }); save();
   switch (p.stage) {
+    case 'welcome': return screenWelcome();
     case 'pre': return screenHeadphones();
     case 'ef': { const task = DATA.ef.order[p.idx]; if (task) DATA.ef.attempts[task]++; save(); return runEF(p.idx, true); }   // restarts the task it stopped in
     case 'ef_break': return screenBreak();
@@ -1249,10 +1294,45 @@ async function screenPanel() {
 }
 
 /* ---------------- screens: pre-task ---------------- */
+/* ---------------- story cards: one idea per screen, big text, Next ---------------- */
+/** c = { icon, title, text, big, extra, btn }; text = big plain line, big = the important line in a highlighted box (pay, rules), extra = raw html (e.g. a picture). */
+function cardHTML(c, i, n) {
+  return `<div class="story">${c.icon ? `<div class="sicon">${c.icon}</div>` : ''}${c.title ? `<h1>${c.title}</h1>` : ''}${c.text ? `<p class="stext">${c.text}</p>` : ''}${c.extra || ''}${c.big ? `<div class="sbig">${c.big}</div>` : ''}</div>`
+    + (n > 1 ? `<div class="dots">${Array.from({ length: n }, (_, k) => `<span class="${k === i ? 'on' : ''}"></span>`).join('')}</div>` : '') + `<button class="btn" id="go">${c.btn || T.next}</button>`;
+}
+/** mk() returns the card list in the current language; Back steps through the cards; backFirst is the Back target of the first card. */
+function storyCards(mk, onDone, backFirst = null, key = 'story', i = 0) {
+  const cards = mk(), c = cards[i];
+  show(`${topBar('', true, true)}${cardHTML(c, i, cards.length)}`, () => storyCards(mk, onDone, backFirst, key, i),
+    { back: i > 0 ? () => storyCards(mk, onDone, backFirst, key, i - 1) : backFirst, help: key });
+  document.getElementById('go').onclick = () => (i < cards.length - 1 ? storyCards(mk, onDone, backFirst, key, i + 1) : onDone());
+}
+/** The same cards inside the executive-function flow (Back steps through them via efHist). */
+async function efCards(tok, mk) {
+  for (let k = 0; k < mk().length; k++) await efInfo(tok, () => { const cs = mk(); return `${topBar('', true, true)}${cardHTML(cs[k], k, cs.length)}`; });
+}
+const welcomeCards = () => [
+  { icon: '👋', title: T.w1 },
+  { icon: '🧸', text: T.w2, big: T.w2b },
+  { icon: '☕', text: T.w3 },
+  { icon: '💰', text: T.w4, big: T.w4b(cur, CONFIG.showUpFee) },
+  { icon: '⭐', text: T.w5, big: T.w5b },
+  { icon: '🙋', text: T.w6 },
+  { icon: '🎧', title: T.w7, text: T.w7b, btn: T.cont },
+];
+function screenWelcome() {
+  DATA.progress = { stage: 'welcome' }; save();
+  storyCards(welcomeCards, screenHeadphones, null, 'welcome');
+}
+const efIntroCards = () => [
+  { icon: '🧠', text: T.ef1 },
+  { icon: '💰', text: T.ef2, big: T.ef2b(cur, CONFIG.ef.payPerCorrect) },
+  { icon: '👍', text: T.ef3 },
+];
 function screenHeadphones() {
   DATA.progress = { stage: 'pre' };
   show(`${topBar('', true, true)}<h1>${T.hpTitle}</h1><p>${T.hpText}</p><div class="note blue">${T.hpNote}</div>
-    <button class="btn secondary" id="play">${T.hpPlay}</button><button class="btn" id="ok">${T.hpOk}</button>`, screenHeadphones, { help: 'hp' });
+    <button class="btn secondary" id="play">${T.hpPlay}</button><button class="btn" id="ok">${T.hpOk}</button>`, screenHeadphones, { back: screenWelcome, help: 'hp' });
   document.getElementById('play').onclick = () => { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample', at: iso(), how: playNoise(CONFIG.soundGain.high, 1500) }), 100); };
   document.getElementById('ok').onclick = () => { unlockAudio(); screenColourCheck(0, 0); };
 }
@@ -1363,7 +1443,7 @@ async function runEF(startK = 0, resumed = false) {
   try {
     if (!resumed) {
       DATA.progress = { stage: 'ef', idx: 0 }; save(); efReset(); efBack0 = () => { efTok++; screenColourCheck(0, 0); };
-      await efInfo(tok, () => `${topBar('', true, true)}<h1>${T.efTitle}</h1><p>${T.efText}</p><div class="note amber">${T.efNote(cur, CONFIG.ef.payPerCorrect)}</div><button class="btn" id="go">${T.cont}</button>`);
+      await efCards(tok, efIntroCards);
     }
     for (let k = startK; k < E.order.length; k++) {
       DATA.progress = { stage: 'ef', idx: k }; save();
@@ -1412,8 +1492,7 @@ async function corsiTrial(tok, dir, span, seq, o) {
 async function runCorsi(tok) {
   const C = CONFIG.ef.corsi, R = efRng('corsi'), pick = n => shuffle([...Array(EF_PTS.length).keys()], R).slice(0, n);
   for (const dir of C.directions) {
-    await efInfo(tok, () => `${topBar('', true, true)}<span class="pill">${T.cbTitle.toUpperCase()}</span><h1>${T.cbTitle}</h1><p>${T.cbText}</p>
-      <div class="note blue">${dir === 'forward' ? T.cbFwd : T.cbBwd}</div><p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+    await efCards(tok, () => [{ icon: '🟨', title: T.cbTitle, text: T.cbText }, { icon: dir === 'forward' ? '➡️' : '⬅️', big: dir === 'forward' ? T.cbFwd : T.cbBwd }, { icon: '👍', text: T.cbPractice }]);
     let round = 1; const practice = async () => { for (let k = 1; k <= 2; k++) await corsiTrial(tok, dir, C.practiceSpan, pick(C.practiceSpan), { phase: 'practice', t: k, fb: true, label: T.practiceTitle, round }); };
     await practice();
     while ((await efReady(tok, dir === 'forward' ? 'corsi_fwd' : 'corsi_bwd', T.cbReal)) === 'again') { round++; await practice(); }
@@ -1528,10 +1607,15 @@ function screenBreak() {
 }
 function screenPracticeIntro() {
   DATA.progress = { stage: 'practice_intro' };
-  show(`${topBar('', true, true)}<span class="pill">${T.practiceTitle.toUpperCase()}</span><h1>${T.practiceTitle}</h1><p>${T.practiceText}</p>
-    <p>${T.practiceText2}</p>${priorIconsHTML(3)}<p>${T.practiceText3} ${T.payLater}</p><button class="btn" id="go">${T.cont}</button>`, screenPracticeIntro,
-    { back: screenBreak, help: 'practice' });
-  document.getElementById('go').onclick = () => screenChecks(0, 0);
+  storyCards(() => [
+    { icon: '🧸', title: T.pi1, text: T.pi1b },
+    { icon: '🔴🔵', text: T.practiceText },
+    { text: T.practiceText2, extra: priorIconsHTML(3) },
+    { icon: '💰', text: T.pi4, big: T.pi4b },
+    { icon: '🤫', text: T.pi5 },
+    { icon: '🏦', text: T.pi6 },
+    { icon: '👆', text: T.pi7, btn: T.cont },
+  ], () => screenChecks(0, 0), screenBreak, 'practice');
 }
 /** Two comprehension checks (row of boxes; the question). Wrong answers get the explanation; after two wrong tries the participant is told to call the researcher. */
 function screenChecks(step, tries) {
@@ -1570,11 +1654,10 @@ function nextSection() {
 }
 function screenSectionIntro(sec) {
   const n = state.session.sections.length;
-  let notes = `<div class="note blue">${T.payNote(cur, sec.pay)}</div>`;
-  if (sec.cond === 'wm') notes += `<div class="note amber">${T.wmNote(cur, CONFIG.wmBonus)}</div>`;
-  if (sec.cond === 'sound') notes += `<div class="note amber">${T.soundNote}</div>`;
-  if (sec.cond === 'switch') notes += `<div class="note amber">${T.switchNote}</div>`;
-  show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, n)}</span><h1>${T.condTitle[sec.cond]}</h1><p>${T.condText}</p>${notes}
+  const cond = sec.cond === 'wm' ? T.wmNote(cur, CONFIG.wmBonus) : sec.cond === 'sound' ? T.soundNote : sec.cond === 'switch' ? T.switchNote : '';
+  show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, n)}</span><h1>${T.condTitle[sec.cond]}</h1>
+    ${cond ? `<div class="note amber big">${cond}</div>` : `<p class="stext" style="text-align:left">${T.condText}</p>`}
+    <div class="note blue big">${T.payNote(cur, sec.pay)}</div>
     <button class="btn" id="go">${T.begin}</button>`, () => screenSectionIntro(sec),
     { back: state.sectionIdx === 0 ? screenReadyMain : null, help: 'section_' + sec.cond });
   document.getElementById('go').onclick = () => runSection(sec, afterSection, 0, null);
@@ -1723,9 +1806,14 @@ const SCENE_SVG = '<svg viewBox="0 0 360 170" role="img" aria-label="A grey adul
   '<g transform="translate(150 24)" fill="#2563eb"><path d="M0 12 h10 l14 -12 v44 l-14 -12 h-10z" transform="scale(.8) translate(0 2)"/><path d="M32 12 q8 10 0 20" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M41 6 q14 16 0 32" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>';
 const SCALE_COLOURS = ['#3a9d4a', '#9acb4a', '#f2d03b', '#f09a35', '#d9452f'];
 function screenRatingIntro() {
-  show(`${topBar('', true, true)}<span class="pill">${T.ratePill}</span><h1>${T.rateTitle}</h1><p>${T.rateIntro(CONFIG.nRatingPrompts)}</p>
-    <div class="scene">${SCENE_SVG}</div><p>${T.rateIntro2}</p><div class="note blue">${T.rateNote}</div>
-    <button class="btn secondary" id="ex">${T.rateExample}</button><button class="btn" id="go">${T.rateBegin}</button>`, screenRatingIntro, { help: 'rating_intro' });
+  storyCards(() => [
+    { title: T.rateTitle, text: T.rateIntro(CONFIG.nRatingPrompts), extra: `<div class="scene">${SCENE_SVG}</div>` },
+    { text: T.rateIntro2.replace(/<\/?b>/g, ''), big: T.rateNote },
+  ], screenRatingStart, null, 'rating_intro');
+}
+function screenRatingStart() {
+  show(`${topBar('', true, true)}<span class="pill">${T.ratePill}</span><h1>${T.rateTitle}</h1><div class="scene">${SCENE_SVG}</div>
+    <button class="btn secondary" id="ex">${T.rateExample}</button><button class="btn" id="go">${T.rateBegin}</button>`, screenRatingStart, { back: screenRatingIntro, help: 'rating_start' });
   document.getElementById('ex').onclick = () => { unlockAudio(); playClip('example', CONFIG.exampleText); };
   document.getElementById('go').onclick = () => { unlockAudio(); stopSpeech(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); };
 }
@@ -1809,7 +1897,7 @@ function devMenu() {
   if (!secs) h += '<p>Start a session first (enter an ID, tap Start). Then reopen this menu to jump anywhere. Add &amp;demo=1 for short sections.</p>';
   else {
     h += '<p style="color:#9CA3AF">Jumps skip data collection; the session is flagged dev=1. Sections run from the start of that section.</p>';
-    h += item('Headphones', 'hp') + item('Colour check', 'cc') + item('EF battery (whole)', 'ef') + item('Corsi blocks only', 'corsi') + item('Hearts &amp; Flowers only', 'hf');
+    h += item('Welcome cards', 'welcome') + item('Headphones', 'hp') + item('Colour check', 'cc') + item('EF battery (whole)', 'ef') + item('Corsi blocks only', 'corsi') + item('Hearts &amp; Flowers only', 'hf');
     h += item('Break between the two parts', 'brk') + item('Practice intro and checks', 'prac') + item('Practice pictures (skip checks)', 'pracrun') + item('After practice: ready screen (explanation / again / call)', 'readym');
     const names = { baseline: 'Baseline', wm: 'Memory', sound: 'Noise', switch: 'Changing priors' };
     secs.forEach((x, k) => { h += item(`Section ${k + 1}: ${names[x.cond]}${x.dose && x.dose !== 'none' ? ' (' + x.dose + ')' : ''}, pay ${cur}${x.pay}`, 's' + k); });
@@ -1820,7 +1908,7 @@ function devMenu() {
   m.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
     const j = b.dataset.j, S = state.session && state.session.sections;
     const go = {
-      hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
+      welcome: () => screenWelcome(), hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
       corsi: () => devEF('corsi'), hf: () => devEF('hf'),
       brk: () => screenBreak(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
       prac: () => screenPracticeIntro(), pracrun: () => runPractice(),
