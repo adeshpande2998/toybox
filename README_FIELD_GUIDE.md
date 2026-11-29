@@ -20,7 +20,7 @@ One folder = the whole app. Nothing is ever sent anywhere by the app. Data stays
 
 ## 3. Running a session
 
-Session flow: ID screen → headphones → colour check → **executive-function battery (Corsi blocks + Hearts & Flowers, random order; practice unpaid, test blocks paid by lottery)** → practice and comprehension checks → 16 sections of 25 pictures (one is picked at random for pay) (rest breaks only; **no feedback of any kind after a section**; a progress bar at the top shows overall progress) → hold screen → prompt ratings → thank-you screen. The participant never sees her earnings on the tablet.
+Session flow: ID screen → headphones → **touch practice → options hub** → colour check → **executive-function battery (Corsi blocks + Hearts & Flowers, random order; practice unpaid, test blocks paid by lottery)** → practice and comprehension checks → 16 sections of 25 pictures (one is picked at random for pay) (rest breaks only; **no feedback of any kind after a section**; a progress bar at the top shows overall progress) → hold screen → prompt ratings → thank-you screen. The participant never sees her earnings on the tablet.
 
 1. ID screen: participant ID, ICDS centre code, session group code, language → *Start*.
 2. The participant does everything up to the *Please wait* screen. Language can be switched on most screens with the buttons at the top.
@@ -31,6 +31,20 @@ Session flow: ID screen → headphones → colour check → **executive-function
 **If a tablet crashes or the page reloads:** open the app, enter the same ID. It offers *Resume this session*. It continues from the last answered picture. (A memory number that was on screen is shown again and that memory row is marked `resumed=1`; exclude or flag those in analysis.) If the crash happened inside Corsi or Hearts & Flowers, that task restarts from its beginning with the same sequences; `attempt` in `ef_corsi.csv` / `ef_hf.csv` counts the restarts and the scores in `sessions.csv` use the latest attempt only.
 
 **Stopping early:** *Stop session* (small link, top right). The visit fee is paid, and the draws are made among the blocks and sections played; the thank-you screen appears and the payout is available behind the PIN as above.
+
+
+## 3b. Self-paced help (new, v2026-11-30.1)
+
+The session is built so the participant can go at her own pace with as little researcher involvement as possible.
+
+- **Touch practice** (after the headphones): tap a circle 3 times, tap the button with a tick, type two numbers. Then the **options hub**: *Listen to the explanation*, *Practise touching the screen again*, *Call the researcher*, or *I'm ready to start*.
+- **Explanation:** four short animated scenes with narration (what the games are, the toy-box question, how to answer and that one block/section is picked for pay, how to get help). *Pause* freezes the animation and the audio; *Play* restarts that scene's narration; arrows move between scenes. When the last scene ends she lands back on the options hub, so she can listen again, redo the touch practice, call you, or go on.
+- **Call the researcher** (button on every instruction screen): shows "please knock on the table"; only your PIN returns her to the screen she was on (from the hub it returns to the hub, so you can walk her through the demo again).
+- **🔊 Listen** (bottom of every instruction screen): reads that screen aloud. **← Back** (top left) is on the touch practice, hub, colour check, EF instruction screens, practice intro, comprehension checks, the first section intro and the rating prompts (Back on a rating removes the previous answer so there are no duplicates).
+- **No Back during data collection** (pictures, Corsi rounds, Hearts & Flowers trials, number recall, practice pictures) and none after a section starts, so answers cannot be changed or repeated.
+- Everything she does here is logged in `help.csv` (listen, back, explanation start, touch practice done, researcher call and resume) and counted in `sessions.csv` (`help_listens`, `help_explanations`, `help_touch_repeats`, `help_researcher_calls`).
+- **Audio:** until recordings exist the tablet reads the text with computer speech (testing only; Marathi/Hindi voices depend on the tablet). Record the four explanation clips as `prompts/<lang>/help_exp1.mp3` … `help_exp4.mp3` (texts are `exp1`…`exp4` in `index.html`). Per-screen *Listen* uses computer speech for now; recordings per screen need a manifest of screen texts, which can be generated once the texts are final.
+- The animations are small SVG scenes in the app (no GIF files), so they work offline and can be paused.
 
 ## 4. Executive-function battery (new)
 
