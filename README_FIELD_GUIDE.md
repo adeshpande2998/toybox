@@ -20,7 +20,7 @@ One folder = the whole app. Nothing is ever sent anywhere by the app. Data stays
 
 ## 3. Running a session
 
-Session flow: ID screen → headphones → **touch practice → options hub** → colour check → **executive-function battery (Corsi blocks + Hearts & Flowers, random order; practice unpaid, test blocks paid by lottery)** → practice and comprehension checks → 16 sections of 25 pictures (one is picked at random for pay) (rest breaks only; **no feedback of any kind after a section**; a progress bar at the top shows overall progress) → hold screen → prompt ratings → thank-you screen. The participant never sees her earnings on the tablet.
+Session flow: ID screen → headphones → colour check → **PART 1: executive-function battery (Corsi blocks + Hearts & Flowers, random order; guided practice before each, test blocks paid by lottery) → short break → PART 2:** → practice and comprehension checks → 16 sections of 25 pictures (one is picked at random for pay) (rest breaks only; **no feedback of any kind after a section**; a progress bar at the top shows overall progress) → hold screen → prompt ratings → thank-you screen. The participant never sees her earnings on the tablet.
 
 1. ID screen: participant ID, ICDS centre code, session group code, language → *Start*.
 2. The participant does everything up to the *Please wait* screen. Language can be switched on most screens with the buttons at the top.
@@ -33,17 +33,18 @@ Session flow: ID screen → headphones → **touch practice → options hub** �
 **Stopping early:** *Stop session* (small link, top right). The visit fee is paid, and the draws are made among the blocks and sections played; the thank-you screen appears and the payout is available behind the PIN as above.
 
 
-## 3b. Self-paced help (new, v2026-11-30.1)
+## 3b. Self-paced learning and help (v2026-11-30.2)
 
-The session is built so the participant can go at her own pace with as little researcher involvement as possible.
+The participant learns each task by doing it, and can get more help without the researcher. The same pattern is used twice:
 
-- **Touch practice** (after the headphones): tap a circle 3 times, tap the button with a tick, type two numbers. Then the **options hub**: *Listen to the explanation*, *Practise touching the screen again*, *Call the researcher*, or *I'm ready to start*.
-- **Explanation:** four short animated scenes with narration (what the games are, the toy-box question, how to answer and that one block/section is picked for pay, how to get help). *Pause* freezes the animation and the audio; *Play* restarts that scene's narration; arrows move between scenes. When the last scene ends she lands back on the options hub, so she can listen again, redo the touch practice, call you, or go on.
-- **Call the researcher** (button on every instruction screen): shows "please knock on the table"; only your PIN returns her to the screen she was on (from the hub it returns to the hub, so you can walk her through the demo again).
-- **🔊 Listen** (bottom of every instruction screen): reads that screen aloud. **← Back** (top left) is on the touch practice, hub, colour check, EF instruction screens, practice intro, comprehension checks, the first section intro and the rating prompts (Back on a rating removes the previous answer so there are no duplicates).
-- **No Back during data collection** (pictures, Corsi rounds, Hearts & Flowers trials, number recall, practice pictures) and none after a section starts, so answers cannot be changed or repeated.
-- Everything she does here is logged in `help.csv` (listen, back, explanation start, touch practice done, researcher call and resume) and counted in `sessions.csv` (`help_listens`, `help_explanations`, `help_touch_repeats`, `help_researcher_calls`).
-- **Audio:** until recordings exist the tablet reads the text with computer speech (testing only; Marathi/Hindi voices depend on the tablet). Record the four explanation clips as `prompts/<lang>/help_exp1.mp3` … `help_exp4.mp3` (texts are `exp1`…`exp4` in `index.html`). Per-screen *Listen* uses computer speech for now; recordings per screen need a manifest of screen texts, which can be generated once the texts are final.
+1. **Part 1, memory and attention games (stress → EF).** For each game (Corsi forward, Corsi backward, hearts, flowers, mixed): short instruction → **guided practice with feedback** (this is the interactive demo) → *"Did the practice make sense?"* screen.
+2. **Short break** (self-paced, no timer; she may take off the headphones). Then **Part 2, picture game (EF → information acquisition):** instruction screens → two comprehension checks → **guided practice pictures with feedback** → the same *"Did the practice make sense?"* screen → the 16 sections.
+3. The *"Did the practice make sense?"* screen offers: **Listen to the explanation** (short animated scenes with narration, specific to that task: block order forward/reverse, hearts, flowers, mixed, or the picture task and how to answer), **Practise again**, **Call the researcher**, or **I'm ready to start**. After the explanation ends she lands back on this screen, so she can listen again, practise again, call you, or go on.
+- **Call the researcher** (also a button on every instruction screen): shows "please knock on the table"; only your PIN returns her to the screen she was on, so you can walk her through it again.
+- **🔊 Listen** (bottom of instruction screens) reads that screen aloud. **← Back** (top left) is on the colour check, EF instruction screens (one step at a time), practice intro, comprehension checks, the first section intro and the rating prompts (Back on a rating deletes the previous answer so there are no duplicates). There is **no Back during data collection** (test rounds, test trials, number recall, sections).
+- *Practise again* repeats the same practice (Corsi: two new random sequences; hearts/flowers: a new random trial list; picture task: the same practice pictures). Rows carry `practice_round` (Corsi, picture task) or `practice_attempt` (hearts and flowers) so repeats are visible.
+- Everything she does is logged in `help.csv` (listen, back, explanation start, practice again, ready, researcher call and resume) and counted in `sessions.csv` (`help_listens`, `help_explanations`, `help_practice_again`, `help_researcher_calls`), a measure of how much help each participant needed.
+- **Audio:** until recordings exist the tablet reads the text with computer speech (testing only; Marathi/Hindi voices depend on the tablet). Record explanation clips as `prompts/<lang>/help_corsi_fwd_1.mp3`, `help_corsi_bwd_1`, `help_hf_1`…`help_hf_3`, `help_main_1`…`help_main_3` (the texts are `ecf`, `ecb`, `eh1`–`eh3`, `exp2`–`exp4` in `index.html`). The per-screen *Listen* button uses computer speech for now; recordings per screen need a manifest of the screen texts, which can be generated once the texts are final.
 - The animations are small SVG scenes in the app (no GIF files), so they work offline and can be paused.
 
 ## 4. Executive-function battery (new)
