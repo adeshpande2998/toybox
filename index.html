@@ -174,7 +174,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.7';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-30.8';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -277,7 +277,7 @@ en: {
   sectionOf: (k, n) => `Section ${k} of ${n}`,
   condTitle: { baseline: 'Red or blue?', wm: 'Remember a number', sound: 'Background noise', switch: 'Changing pictures' },
   condText: 'Each picture shows a toy box with 100 red and blue balls. For each picture, decide whether the box has more red balls or more blue balls.',
-  payNote: (cur, p) => `If this section is picked for payment, you earn ${cur}${p} for every correct answer.`,
+  payNote: (cur, p) => `${cur}${p} per correct answer`, payIf: 'Remember: one section is picked by chance for payment.',
   wmNote: (cur, b) => `! Memory task: you will be shown a number to remember while you look at the next pictures. You will be asked to type it in afterwards. Each number typed exactly right earns ${cur}${b}.`,
   soundNote: 'In this section you may sometimes hear short noises through the headphones. You do not need to do anything when you hear them.',
   switchNote: 'In this section the row of 10 boxes at the top can change from one picture to the next, so look at it each time.',
@@ -291,8 +291,8 @@ en: {
   fbIntro: 'Well done. Here is how you did in this section.',
   fbCorrect: 'Correct answers', fbMem: 'Numbers remembered exactly',
   fbLater: 'Your total payment will be shown at the end of the session.',
-  restTitle: 'Rest break',
-  restText: 'Please take a short break before the next section begins. You may take off the headphones.',
+  restTitle: 'End of section!',
+  restText: 'Take a short break. Keep your headphones on.',
   restLeft: 'TIME REMAINING', restWait: 'Waiting for timer…',
   holdTitle: 'Please wait', holdText: 'The pictures are finished. Please wait until the researcher calls you.',
   ratePill: 'Short exercise',
@@ -335,8 +335,9 @@ en: {
   pi4: 'Remember!', pi4b: 'ONE section is picked by chance at the end. You are paid for your correct answers in that section.',
   pi5: 'You will not be told after each picture if you were right.', pi6: 'You will be paid at the end of the visit, after a few last questions.', pi7: "Let's try a few practice pictures!",
   readyTitle: 'Did the practice make sense?', readyText: 'Take your time. If you are not sure, you can listen to an explanation with pictures, or practise again. If you still need help, call the researcher. When you are ready, tap the blue button.',
+  p2done: 'The picture game is finished!', p2done2: 'Well done! One last short exercise.',
   readyAgain: '↻ Practise again', readyGo: "I'm ready to start",
-  brkTitle: 'Short break', brkText: 'The two short games are finished. Please take a short break. You may take off the headphones. When you are ready for the picture game, tap Continue.',
+  brkTitle: 'Short break', brkText: 'The two short games are finished. Please take a short break. Keep your headphones on. When you are ready for the picture game, tap Continue.',
   ecf: 'Some blocks light up one after another. Watch carefully. When they stop, tap the blocks in the same order, the first block first.',
   ecb: 'Some blocks light up one after another. Watch carefully. When they stop, tap the blocks in the reverse order. The block that lit up last is tapped first.',
   eh1: 'Hearts. A heart appears on the left or on the right. Tap the button on the same side as the heart. Go as fast as you can without making mistakes.',
@@ -1102,7 +1103,7 @@ const app = document.getElementById('app');
 let redraw = null;
 const progBar = pct => `<div class="progress"><div style="width:${pct.toFixed(1)}%"></div></div>`;
 /** Overall progress through the paid sections (or through the practice), for the bar at the top. */
-function overallPct(sec, i) { const n = state.session.sections.length, len = sec.trials.length; return sec.cond === 'practice' ? 100 * i / len : 100 * (Math.max(state.sectionIdx, 0) * len + i) / (n * len); }
+function overallPct(sec, i) { return 100 * i / sec.trials.length; }   // bar = pictures done in THIS section (overall progress is shown on the end-of-section screen)
 function setLang(k, where) {
   if (k === LANG || !LANGS.includes(k)) return;
   DATA.languageLog.push({ t: iso(), from: LANG, to: k, at: where || '' });
@@ -1694,7 +1695,7 @@ function screenReadyMain() { readyScreen('main', '', () => runPractice((state.se
 function nextSection() {
   state.sectionIdx++;
   const secs = state.session.sections;
-  if (state.sectionIdx >= secs.length) { DATA.progress = { stage: 'hold' }; save(); return screenHold(); }
+  if (state.sectionIdx >= secs.length) { state.sectionIdx = secs.length - 1; DATA.progress = { stage: 'rating_intro' }; save(); return screenRatingIntro(); }
   DATA.progress = { stage: 'intro', idx: state.sectionIdx }; save();
   screenSectionIntro(secs[state.sectionIdx]);
 }
@@ -1703,7 +1704,7 @@ function screenSectionIntro(sec) {
   const cond = sec.cond === 'wm' ? T.wmNote(cur, CONFIG.wmBonus) : sec.cond === 'sound' ? T.soundNote : sec.cond === 'switch' ? T.switchNote : '';
   show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, n)}</span><h1>${T.condTitle[sec.cond]}</h1>
     ${cond ? `<div class="note amber big">${cond}</div>` : `<p class="stext" style="text-align:left">${T.condText}</p>`}
-    <div class="note blue big">${T.payNote(cur, sec.pay)}</div>
+    <div class="sbig" style="font-size:40px">${T.payNote(cur, sec.pay)}</div><p class="small" style="text-align:center;font-size:16px">${T.payIf}</p>
     <button class="btn" id="go">${T.begin}</button>`, () => screenSectionIntro(sec),
     { back: state.sectionIdx === 0 ? screenReadyMain : null, help: 'section_' + sec.cond });
   document.getElementById('go').onclick = () => runSection(sec, afterSection, 0, null);
@@ -1749,14 +1750,14 @@ function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'tria
 }
 function screenEncode(digits, sec, n, done) {
   const t0 = performance.now();
-  show(`${topBar(T.sectionOf(sec.position, state.session.sections.length))}${progBar(overallPct(sec, DATA.progress.i || 0))}<div class="card"><h2>${T.wmTitle}</h2><p>${T.wmText(n)}</p>
+  show(`${topBar('')}${progBar(overallPct(sec, DATA.progress.i || 0))}<div class="card"><h2>${T.wmTitle}</h2><p>${T.wmText(n)}</p>
     <div class="digits">${digits.split('').join(' ')}</div><p class="small">${T.wmHint}</p><button class="btn" id="go">${T.ready}</button></div>`);
   document.getElementById('go').onclick = () => { sec._encodeMs = Math.round(performance.now() - t0); done(); };
 }
 function screenRecall(shown, sec, block, done) {
   const t0 = performance.now(); let typed = '';
   const draw = () => {
-    show(`${topBar(T.sectionOf(sec.position, state.session.sections.length))}${progBar(overallPct(sec, DATA.progress.i || 0))}<div class="card"><h2>${T.recallTitle}</h2><p>${T.recallText}</p>
+    show(`${topBar('')}${progBar(overallPct(sec, DATA.progress.i || 0))}<div class="card"><h2>${T.recallTitle}</h2><p>${T.recallText}</p>
       <div class="boxes">${Array.from({ length: sec.digits }, (_, k) => `<div>${typed[k] || ''}</div>`).join('')}</div>
       <div class="keypad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'].map(k => `<button data-k="${k}" class="${k === 'ok' ? 'ok' : ''}">${k === 'del' ? T.del : k === 'ok' ? T.ok : k}</button>`).join('')}</div></div>`);
     app.querySelectorAll('.keypad button').forEach(b => b.onclick = () => {
@@ -1780,7 +1781,7 @@ function choiceBtn(color) {
 }
 function runTrial(sec, tr, done) {
   const isPractice = sec.cond === 'practice', n = state.session.sections.length, total = sec.trials.length, display = makeDisplay(tr.seed, tr.nRed, tr.arrangement);
-  const left = isPractice ? T.practiceTitle : T.sectionOf(sec.position, n);
+  const left = isPractice ? T.practiceTitle : '';
   show(`${topBar(left)}${progBar(overallPct(sec, tr.trial - 1))}
     ${priorIconsHTML(tr.prior)}
     <div class="stim" id="stim"></div><p class="small" style="text-align:center;margin:6px 0 0">${T.lookHint}</p>
@@ -1853,6 +1854,7 @@ const SCENE_SVG = '<svg viewBox="0 0 360 170" role="img" aria-label="A grey adul
 const SCALE_COLOURS = ['#3a9d4a', '#9acb4a', '#f2d03b', '#f09a35', '#d9452f'];
 function screenRatingIntro() {
   storyCards(() => [
+    { icon: '🎉', title: T.p2done, text: T.p2done2 },
     { title: T.rateTitle, text: T.rateIntro(CONFIG.nRatingPrompts), extra: `<div class="scene">${SCENE_SVG}</div>` },
     { text: T.rateIntro2.replace(/<\/?b>/g, ''), big: T.rateNote },
   ], screenRatingStart, null, 'rating_intro');
@@ -1899,8 +1901,8 @@ function screenRating(order, k) {
 function screenDone() {
   DATA.finishedAt = DATA.finishedAt || iso(); DATA.progress = { stage: 'done' };
   const pay = computePayment(DATA); DATA.payment = pay; DATA.totalEarnings = pay.total; save();
-  show(`${topBar('', false, true)}<div class="card"><h1>${T.doneTitle}</h1><p>${T.doneWait}</p></div>
-    <div class="rlink"><button class="stop" id="rs">${R.researcher}</button></div>`, screenDone);
+  show(`${topBar('', false, true)}<div class="story"><div class="sicon">🎉</div><h1>${T.doneTitle}</h1><p class="stext">${T.doneWait}</p><div class="sicon" style="font-size:56px;animation:tbKnock .9s infinite">✋</div></div>
+    <button class="btn dark" id="rs">${R.researcher}: Next</button>`, screenDone);
   document.getElementById('rs').onclick = () => askPin(screenPayout, screenDone);
 }
 /** Researcher only (PIN). The participant never sees earnings or per-section counts; pay after the outtake form. */
