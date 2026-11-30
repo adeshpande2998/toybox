@@ -172,7 +172,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.5';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-30.6';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -249,11 +249,11 @@ en: {
   title: 'Toy Box Game', cont: 'Continue', begin: 'Begin Section', ready: "I'm ready",
   moreRed: 'More red', moreBlue: 'More blue',
   hpTitle: 'Put on your headphones',
-  hpText: 'Please wear the headphones for the whole session. In some sections you will hear short noises through the headphones. You do not need to do anything when you hear them.',
-  hpNote: 'Tap "Play sample noise". If it is uncomfortably loud, tell the researcher.',
+  hpText: 'Keep them on for the whole session! In some sections you will hear short noises through the headphones. You do not need to do anything when you hear them.',
+  hpNote: 'Tap "Play sample noise". If it is too loud, tap "Call the researcher".',
   hpPlay: '▶  Play sample noise', hpOk: 'The sound is comfortable',
   ccTitle: 'Colour check', ccRed: 'Tap the RED ball', ccBlue: 'Tap the BLUE ball',
-  ccFail: 'Thank you. This task needs telling red and blue apart easily, so we will stop here. Please call the researcher.',
+  ccTry: (k, n) => `You got ${k} of ${n}. Try again!`, ccFail: 'Thank you. This task needs telling red and blue apart easily, so we will stop here. Please call the researcher.',
   practiceTitle: 'Practice',
   practiceText: 'Each picture shows a toy box with 100 red and blue balls. Look at the box and decide: does it have more red balls or more blue balls?',
   practiceText2: 'The row of 10 small boxes at the top tells you, out of every 10 boxes here, how many have more red balls and how many have more blue balls. The box in the picture is one of these, picked at random. For example:',
@@ -319,10 +319,10 @@ en: {
   next: 'Next',
   w1: 'Hello, and thank you for taking part!', w2: 'Today you will play some games on this tablet.', w2b: 'The session lasts about 1 hour.',
   w3: "Don't worry. There will be breaks, and you can go at your own pace. There is no hurry.",
-  w4: 'You will be paid for taking part.', w4b: (cur, f) => `${cur}${f} just for coming today`,
-  w5: 'You can earn more from the games.', w5b: 'At the end, ONE part of the games is picked by chance. You are paid for your correct answers in that part. So try your best every time.',
-  w6: 'Not sure about something? Tap Back to go back, tap Listen to hear the screen, or tap Call the researcher and knock on the table.',
-  w7: "Are you ready? Let's begin!", w7b: 'First, put on your headphones.',
+  w4: 'You will be paid for taking part.', w4b: (cur, f) => `${cur}${f} as a thank-you for coming today`,
+  w5: 'You can also earn more money today. There are three parts.', w5b: 'In parts 1 and 2, ONE block or section is picked by chance at the end, and you are paid for your correct answers in it. So try your best every time.',
+  w6: 'Not sure about something? Tap Back to go back, or tap Listen to hear the screen. If you still need help, you can call the researcher by knocking on the table.',
+  w7: "Are you ready? Let's begin!", w7b: 'First, put on your headphones. Keep them on for the whole session.',
   ef1: 'First, two short games about memory and attention.', ef2: 'These games earn money too.', ef2b: (cur, p) => `${cur}${p} for each correct answer in ONE block, picked by chance at the end`,
   ef3: 'Each game starts with a practice, so you can learn it first. Take your time.',
   pi1: 'Now the picture game!', pi1b: 'You will see toy boxes full of red and blue balls.',
@@ -1121,12 +1121,17 @@ function wireExtras(o) {
     if (bar && bar.firstElementChild) bar.firstElementChild.prepend(b); else app.prepend(b);
   }
   if (o.help) {
-    const again = redraw, d = document.createElement('div'); d.className = 'helpbar';
-    d.innerHTML = `<button class="btn secondary" id="hlisten">${T.listen}</button><button class="btn secondary" id="hcall">${T.callRes}</button>`; app.appendChild(d);
-    const lb = d.querySelector('#hlisten'); let on = false;
+    const again = redraw, bar = app.querySelector('.topbar'), lb = document.createElement('button');
+    lb.className = 'backbtn'; lb.id = 'hlisten'; lb.style.margin = '0 0 0 8px'; lb.textContent = T.listen;
+    const stopB = bar && bar.querySelector('#stopBtn'); if (bar) bar.insertBefore(lb, stopB || null); else app.prepend(lb);
+    let on = false;
     lb.onclick = () => { if (on) { stopAudioNow(); on = false; lb.textContent = T.listen; return; } on = true; lb.textContent = T.stopListen; helpLog(o.help, 'listen');
       speakClip('help_' + o.help, screenText(), () => { on = false; lb.textContent = T.listen; }); };
-    d.querySelector('#hcall').onclick = () => screenCall(o.help, o.callBack || again);
+    if (o.call !== false && !['welcome'].includes(o.help)) {
+      const d = document.createElement('div'); d.className = 'helpbar';
+      d.innerHTML = `<button class="btn secondary" id="hcall">${T.callRes}</button>`; app.appendChild(d);
+      d.querySelector('#hcall').onclick = () => screenCall(o.help, o.callBack || again);
+    }
   }
 }
 function show(html, again, o = {}) { stopAudioNow(); app.innerHTML = html; redraw = again || null; window.scrollTo(0, 0); wireBar(); wireExtras(o); }
@@ -1320,8 +1325,8 @@ async function efCards(tok, mk) {
 const welcomeCards = () => [
   { icon: '👋', title: T.w1 },
   { icon: '🧸', text: T.w2, big: T.w2b },
-  { icon: '☕', text: T.w3 },
-  { icon: '💰', text: T.w4, big: T.w4b(cur, CONFIG.showUpFee) },
+  { icon: '😌', text: T.w3 },
+  { icon: '🙏', text: T.w4, big: T.w4b(cur, CONFIG.showUpFee) },
   { icon: '⭐', text: T.w5, big: T.w5b },
   { icon: '🙋', text: T.w6 },
   { icon: '🎧', title: T.w7, text: T.w7b, btn: T.cont },
@@ -1410,8 +1415,13 @@ function screenColourCheck(round, attempt) {
   const answer = side => {
     const picked = (side === 'L') === redLeft ? 'red' : 'blue', ok = picked === target;
     DATA.colourCheck.push({ attempt, round, target, picked, ok: ok ? 1 : 0 }); save();
-    if (ok) return screenColourCheck(round + 1, attempt);
-    if (attempt === 0) return screenColourCheck(0, 1);
+    if (round + 1 < asks.length) return screenColourCheck(round + 1, attempt);
+    const good = DATA.colourCheck.filter(r => r.attempt === attempt && r.ok).length;
+    if (good === asks.length) return runEF(0, false);
+    if (attempt === 0) {
+      show(`${topBar('', true, true)}<div class="story"><div class="sicon">🔁</div><div class="sbig">${T.ccTry(good, asks.length)}</div></div><button class="btn" id="go">${T.cont}</button>`);
+      document.getElementById('go').onclick = () => screenColourCheck(0, 1); return;
+    }
     DATA.colourCheckFailed = true; DATA.finishedAt = iso(); DATA.progress = { stage: 'cc_failed' }; save();
     show(`${topBar('', false, true)}<div class="card"><h2>${T.ccTitle}</h2><p>${T.ccFail}</p></div><div class="rlink"><button class="stop" id="rs">${R.researcher}</button></div>`);
     document.getElementById('rs').onclick = () => askPin(screenPanel, () => screenColourCheck(0, 1));
