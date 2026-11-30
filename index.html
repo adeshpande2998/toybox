@@ -87,7 +87,7 @@
   table.panel th, table.panel td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #E5E7EB; color: var(--ink); }
   .fb { text-align: center; font-weight: 700; font-size: 18px; padding: 12px; border-radius: 10px; margin-top: 10px; }
   .fb.ok { background: var(--grn-bg); color: var(--grn-tx); }
-  .fb.no { background: var(--amb-bg); color: var(--amb-tx); }
+  .fb.no { background: var(--red-bg); color: var(--red-tx); }
   .swatches { display: flex; justify-content: space-around; margin: 20px 0; }
   .swatches button { width: 110px; height: 110px; border-radius: 50%; border: none; cursor: pointer; }
   .small { font-size: 12px; color: var(--light); }
@@ -132,6 +132,8 @@
   .expctl button { flex: 1; margin-top: 0; }
   @keyframes tbBlink { 0%, 100% { opacity: .2; } 40%, 60% { opacity: 1; } }
   .pl-pop { animation: plPop .6s both; } .pl-fade { animation: plPop 1s both; } .pl-pulse { animation: tbPulse 1.8s infinite; transform-box: fill-box; transform-origin: center; } .pl-pulse2 { animation: tbPulse 2.4s .6s infinite; transform-box: fill-box; transform-origin: center; }
+  .pl-hand { animation: plHand 4s infinite; }
+  @keyframes plHand { 0%, 20% { transform: translateX(0); } 50%, 70% { transform: translateX(160px); } 100% { transform: translateX(0); } }
   @keyframes plPop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
   @keyframes tbPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
   @keyframes tbKnock { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(14px); } }
@@ -174,7 +176,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.8';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-30.9';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -278,9 +280,10 @@ en: {
   condTitle: { baseline: 'Red or blue?', wm: 'Remember a number', sound: 'Background noise', switch: 'Changing pictures' },
   condText: 'Each picture shows a toy box with 100 red and blue balls. For each picture, decide whether the box has more red balls or more blue balls.',
   payNote: (cur, p) => `${cur}${p} per correct answer`, payIf: 'Remember: one section is picked by chance for payment.',
+  wmNote2: 'Remember a number while you look at the pictures. Then type it in.', wmBig: (cur, b) => `${cur}${b} for each number you remember exactly`,
   wmNote: (cur, b) => `! Memory task: you will be shown a number to remember while you look at the next pictures. You will be asked to type it in afterwards. Each number typed exactly right earns ${cur}${b}.`,
-  soundNote: 'In this section you may sometimes hear short noises through the headphones. You do not need to do anything when you hear them.',
-  switchNote: 'In this section the row of 10 boxes at the top can change from one picture to the next, so look at it each time.',
+  soundNote: 'You may hear short noises through the headphones. You do not need to do anything.',
+  switchNote: 'Remember: the row of boxes at the top changes sometimes. Here it changes more often, so look at it every time.',
   wmTitle: 'Remember this number',
   wmText: n => `Keep it in mind while you look at the next ${n} pictures. You will then type it in.`,
   wmHint: 'Take as much time as you need. Press "I\'m ready" when you have memorised it. Please do not write it down.',
@@ -316,30 +319,35 @@ en: {
   /* self-paced help, touch practice, explanation */
   back: '← Back', listen: '🔊 Listen', stopListen: '⏹ Stop', callRes: '✋ Call the researcher',
   callTitle: 'The researcher is coming', callText: 'Please knock on the table. The researcher will come to help you. You do not need to do anything else.',
-  hubListen: '🔊 Listen to the explanation',
+  hubListen: '🔊 Listen to an explanation instead',
   expTitle: 'How the game works', expPause: '⏸ Pause', expPlay: '▶ Play', expPrev: '◀', expNext: '▶▶',
   next: 'Next',
   w1: 'Hello, and thank you for taking part!', w2: 'Today you will play some games on this tablet.', w2b: 'The session lasts about 1 hour.',
   w3: "Don't worry. There will be breaks, and you can go at your own pace. There is no hurry.",
   w4: 'You will be paid for taking part.', w4b: (cur, f) => `${cur}${f} as a thank-you for coming today`,
-  w5: 'You can also earn more money today. There are three parts.', w5b: 'In parts 1 and 2, ONE block or section is picked by chance at the end, and you are paid for your correct answers in it. So try your best every time.',
+  w5: 'You can also earn more money today.', w5b: 'There are three parts.',
+  wp1: 'Part 1: two games about memory and attention.', wp1b: (cur, p, mx) => `${cur}${p} per correct answer in ONE block picked by chance. Up to ${cur}${mx}.`,
+  wp2: 'Part 2: the picture game.', wp2b: (cur, lo, hi, mx) => `${cur}${lo} or ${cur}${hi} per correct answer in ONE section picked by chance. Up to ${cur}${mx}.`,
+  wp3: 'Part 3: a short listening exercise.', wp3b: 'It is part of the study.',
+  wtot: (cur, mx) => `In total you can take home up to ${cur}${mx}.`,
   w6: 'Not sure about something? Tap Back to go back, or tap Listen to hear the screen. If you still need help, you can call the researcher by knocking on the table.',
   w7: "Are you ready? Let's begin!", w7b: 'First, put on your headphones. Keep them on for the whole session.',
-  ef1: 'First, two short games about memory and attention.', ef2: 'These games earn money too.', ef2b: (cur, p) => `${cur}${p} for each correct answer in ONE block, picked by chance at the end`,
+  ef1: 'First, two short games about memory and attention.', ef2: 'Remember! One block is picked by chance at the end.', ef2b: (cur, p) => `${cur}${p} for each correct answer`,
   ef3: 'Each game starts with a practice, so you can learn it first. Take your time.',
   pi1: 'Now the picture game!', pi1b: 'You will see toy boxes full of red and blue balls.',
   pl1t: 'Red and blue balls in boxes', pl1: 'Children put red and blue balls into toy boxes, 100 balls in each box. We do not know how many boxes there are.',
   pl2t: 'Two kinds of box', pl2: 'A box has either 55 red and 45 blue, or 55 blue and 45 red. There is no other kind.',
   pl3t: 'Groups of 10 boxes', pl3: 'The boxes are put into groups of 10. Each group has some boxes with more red and some with more blue.',
+  pl5: 'Look at the box and decide: more red, or more blue?',
   pl4t: 'Your job', pl4: 'You see one box on every page. Is it more red or more blue? The strip at the top shows how many boxes in its group have more red and how many have more blue.',
   pi4: 'Remember!', pi4b: 'ONE section is picked by chance at the end. You are paid for your correct answers in that section.',
   pi5: 'You will not be told after each picture if you were right.', pi6: 'You will be paid at the end of the visit, after a few last questions.', pi7: "Let's try a few practice pictures!",
-  readyTitle: 'Did the practice make sense?', readyText: 'Take your time. If you are not sure, you can listen to an explanation with pictures, or practise again. If you still need help, call the researcher. When you are ready, tap the blue button.',
+  readyTitle: 'Did the practice make sense?', readyText: 'If not, practise again, or listen to an explanation instead.',
   p2done: 'The picture game is finished!', p2done2: 'Well done! One last short exercise.',
   readyAgain: '↻ Practise again', readyGo: "I'm ready to start",
   brkTitle: 'Short break', brkText: 'The two short games are finished. Please take a short break. Keep your headphones on. When you are ready for the picture game, tap Continue.',
-  ecf: 'Some blocks light up one after another. Watch carefully. When they stop, tap the blocks in the same order, the first block first.',
-  ecb: 'Some blocks light up one after another. Watch carefully. When they stop, tap the blocks in the reverse order. The block that lit up last is tapped first.',
+  ecf: 'Some squares light up one after another. Watch carefully. When they stop, touch the squares in the same order, the first square first.',
+  ecb: 'Some squares light up one after another. Watch carefully. When they stop, touch the squares in the reverse order. The square that lit up last is touched first.',
   eh1: 'Hearts. A heart appears on the left or on the right. Tap the button on the same side as the heart. Go as fast as you can without making mistakes.',
   eh2: 'Flowers. A flower appears on the left or on the right. Tap the button on the opposite side from the flower.',
   eh3: 'Now hearts and flowers are mixed. Heart: same side. Flower: opposite side. Look at the picture each time and go as fast as you can.',
@@ -351,11 +359,16 @@ en: {
   efText: 'Before the main game you will play two short games about memory and attention. Each one starts with a practice.',
   efNote: (cur, p) => `In these two games, correct answers earn money. At the end, ONE block is picked by chance, and you get ${cur}${p} for each correct answer in that block. So try your best in every block.`,
   efDone: 'Well done. Now the main game.',
-  cbTitle: 'Block game',
-  cbText: 'Some blocks will light up one after another. Watch carefully.',
-  cbFwd: 'When they stop, tap the blocks in the SAME order.',
-  cbBwd: 'This time, tap the blocks in the REVERSE order. The block that lit up last is tapped first.',
-  cbPractice: 'First, two practice rounds.',
+  cbTitle: 'Square game',
+  cbText: 'Watch carefully! Some squares will light up one after another.',
+  cbFwd: 'When they stop, touch the squares in the SAME order.',
+  cbBwd: 'Touch the squares in the REVERSE order. The square that lit up last goes first.',
+  cbLonger: 'Sometimes there are more squares to remember. Pay careful attention!',
+  cbPractice: "Let's practise first.",
+  blkStart: n => `Block ${n} starting now!`, blkEnd: n => `End of block ${n}!`, ruleChange: 'Rule change!',
+  hfPulse: 'Look: a heart and a flower. Pictures appear on the left or the right.',
+  hfHeartS: 'A heart appears. Touch the button on the SAME side.', hfFlowerS: 'A flower appears. Touch the button on the OPPOSITE side.', hfMixS: 'Now hearts and flowers come mixed. Look at each picture.',
+  hfNext: 'Next block',
   cbReal: 'Practice is over. Now the real game. The rounds get longer, and you will not be told if you were right.',
   cbWatch: 'Watch…', cbTapF: 'Your turn: same order', cbTapB: 'Your turn: reverse order',
   hfTitle: 'Hearts and flowers',
@@ -1329,12 +1342,18 @@ function storyCards(mk, onDone, backFirst = null, key = 'story', i = 0) {
 async function efCards(tok, mk) {
   for (let k = 0; k < mk().length; k++) await efInfo(tok, () => { const cs = mk(); return `${topBar('', true, true)}${cardHTML(cs[k], k, cs.length)}`; });
 }
+const maxEF = () => CONFIG.ef.hf.nMixed * CONFIG.ef.payPerCorrect;   // the largest block (mixed hearts and flowers)
+const maxSection = () => CONFIG.trialsPerSection * CONFIG.payHigh + CONFIG.wmBlocks * CONFIG.wmBonus;   // best case: a memory section at the high rate
 const welcomeCards = () => [
   { icon: '👋', title: T.w1 },
   { icon: '🧸', text: T.w2, big: T.w2b },
   { icon: '😌', text: T.w3 },
   { icon: '🙏', text: T.w4, big: T.w4b(cur, CONFIG.showUpFee) },
   { icon: '⭐', text: T.w5, big: T.w5b },
+  { icon: '🧠', text: T.wp1, big: T.wp1b(cur, CONFIG.ef.payPerCorrect, maxEF()) },
+  { icon: '🖼️', text: T.wp2, big: T.wp2b(cur, CONFIG.payLow, CONFIG.payHigh, maxSection()) },
+  { icon: '👂', text: T.wp3, big: T.wp3b },
+  { icon: '💰', big: T.wtot(cur, CONFIG.showUpFee + maxEF() + maxSection()) },
   { icon: '🙋', text: T.w6 },
   { icon: '🎧', title: T.w7, text: T.w7b, btn: T.cont },
 ];
@@ -1358,7 +1377,7 @@ function screenHeadphones() {
 function readyScreen(set, note, onAgain, onGo, startAt = 0) {
   const draw = () => {
     show(`${topBar('', true, true)}<h1>${T.readyTitle}</h1>${note ? `<div class="note blue">${note}</div>` : ''}<p>${T.readyText}</p>
-      <button class="btn secondary" id="hl">${T.hubListen}</button><button class="btn secondary" id="ha">${T.readyAgain}</button><button class="btn secondary" id="hc">${T.callRes}</button><button class="btn" id="hg">${T.readyGo}</button>`, draw);
+      <button class="btn secondary" id="ha">${T.readyAgain}</button><button class="btn secondary" id="hl">${T.hubListen}</button><button class="btn secondary" id="hc">${T.callRes}</button><button class="btn" id="hg">${T.readyGo}</button>`, draw);
     document.getElementById('hl').onclick = () => { helpLog(set, 'explain_start'); screenExplain(set, startAt, draw); };
     document.getElementById('ha').onclick = () => { helpLog(set, 'practice_again'); onAgain(); };
     document.getElementById('hc').onclick = () => screenCall('ready_' + set, draw);
@@ -1372,10 +1391,11 @@ const seqBlocks = (order, tapOrder) => {   // blocks light in `order` (indices i
   const pos = i => [30 + EF_PTS[i][0] * 3, 8 + EF_PTS[i][1] * 1.3];
   return `<svg viewBox="0 0 360 150">${EF_PTS.map((_, i) => { const [x, y] = pos(i), k = order.indexOf(i);
     return `<rect x="${x - 17}" y="${y - 13}" width="34" height="26" rx="4" fill="#9CA3AF"${k >= 0 ? ` style="animation:tbSeq 6s infinite;animation-delay:${(k * .9).toFixed(1)}s"` : ''}/>`; }).join('')}
-    ${tapOrder.map((i, k) => { const [x, y] = pos(i); return `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="20" font-weight="800" fill="#111827" font-family="sans-serif" style="opacity:0;animation:tbNum 6s infinite;animation-delay:${(k * .9).toFixed(1)}s">${k + 1}</text>`; }).join('')}</svg>`;
+    ${tapOrder.map((i, k) => { const [x, y] = pos(i); return `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="20" font-weight="800" fill="#111827" font-family="sans-serif" style="opacity:0;animation:tbNum 6s infinite;animation-delay:${(k * .9).toFixed(1)}s">${k + 1}</text><text x="${x + 6}" y="${y + 24}" font-size="22" style="opacity:0;animation:tbNum 6s infinite;animation-delay:${(k * .9).toFixed(1)}s">👆</text>`; }).join('')}</svg>`;
 };
 const hfShape = (kind, cx, cy) => (kind === 'heart' ? `<path transform="translate(${cx - 26} ${cy - 28}) scale(.52)" d="M50 88 C14 62 8 36 24 22 C36 12 48 20 50 30 C52 20 64 12 76 22 C92 36 86 62 50 88 Z" fill="#374151"/>`
   : `${[0, 60, 120, 180, 240, 300].map(a => `<circle cx="${(cx + 14 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(cy + 14 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="9" fill="#374151"/>`).join('')}<circle cx="${cx}" cy="${cy}" r="6" fill="#fff"/>`);
+const hfPulseSVG = () => `<svg viewBox="0 0 360 110"><rect x="40" y="10" width="120" height="90" rx="8" fill="#fff" stroke="#D1D5DB" stroke-width="2"/><rect x="200" y="10" width="120" height="90" rx="8" fill="#fff" stroke="#D1D5DB" stroke-width="2"/><g class="pulse">${hfShape('heart', 100, 55)}</g><g class="pulse">${hfShape('flower', 260, 55)}</g></svg>`;
 const hfScene = kinds => {   // kinds: [['heart'|'flower', 'L'|'R']] ; one = static, two = alternating
   const cells = `<rect x="40" y="10" width="120" height="70" rx="8" fill="#fff" stroke="#D1D5DB" stroke-width="2"/><rect x="200" y="10" width="120" height="70" rx="8" fill="#fff" stroke="#D1D5DB" stroke-width="2"/>`;
   const part = ([stim, side], cls) => { const want = stim === 'heart' ? side : (side === 'L' ? 'R' : 'L'), cx = side === 'L' ? 100 : 260, bx = want === 'L' ? 100 : 260;
@@ -1445,6 +1465,8 @@ const EF_PTS = [[12, 18], [48, 8], [80, 22], [28, 45], [62, 40], [86, 58], [14, 
 const EF_BASE = '#9CA3AF', EF_HI = '#F59E0B', EF_TAP = '#374151', EF_INK = '#374151';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const efRng = task => mulberry32((DATA.seed ^ hashStr('ef_' + task)) >>> 0);
+/** Block number 1-5 in the order the participant meets the blocks (stored so a resumed session keeps the numbering). */
+function efNo(key) { const L = DATA.ef.shown || (DATA.ef.shown = []); if (!L.includes(key)) L.push(key); save(); return L.indexOf(key) + 1; }
 const efBase = () => ({ pid: DATA.pid, centre: DATA.centre, group: DATA.group });
 function efCheck(tok) { if (tok !== efTok) throw ABORT; }
 /** An instruction screen: build() returns HTML containing <button id="go">. Resolves on tap; language buttons redraw it. */
@@ -1491,7 +1513,7 @@ async function corsiTrial(tok, dir, span, seq, o) {
     rects[i].setAttribute('fill', EF_HI); await sleep(C.showMs); chk();
     rects[i].setAttribute('fill', EF_BASE); await sleep(C.gapMs); chk();
   }
-  cap.textContent = dir === 'forward' ? T.cbTapF : T.cbTapB;
+  cap.style.color = ''; cap.textContent = dir === 'forward' ? T.cbTapF : T.cbTapB;
   cnt.textContent = '○'.repeat(span);
   const t0 = performance.now(), taps = [];
   await new Promise(done => {
@@ -1506,7 +1528,7 @@ async function corsiTrial(tok, dir, span, seq, o) {
   });
   chk();
   const want = dir === 'forward' ? seq : seq.slice().reverse(), correct = taps.every((t, k) => t.i === want[k]) ? 1 : 0;
-  if (o.fb) { cap.textContent = correct ? T.fbOk : T.fbNo; await sleep(1300); chk(); }
+  if (o.fb) { cap.style.color = correct ? '#065F46' : '#991B1B'; cap.textContent = correct ? T.fbOk : T.fbNo; await sleep(1300); chk(); }
   const row = { ...efBase(), attempt: DATA.ef.attempts.corsi, phase: o.phase, direction: dir, span, trial_in_span: o.t, practice_round: o.round ?? '', sequence: seq.map(i => i + 1).join('-'),
     response: taps.map(t => t.i + 1).join('-'), correct, first_tap_ms: taps[0].t, total_ms: taps[taps.length - 1].t, tap_ms: taps.map(t => t.t).join('-'), language: LANG, timestamp: iso() };
   DATA.ef.corsi.push(row); save();
@@ -1515,8 +1537,11 @@ async function corsiTrial(tok, dir, span, seq, o) {
 async function runCorsi(tok, onlyDir = null) {
   const C = CONFIG.ef.corsi, R = efRng('corsi'), pick = n => shuffle([...Array(EF_PTS.length).keys()], R).slice(0, n);
   for (const dir of (onlyDir ? [onlyDir] : C.directions)) {
-    await efCards(tok, () => [{ icon: '🟨', title: T.cbTitle, text: T.cbText }, { icon: dir === 'forward' ? '➡️' : '⬅️', big: dir === 'forward' ? T.cbFwd : T.cbBwd }, { icon: '👍', text: T.cbPractice }]);
-    let round = 1; const practice = async () => { for (let k = 1; k <= 2; k++) await corsiTrial(tok, dir, C.practiceSpan, pick(C.practiceSpan), { phase: 'practice', t: k, fb: true, label: T.practiceTitle, round }); };
+    const bn = efNo('corsi_' + dir);
+    await efCards(tok, () => dir === 'forward'
+      ? [{ icon: '🟨', title: T.cbTitle, text: T.blkStart(bn) }, { icon: '👀', extra: EXPL.corsi_fwd.svg.map(x => `<div class="expl">${x}</div>`).join(''), text: T.cbText }, { icon: '👆', big: T.cbFwd }, { icon: '📈', text: T.cbLonger }, { icon: '👍', text: T.cbPractice }]
+      : [{ icon: '🔄', title: T.ruleChange, text: T.blkStart(bn) }, { icon: '👀', extra: EXPL.corsi_bwd.svg.map(x => `<div class="expl">${x}</div>`).join(''), text: T.cbText }, { icon: '👆', big: T.cbBwd }, { icon: '👍', text: T.cbPractice }]);
+    let round = 1; const practice = async () => { for (let k = 1; k <= 3; k++) await corsiTrial(tok, dir, C.practiceSpan + k - 1, pick(C.practiceSpan + k - 1), { phase: 'practice', t: k, fb: true, label: T.practiceTitle, round }); };
     await practice();
     while ((await efReady(tok, dir === 'forward' ? 'corsi_fwd' : 'corsi_bwd', T.cbReal)) === 'again') { round++; await practice(); }
     for (let span = C.startSpan; span <= C.maxSpan; span++) {
@@ -1524,6 +1549,7 @@ async function runCorsi(tok, onlyDir = null) {
       for (let t = 1; t <= C.trialsPerSpan; t++) { const r = await corsiTrial(tok, dir, span, pick(span), { phase: 'test', t, fb: false, label: T.cbTitle }); if (!r.correct) fails++; }
       if (fails >= C.trialsPerSpan) break;   // every round at this length failed: stop this direction
     }
+    await efCards(tok, () => [{ icon: '👏', title: T.blkEnd(bn) }]);
   }
 }
 
@@ -1610,20 +1636,22 @@ async function runHF(tok, only = null) {
   const flowerRule = () => `<div class="note blue">${T.hfFlower}</div>${hfDemoHTML('flower', 'L')}${hfDemoHTML('flower', 'R')}`;
   const mixedRule = () => `<div class="note blue">${T.hfMixed}</div>${hfDemoHTML('heart', 'L')}${hfDemoHTML('flower', 'L')}`;
   if (want('congruent')) {
-    await efInfo(tok, () => `${head()}<p>${T.hfText}</p><button class="btn" id="go">${T.cont}</button>`);
-    await efInfo(tok, () => `${head()}${heartRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+    await efCards(tok, () => [{ icon: '❤️', title: T.blkStart(efNo('hf_congruent')), extra: `<div class="expl">${hfPulseSVG()}</div>`, text: T.hfPulse }, { icon: '👆', extra: `<div class="expl">${hfScene([['heart', 'L'], ['heart', 'R']])}</div>`, text: T.hfHeartS }, { icon: '👍', text: T.cbPractice }]);
     await stage('congruent', H.practiceN, heartRule, 0);
     await hfBlock(tok, Rg, 'congruent', H.nCongruent, 'test', '');
+    await efCards(tok, () => [{ icon: '👏', title: T.blkEnd(efNo('hf_congruent')) }]);
   }
   if (want('incongruent')) {
-    await efInfo(tok, () => `${head()}${flowerRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+    await efCards(tok, () => [{ icon: '🔄', title: T.ruleChange, text: T.blkStart(efNo('hf_incongruent')) }, { icon: '🌸', extra: `<div class="expl">${hfScene([['flower', 'L'], ['flower', 'R']])}</div>`, text: T.hfFlowerS }, { icon: '👍', text: T.cbPractice }]);
     await stage('incongruent', H.practiceN, flowerRule, 1);
     await hfBlock(tok, Rg, 'incongruent', H.nIncongruent, 'test', '');
+    await efCards(tok, () => [{ icon: '👏', title: T.blkEnd(efNo('hf_incongruent')) }]);
   }
   if (want('mixed')) {
-    await efInfo(tok, () => `${head()}${mixedRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+    await efCards(tok, () => [{ icon: '🔄', title: T.ruleChange, text: T.blkStart(efNo('hf_mixed')) }, { icon: '❤️🌸', extra: `<div class="expl">${hfScene([['heart', 'L'], ['flower', 'L']])}</div>`, text: T.hfMixS }, { icon: '👍', text: T.cbPractice }]);
     await stage('mixed', H.practiceMixedN, mixedRule, 2);
     await hfBlock(tok, Rg, 'mixed', H.nMixed, 'test', '');
+    await efCards(tok, () => [{ icon: '👏', title: T.blkEnd(efNo('hf_mixed')) }]);
   }
 }
 
@@ -1648,6 +1676,9 @@ const PL = (() => {
       <text x="85" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="${R}">55 red</text><text x="85" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="${B}">45 blue</text>
       <text x="275" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="${B}">55 blue</text><text x="275" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="${R}">45 red</text>`, 190),
     c3: () => wrap(`<rect x="6" y="6" width="348" height="168" rx="12" fill="none" stroke="#e0a21b" stroke-width="3" stroke-dasharray="8 6"/>${Array.from({ length: 10 }, (_, k) => `<g class="pl-pop" style="animation-delay:${k * .18}s">${box(20 + (k % 5) * 66, 18 + Math.floor(k / 5) * 78, 56, 66, [55, 45][k % 2 === 0 ? 0 : 1], 30 + k, 1.7, 90)}</g>`).join('')}`, 180),
+    c5: () => wrap(`<g class="pl-pulse2">${box(110, 6, 140, 110, 50, 51, 3)}</g><rect x="40" y="132" width="130" height="30" rx="6" fill="${R}"/><text x="105" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">More red</text>
+      <rect x="190" y="132" width="130" height="30" rx="6" fill="${B}"/><text x="255" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">More blue</text>
+      <text class="pl-hand" x="95" y="186" font-size="34">👆</text>`, 196),
     c4: () => wrap(`<rect x="20" y="8" width="320" height="176" rx="14" fill="#fff" stroke="#17325f" stroke-width="3"/><g class="pl-pulse">${Array.from({ length: 10 }, (_, k) => `<rect x="${34 + k * 30}" y="20" width="22" height="22" rx="3" fill="${k < 7 ? R : B}"/>`).join('')}</g>
       <g class="pl-pulse2">${box(130, 52, 100, 88, 50, 41, 2.6)}</g><rect x="40" y="150" width="130" height="26" rx="6" fill="${R}"/><text x="105" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More red</text>
       <rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More blue</text>`, 192),
@@ -1660,6 +1691,7 @@ function screenPracticeIntro() {
     { title: T.pl2t, extra: PL.c2(), text: T.pl2 },
     { title: T.pl3t, extra: PL.c3(), text: T.pl3 },
     { title: T.pl4t, extra: PL.c4(), text: T.pl4 },
+    { icon: '🤔', text: T.pl5, extra: PL.c5() },
     { icon: '❗', text: T.pi4, big: T.pi4b },
     { icon: '👆', text: T.pi7, btn: T.cont },
   ], runPractice, screenBreak, 'practice');
@@ -1700,13 +1732,22 @@ function nextSection() {
   screenSectionIntro(secs[state.sectionIdx]);
 }
 function screenSectionIntro(sec) {
-  const n = state.session.sections.length;
-  const cond = sec.cond === 'wm' ? T.wmNote(cur, CONFIG.wmBonus) : sec.cond === 'sound' ? T.soundNote : sec.cond === 'switch' ? T.switchNote : '';
+  const n = state.session.sections.length, plain = sec.cond === 'baseline';
   show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, n)}</span><h1>${T.condTitle[sec.cond]}</h1>
-    ${cond ? `<div class="note amber big">${cond}</div>` : `<p class="stext" style="text-align:left">${T.condText}</p>`}
+    ${plain ? `<p class="stext" style="text-align:left">${T.condText}</p>` : ''}
     <div class="sbig" style="font-size:40px">${T.payNote(cur, sec.pay)}</div><p class="small" style="text-align:center;font-size:16px">${T.payIf}</p>
-    <button class="btn" id="go">${T.begin}</button>`, () => screenSectionIntro(sec),
+    <button class="btn" id="go">${plain ? T.begin : T.next}</button>`, () => screenSectionIntro(sec),
     { back: state.sectionIdx === 0 ? screenReadyMain : null, help: 'section_' + sec.cond });
+  document.getElementById('go').onclick = () => (plain ? runSection(sec, afterSection, 0, null) : screenSectionNote(sec));
+}
+/** Second intro screen (memory, noise, changing pictures): one idea, with a picture. Pay comes first, the extra rule second. */
+function screenSectionNote(sec) {
+  const strip = (k, c) => `<g class="${c}">${Array.from({ length: 10 }, (_, i) => `<rect x="${24 + i * 32}" y="10" width="24" height="20" rx="3" fill="${i < k ? '#E24B4A' : '#378ADD'}"/>`).join('')}</g>`;
+  const card = sec.cond === 'wm' ? { icon: '❗', text: T.wmNote2, big: T.wmBig(cur, CONFIG.wmBonus) }
+    : sec.cond === 'sound' ? { icon: '🎧', text: T.soundNote }
+    : { icon: '🔁', text: T.switchNote, extra: `<div class="expl"><svg viewBox="0 0 360 40">${strip(3, 'swap1')}${strip(7, 'swap2')}</svg></div>` };
+  show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, state.session.sections.length)}</span>${cardHTML(card, 0, 1).replace('id="go">' + T.next, 'id="go">' + T.begin)}`,
+    () => screenSectionNote(sec), { back: () => screenSectionIntro(sec), help: 'section_' + sec.cond });
   document.getElementById('go').onclick = () => runSection(sec, afterSection, 0, null);
 }
 function summaryFromData(sec) {
@@ -1943,7 +1984,9 @@ function devEnsureSession() {
 async function devEF(task, opt) {
   const tok = ++efTok; efReset();
   try { await (task === 'corsi' ? runCorsi(tok, opt) : runHF(tok, opt)); } catch (e) { if (e !== ABORT) throw e; return; }
-  screenBreak();
+  const key = task === 'corsi' ? (opt === 'backward' ? 'corsi_b' : 'corsi_f') : opt === 'congruent' ? 'hf_c' : opt === 'incongruent' ? 'hf_i' : opt === 'mixed' ? 'hf_m' : null, nxt = { corsi_f: 'corsi_b', corsi_b: 'hf_c', hf_c: 'hf_i', hf_i: 'hf_m', hf_m: 'brk' }[key] || 'brk';
+  show(`${topBar('', false)}<div class="story"><div class="sicon">👏</div><h1>Block finished</h1></div><button class="btn" id="go">${T.hfNext}</button>`);
+  document.getElementById('go').onclick = () => devGo(nxt);
 }
 const DEV_GROUPS = () => {
   const secs = state.session ? state.session.sections : null, names = { baseline: 'Red or blue', wm: 'Memory', sound: 'Noise', switch: 'Changing priors' };
