@@ -172,7 +172,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.4';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-30.5';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -234,8 +234,8 @@ const LANG_NAMES = { en: 'English', mr: 'मराठी', hi: 'हिन्द�
 /* Researcher-facing text (English only, not translated). */
 const R = {
   pid: 'Participant ID', language: 'Participant language',
-  idHelp: 'Centre + group + participant number, e.g. 1501 = centre 1, group 5, participant 01',
-  needId: 'Enter the ID as centre + group (1 digit) + participant (2 digits), for example 1501.',
+  idHelp: '5 digits: centre (1) + group (2) + participant (2), e.g. 50101 = centre 5, group 01, participant 01',
+  needId: 'Enter the 5-digit ID: centre (1 digit) + group (2 digits) + participant (2 digits), for example 50101.',
   start: 'Start', researcher: 'Researcher',
   existsTitle: 'This ID already has a saved session on this tablet',
   resume: 'Resume this session', startNew: 'Start a NEW session with this ID (the old one stays saved)', back: 'Back',
@@ -1160,13 +1160,13 @@ function askPin(ok, cancel) {
 }
 
 /* ---------------- screens: start, resume, panel ---------------- */
-/** The participant ID carries everything: the last 2 digits are the participant, the digit before is the group, the digits before that are the centre (1501 = centre 1, group 5, participant 01). */
-function parseId(pid) { const m = /^(\d+)(\d)(\d{2})$/.exec(pid || ''); return m ? { centre: m[1], group: m[2], participant: m[3] } : null; }
+/** The participant ID carries everything: 5 digits = centre (1) + group (2) + participant (2), e.g. 50101 = centre 5, group 01, participant 01. */
+function parseId(pid) { const m = /^(\d)(\d{2})(\d{2})$/.exec(pid || ''); return m ? { centre: m[1], group: m[2], participant: m[3] } : null; }
 function readID() { const el = document.getElementById('pid'), pid = (el ? el.value : '').replace(/\s+/g, '').toUpperCase(), q = parseId(pid) || { centre: '', group: '', participant: '' }; return { pid, ...q }; }
 function screenID(pre = {}) {
-  if (DEV && !pre.pid) pre = { pid: '9901' };
+  if (DEV && !pre.pid) pre = { pid: '99901' };
   show(`${topBar('', false)}<div class="card"><h1>${T.title}</h1><p class="small">v${APP_VERSION}${DEMO ? ' · DEMO MODE' : ''}${DEV ? ' · DEV MODE' : ''}</p>
-    <p class="lab">${R.pid}</p><input class="text" id="pid" value="${esc(pre.pid || '')}" placeholder="1501" inputmode="numeric" autocomplete="off" autocapitalize="characters" style="font-size:28px;letter-spacing:.15em">
+    <p class="lab">${R.pid}</p><input class="text" id="pid" value="${esc(pre.pid || '')}" placeholder="50101" inputmode="numeric" autocomplete="off" autocapitalize="characters" style="font-size:28px;letter-spacing:.15em">
     <p class="small" id="idparse" style="min-height:18px">${R.idHelp}</p>
     <p class="lab">${R.language}</p><select class="text" id="lang">${LANGS.map(k => `<option value="${k}"${k === LANG ? ' selected' : ''}>${LANG_NAMES[k]}</option>`).join('')}</select>
     <p class="small" id="draftnote"></p><p class="err" id="err"></p>
@@ -1898,11 +1898,11 @@ function devJump(fn, label) {
   DATA.devJumps = (DATA.devJumps || []).concat([{ t: iso(), to: label }]); save();
   fn();
 }
-/** Jumps start a throw-away session (ID 99xx) if none is running, so any block can be opened straight from the ID screen. */
+/** Jumps start a throw-away session (ID 999xx) if none is running, so any block can be opened straight from the ID screen. */
 function devEnsureSession() {
   if (state.session && DATA.pid) return;
-  const pid = '99' + String(Math.floor(Math.random() * 100)).padStart(2, '0');
-  startNew(pid, '99', '9', () => {});
+  const pid = '999' + String(Math.floor(Math.random() * 100)).padStart(2, '0');
+  startNew(pid, '9', '99', () => {});
 }
 async function devEF(task, opt) {
   const tok = ++efTok; efReset();
