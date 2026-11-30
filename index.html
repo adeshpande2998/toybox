@@ -179,7 +179,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.10';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-30.11';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -283,6 +283,9 @@ en: {
   condTitle: { baseline: 'Red or blue?', wm: 'Remember a number', sound: 'Background noise', switch: 'Changing pictures' },
   condText: 'Each picture shows a toy box with 100 red and blue balls. For each picture, decide whether the box has more red balls or more blue balls.',
   payNote: (cur, p) => `${cur}${p} per correct answer`, payIf: 'Remember: one section is picked by chance for payment.',
+  qzTitle: 'Quick check', qzAgain: 'Try again', qzAsk: 'Please call the researcher.',
+  qzWm: 'What do you do with the number?', qzWmOpts: ['⌨️ Type it in after the pictures', '✍️ Write it on paper', '🔴🔵 Tap red or blue'], qzWmFix: 'You look at the pictures, and afterwards you type the number in.',
+  qzSnd: 'You hear a noise. What do you do?', qzSndOpts: ['😌 Nothing. Keep going.', '✋ Touch the screen', '🎧 Take off the headphones'], qzSndFix: 'Nothing! Keep looking at the pictures and answering.',
   wmNote2: 'Remember a number while you look at the pictures. Then type it in.', wmBig: (cur, b) => `${cur}${b} for each number you remember exactly`,
   wmNote: (cur, b) => `! Memory task: you will be shown a number to remember while you look at the next pictures. You will be asked to type it in afterwards. Each number typed exactly right earns ${cur}${b}.`,
   soundNote: 'You may hear short noises through the headphones. You do not need to do anything.',
@@ -1751,7 +1754,21 @@ function screenSectionNote(sec) {
     : { icon: '🔁', text: T.switchNote, extra: `<div class="expl"><svg viewBox="0 0 360 40">${strip(3, 'swap1')}${strip(7, 'swap2')}</svg></div>` };
   show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, state.session.sections.length)}</span>${cardHTML(card, 0, 1).replace('id="go">' + T.next, 'id="go">' + T.begin)}`,
     () => screenSectionNote(sec), { back: () => screenSectionIntro(sec), help: 'section_' + sec.cond });
-  document.getElementById('go').onclick = () => runSection(sec, afterSection, 0, null);
+  document.getElementById('go').onclick = () => ((sec.cond === 'wm' || sec.cond === 'sound') && !(DATA.quizDone || {})[sec.cond] ? screenSectionQuiz(sec, 0) : runSection(sec, afterSection, 0, null));
+}
+/** One picture-based question, asked the first time a memory or noise section appears. Wrong: shown the answer, tries again; a second miss: call the researcher. */
+function screenSectionQuiz(sec, tries) {
+  const wm = sec.cond === 'wm', q = wm ? T.qzWm : T.qzSnd, opts = Array.from(wm ? T.qzWmOpts : T.qzSndOpts), fix = wm ? T.qzWmFix : T.qzSndFix, order = shuffle(opts.map((_, k) => k));
+  show(`${topBar('', true, true)}<span class="pill">${T.qzTitle.toUpperCase()}</span><h2 style="margin-top:12px;font-size:26px">${q}</h2>
+    ${order.map(k => `<button class="btn opt" style="font-size:24px;padding:20px" data-k="${k}">${esc(opts[k])}</button>`).join('')}<div id="fb"></div>`, () => screenSectionQuiz(sec, tries),
+    { back: () => screenSectionNote(sec), help: 'quiz_' + sec.cond });
+  app.querySelectorAll('.btn.opt').forEach(b => b.onclick = () => {
+    const k = Number(b.dataset.k), ok = k === 0, last = !ok && tries >= 1;
+    DATA.checks.push({ check: sec.cond + '_quiz', attempt: tries + 1, picked: opts[k], ok: ok ? 1 : 0, t: iso() }); save();
+    app.querySelectorAll('.btn.opt').forEach(x => { x.disabled = true; });
+    document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? T.chkRight : fix}${last ? '<br>' + T.qzAsk : ''}</div><button class="btn" id="nx">${ok || last ? T.begin : T.qzAgain}</button>`;
+    document.getElementById('nx').onclick = () => { if (ok || last) { (DATA.quizDone || (DATA.quizDone = {}))[sec.cond] = true; save(); runSection(sec, afterSection, 0, null); } else screenSectionQuiz(sec, tries + 1); };
+  });
 }
 function summaryFromData(sec) {
   const prac = sec.cond === 'practice' ? 1 : 0;
