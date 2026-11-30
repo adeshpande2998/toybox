@@ -67,6 +67,8 @@
   .scale5 button { background: #fff; border: 3px solid var(--border); border-radius: 12px; padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; font-size: 22px; font-weight: 700; color: var(--ink); }
   .scale5 button .sw { width: 80%; max-width: 64px; height: 52px; border-radius: 10px; display: block; }
   .scale5 button.sel { border-color: var(--blue); background: var(--blue-bg); }
+  .scale5 button small { font-size: 13px; font-weight: 800; color: var(--ink); min-height: 16px; line-height: 1.1; }
+  .scale5 button .sw { height: 40px; }
   .rateanch { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; font-weight: 600; color: var(--muted); margin: 8px 2px 0; }
   .digits { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 40px; font-weight: 800; letter-spacing: .25em; text-align: center;
     background: var(--blue-bg); border: 1px solid var(--blue-bd); border-radius: 12px; padding: 22px 8px; margin: 12px 0; }
@@ -132,6 +134,7 @@
   .expctl button { flex: 1; margin-top: 0; }
   @keyframes tbBlink { 0%, 100% { opacity: .2; } 40%, 60% { opacity: 1; } }
   .pl-pop { animation: plPop .6s both; } .pl-fade { animation: plPop 1s both; } .pl-pulse { animation: tbPulse 1.8s infinite; transform-box: fill-box; transform-origin: center; } .pl-pulse2 { animation: tbPulse 2.4s .6s infinite; transform-box: fill-box; transform-origin: center; }
+  .pl-hand2 { animation: plHand2 3.5s infinite; } @keyframes plHand2 { 0%, 25% { transform: translateX(-198px); } 55%, 100% { transform: translateX(0); } }
   .pl-hand { animation: plHand 4s infinite; }
   @keyframes plHand { 0%, 20% { transform: translateX(0); } 50%, 70% { transform: translateX(160px); } 100% { transform: translateX(0); } }
   @keyframes plPop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
@@ -176,7 +179,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.9';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-30.10';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -302,7 +305,7 @@ en: {
   rateTitle: 'Listen and choose',
   rateIntro: n => `You will hear ${n} short suggestions that a grown-up might make to a young child. They are the kind of suggestions found on activity cards.`,
   rateIntro2: 'After each one, tap a colour and number to show <b>how hard it would be to tell whether a child understood it</b>. There are no right or wrong answers.',
-  rateNote: 'This exercise is part of the study. It does not change the money you receive.',
+  rateNote: 'This exercise is part of the study.', rateStartT: "Let's start!", rateStartTxt: 'Listen to each suggestion, then choose.', rateShow: 'Think, then touch one box.',
   rateExample: '▶  Hear an example', rateBegin: 'Begin',
   rateK: (k, n) => `Suggestion ${k} of ${n}`,
   rateQ: 'How hard would it be to tell whether a child understood this?',
@@ -1892,16 +1895,20 @@ const SCENE_SVG = '<svg viewBox="0 0 360 170" role="img" aria-label="A grey adul
   '<line x1="225" y1="124" x2="216" y2="148" stroke-width="2.4"/><line x1="225" y1="124" x2="234" y2="148" stroke-width="2.4"/></g>' +
   '<path d="M118 12 h118 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 h-74 l-18 16 v-16 h-26 a10 10 0 0 1 -10 -10 v-34 a10 10 0 0 1 10 -10z" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>' +
   '<g transform="translate(150 24)" fill="#2563eb"><path d="M0 12 h10 l14 -12 v44 l-14 -12 h-10z" transform="scale(.8) translate(0 2)"/><path d="M32 12 q8 10 0 20" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M41 6 q14 16 0 32" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>';
+const PARENT_SVG = '<svg viewBox="0 0 360 120" role="img" aria-label="A grown-up speaking"><g stroke="#9ca3af" fill="none" stroke-linecap="round"><circle cx="130" cy="42" r="26" stroke-width="3"/><path d="M118 52 q12 9 24 0" stroke-width="3"/><circle cx="121" cy="38" r="2.5" fill="#9ca3af"/><circle cx="139" cy="38" r="2.5" fill="#9ca3af"/><path d="M82 118 q0 -42 48 -42 q48 0 48 42" stroke-width="7"/></g>' +
+  '<g fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"><path class="blink" d="M168 40 q10 12 0 24" style="animation-delay:0s"/><path class="blink" d="M182 32 q16 20 0 40" style="animation-delay:.3s"/><path class="blink" d="M196 24 q22 28 0 56" style="animation-delay:.6s"/></g></svg>';
 const SCALE_COLOURS = ['#3a9d4a', '#9acb4a', '#f2d03b', '#f09a35', '#d9452f'];
+const scalePickSVG = () => `<svg viewBox="0 0 360 120">${SCALE_COLOURS.map((c, k) => `<rect x="${20 + k * 66}" y="40" width="52" height="46" rx="8" fill="${c}"${k === 3 ? ' class="pl-pulse"' : ''}/><text x="${46 + k * 66}" y="72" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="sans-serif">${k + 1}</text>`).join('')}<text class="pl-hand2" x="${34 + 3 * 66}" y="118" font-size="34">👆</text></svg>`;
 function screenRatingIntro() {
   storyCards(() => [
     { icon: '🎉', title: T.p2done, text: T.p2done2 },
-    { title: T.rateTitle, text: T.rateIntro(CONFIG.nRatingPrompts), extra: `<div class="scene">${SCENE_SVG}</div>` },
-    { text: T.rateIntro2.replace(/<\/?b>/g, ''), big: T.rateNote },
+    { icon: '📋', text: T.rateNote },
+    { title: T.rateTitle, text: T.rateIntro(CONFIG.nRatingPrompts), extra: `<div class="scene">${PARENT_SVG}</div>` },
+    { icon: '🤔', text: T.rateIntro2.replace(/<\/?b>/g, ''), extra: `<div class="expl">${scalePickSVG()}</div>` },
   ], screenRatingStart, null, 'rating_intro');
 }
 function screenRatingStart() {
-  show(`${topBar('', true, true)}<span class="pill">${T.ratePill}</span><h1>${T.rateTitle}</h1><div class="scene">${SCENE_SVG}</div>
+  show(`${topBar('', true, true)}<div class="story"><div class="sicon">🚀</div><h1>${T.rateStartT}</h1><p class="stext">${T.rateStartTxt}</p></div>
     <button class="btn secondary" id="ex">${T.rateExample}</button><button class="btn" id="go">${T.rateBegin}</button>`, screenRatingStart, { back: screenRatingIntro, help: 'rating_start' });
   document.getElementById('ex').onclick = () => { unlockAudio(); playClip('example', CONFIG.exampleText); };
   document.getElementById('go').onclick = () => { unlockAudio(); stopSpeech(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); };
@@ -1911,11 +1918,12 @@ function screenRating(order, k) {
   DATA.progress = { stage: 'rating', order, k }; save();
   const id = order[k], pr = PROMPTS.find(p => p.id === id);
   let replays = 0, picked = 0, how = '', audioMs = '', tFirst = 0, tLast = 0;
+  const lab = v => (v === 1 ? T.rateLo : v === 5 ? T.rateHi : '');
   show(`${topBar(T.rateK(k + 1, order.length))}<div class="progress"><div style="width:${(100 * k / order.length).toFixed(1)}%"></div></div>
-    <div class="scene">${SCENE_SVG}</div><button class="btn secondary" id="play">${T.ratePlay}</button>
-    <div class="question">${T.rateQ}</div>
-    <div class="scale5">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}"><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}</button>`).join('')}</div>
-    <div class="rateanch"><span>${T.rateLo}</span><span style="text-align:right">${T.rateHi}</span></div>
+    <p class="stext" style="font-size:22px;margin:4px 0 4px;text-align:center"><b>${esc(pr.text)}</b></p>
+    <div class="scene" style="margin:0 0 6px">${PARENT_SVG}</div><button class="btn secondary" id="play" style="margin-top:0;padding:10px">${T.ratePlay}</button>
+    <div class="question" style="margin:10px 0 0;font-size:17px">${T.rateQ}</div>
+    <div class="scale5" style="margin-top:8px">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}"><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}<small>${lab(v)}</small></button>`).join('')}</div>
     <button class="btn" id="next" disabled>${T.rateNext}</button>`, null,
     { back: k > 0 ? () => { stopSpeech(); const last = DATA.ratings[DATA.ratings.length - 1]; if (last && last.order === k) DATA.ratings.pop(); screenRating(order, k - 1); } : null });
   const play = () => {
