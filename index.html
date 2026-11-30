@@ -172,7 +172,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.3';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-11-30.4';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -233,8 +233,10 @@ const LANG_NAMES = { en: 'English', mr: 'मराठी', hi: 'हिन्द�
 
 /* Researcher-facing text (English only, not translated). */
 const R = {
-  pid: 'Participant ID', centre: 'ICDS centre code', group: 'Session group code', language: 'Participant language',
-  start: 'Start', researcher: 'Researcher', needAll: 'Please fill in the participant ID, centre code and group code.',
+  pid: 'Participant ID', language: 'Participant language',
+  idHelp: 'Centre + group + participant number, e.g. 1501 = centre 1, group 5, participant 01',
+  needId: 'Enter the ID as centre + group (1 digit) + participant (2 digits), for example 1501.',
+  start: 'Start', researcher: 'Researcher',
   existsTitle: 'This ID already has a saved session on this tablet',
   resume: 'Resume this session', startNew: 'Start a NEW session with this ID (the old one stays saved)', back: 'Back',
   pinTitle: 'Researcher PIN', pinWrong: 'Wrong PIN', cancel: 'Cancel',
@@ -765,7 +767,7 @@ function filesFor(recs, combined) {
   f.push({ name: 'help.csv', text: toCSV(recs.flatMap(r => r.help || [])) });
   f.push({ name: 'checks.csv', text: toCSV(recs.flatMap(r => r.checks.concat(r.colourCheck.map(c => ({ check: 'colour', ...c }))).map(c => ({ pid: r.pid, ...c })))) });
   f.push({ name: 'sections_and_payment.csv', text: toCSV(recs.flatMap(r => computePayment(r).rows)) });
-  f.push({ name: 'sessions.csv', text: toCSV(recs.map(r => ({ pid: r.pid, centre: r.centre, group: r.group, tablet: r.tablet, language_start: r.languageLog[0] ? r.languageLog[0].to : '', language_end: r.language,
+  f.push({ name: 'sessions.csv', text: toCSV(recs.map(r => ({ pid: r.pid, centre: r.centre, group: r.group, tablet: r.tablet, participant: r.participant || '', language_start: r.languageLog[0] ? r.languageLog[0].to : '', language_end: r.language,
     language_switches: Math.max(0, r.languageLog.length - 1), started_at: r.startedAt, finished_at: r.finishedAt || '', stopped_early: r.stoppedEarly ? 1 : 0, colour_check_failed: r.colourCheckFailed ? 1 : 0,
     resumes: r.resumes.length, red_button_left: r.redButtonLeft ? 1 : 0, seed: r.seed, section_order: (r.sectionOrder || []).join('|'), ...payCols(r), app_version: r.appVersion, demo: r.demo ? 1 : 0, dev: r.dev ? 1 : 0,
     help_listens: (r.help || []).filter(h => h.action === 'listen').length, help_explanations: (r.help || []).filter(h => h.action === 'explain_start').length,
@@ -1158,13 +1160,14 @@ function askPin(ok, cancel) {
 }
 
 /* ---------------- screens: start, resume, panel ---------------- */
-function readID() { const v = id => (document.getElementById(id) ? document.getElementById(id).value.trim() : ''); return { pid: v('pid').toUpperCase(), centre: v('centre').toUpperCase(), group: v('group').toUpperCase() }; }
+/** The participant ID carries everything: the last 2 digits are the participant, the digit before is the group, the digits before that are the centre (1501 = centre 1, group 5, participant 01). */
+function parseId(pid) { const m = /^(\d+)(\d)(\d{2})$/.exec(pid || ''); return m ? { centre: m[1], group: m[2], participant: m[3] } : null; }
+function readID() { const el = document.getElementById('pid'), pid = (el ? el.value : '').replace(/\s+/g, '').toUpperCase(), q = parseId(pid) || { centre: '', group: '', participant: '' }; return { pid, ...q }; }
 function screenID(pre = {}) {
-  if (DEV && !pre.pid) pre = { pid: 'DEV' + new Date().toISOString().slice(11, 19).replace(/:/g, ''), centre: 'X', group: 'X' };
-  show(`${topBar('', false)}<div class="card"><h1>${T.title}</h1><p class="small">v${APP_VERSION}${DEMO ? ' · DEMO MODE' : ''}</p>
-    <p class="lab">${R.pid}</p><input class="text" id="pid" value="${esc(pre.pid || '')}" placeholder="e.g. P001" autocomplete="off" autocapitalize="characters">
-    <div class="row"><div><p class="lab">${R.centre}</p><input class="text" id="centre" value="${esc(pre.centre || '')}" autocomplete="off" autocapitalize="characters"></div>
-    <div><p class="lab">${R.group}</p><input class="text" id="group" value="${esc(pre.group || '')}" autocomplete="off" autocapitalize="characters"></div></div>
+  if (DEV && !pre.pid) pre = { pid: '9901' };
+  show(`${topBar('', false)}<div class="card"><h1>${T.title}</h1><p class="small">v${APP_VERSION}${DEMO ? ' · DEMO MODE' : ''}${DEV ? ' · DEV MODE' : ''}</p>
+    <p class="lab">${R.pid}</p><input class="text" id="pid" value="${esc(pre.pid || '')}" placeholder="1501" inputmode="numeric" autocomplete="off" autocapitalize="characters" style="font-size:28px;letter-spacing:.15em">
+    <p class="small" id="idparse" style="min-height:18px">${R.idHelp}</p>
     <p class="lab">${R.language}</p><select class="text" id="lang">${LANGS.map(k => `<option value="${k}"${k === LANG ? ' selected' : ''}>${LANG_NAMES[k]}</option>`).join('')}</select>
     <p class="small" id="draftnote"></p><p class="err" id="err"></p>
     <button class="btn" id="go">${R.start}</button></div>
@@ -1172,6 +1175,9 @@ function screenID(pre = {}) {
     <button class="stop" id="dbx">Upload to Dropbox</button><div class="small" id="dbxmsg"></div></div>`, () => screenID(readID()));
   const note = () => { const s = CONFIG.translationStatus[LANG]; document.getElementById('draftnote').textContent = s ? `${LANG_NAMES[LANG]}: ${s}` : ''; };
   note();
+  const showParse = () => { const { pid, centre, group, participant } = readID(), el = document.getElementById('idparse'); if (!el) return;
+    el.style.color = pid && !centre && !DEV && !DEMO ? '#B91C1C' : '#4B5563'; el.textContent = centre ? `Centre ${centre} · Group ${group} · Participant ${participant}` : (pid ? 'Not a valid ID yet. ' : '') + R.idHelp; };
+  document.getElementById('pid').oninput = showParse; showParse();
   document.getElementById('lang').onchange = e => { setLang(e.target.value, 'id'); note(); };
   document.getElementById('rs').onclick = () => askPin(screenPanel, () => screenID(readID()));
   document.getElementById('dbx').onclick = () => uploadPending(m => { const el = document.getElementById('dbxmsg'); if (el) el.textContent = m; });
@@ -1182,7 +1188,7 @@ function screenID(pre = {}) {
   });
   document.getElementById('go').onclick = async () => {
     const { pid, centre, group } = readID();
-    if (!pid || (!DEMO && !DEV && (!centre || !group))) { document.getElementById('err').textContent = R.needAll; return; }
+    if (!pid || (!DEMO && !DEV && !centre)) { document.getElementById('err').textContent = R.needId; return; }
     unlockAudio(); await Store.ready;
     const prior = (await Store.getAll()).filter(r => r.pid === pid).sort((a, b) => (b.startedAt || '').localeCompare(a.startedAt || ''));
     if (prior.length) return screenExisting(pid, centre, group, prior);
@@ -1205,9 +1211,9 @@ function screenExisting(pid, centre, group, prior) {
   document.getElementById('new').onclick = () => startNew(pid, centre, group);
   document.getElementById('back').onclick = () => screenID({ pid, centre, group });
 }
-function startNew(pid, centre, group) {
+function startNew(pid, centre, group, then = screenWelcome) {
   DATA = newData();
-  Object.assign(DATA, { pid, centre, group, tablet: getMeta().tablet || '', language: LANG, startedAt: iso() });
+  Object.assign(DATA, { pid, centre, group, participant: (parseId(pid) || {}).participant || '', tablet: getMeta().tablet || '', language: LANG, startedAt: iso() });
   DATA.key = `S|${pid}|${DATA.startedAt}`;
   DATA.languageLog.push({ t: iso(), from: '', to: LANG, at: 'start' });
   const seed = params.get('seed') ? Number(params.get('seed')) : hashStr(pid + '|' + DATA.startedAt);
@@ -1215,7 +1221,7 @@ function startNew(pid, centre, group) {
   DATA.redButtonLeft = params.has('redleft') ? params.get('redleft') === '1' : mulberry32(seed ^ 0x5bd1e995)() < 0.5;
   state = { sectionIdx: -1, session: buildSession() };
   DATA.sectionOrder = state.session.sections.map(s => `${s.cond}_${s.dose || 'none'}_${s.pay}`);
-  DATA.progress = { stage: 'welcome' }; save(); unlockAudio(); keepAwake(); screenWelcome();
+  DATA.progress = { stage: 'welcome' }; save(); unlockAudio(); keepAwake(); then();
 }
 function resumeSession(rec) {
   DATA = rec; LANG = rec.language; T = makeT(LANG); document.documentElement.lang = LANG;
@@ -1489,9 +1495,9 @@ async function corsiTrial(tok, dir, span, seq, o) {
   DATA.ef.corsi.push(row); save();
   return row;
 }
-async function runCorsi(tok) {
+async function runCorsi(tok, onlyDir = null) {
   const C = CONFIG.ef.corsi, R = efRng('corsi'), pick = n => shuffle([...Array(EF_PTS.length).keys()], R).slice(0, n);
-  for (const dir of C.directions) {
+  for (const dir of (onlyDir ? [onlyDir] : C.directions)) {
     await efCards(tok, () => [{ icon: '🟨', title: T.cbTitle, text: T.cbText }, { icon: dir === 'forward' ? '➡️' : '⬅️', big: dir === 'forward' ? T.cbFwd : T.cbBwd }, { icon: '👍', text: T.cbPractice }]);
     let round = 1; const practice = async () => { for (let k = 1; k <= 2; k++) await corsiTrial(tok, dir, C.practiceSpan, pick(C.practiceSpan), { phase: 'practice', t: k, fb: true, label: T.practiceTitle, round }); };
     await practice();
@@ -1577,8 +1583,8 @@ async function hfPractice(tok, Rg, block, n, reminder, round = 1) {
     await efInfo(tok, () => `${topBar('', true, true)}<h2>${att === 1 ? T.hfAgain : T.chkAsk}</h2>${reminder()}<button class="btn" id="go">${T.cont}</button>`);
   }
 }
-async function runHF(tok) {
-  const H = CONFIG.ef.hf, Rg = efRng('hf'), head = () => `${topBar('', true, true)}<span class="pill">${T.hfTitle.toUpperCase()}</span><h1>${T.hfTitle}</h1>`;
+async function runHF(tok, only = null) {
+  const H = CONFIG.ef.hf, Rg = efRng('hf'), head = () => `${topBar('', true, true)}<span class="pill">${T.hfTitle.toUpperCase()}</span><h1>${T.hfTitle}</h1>`, want = b => !only || only === b;
   const stage = async (block, n, rule, scene) => {   // guided practice, then "did it make sense?" (explanation / practise again / call / go)
     let round = 1; await hfPractice(tok, Rg, block, n, rule, round);
     while ((await efReady(tok, 'hf', T.hfReal, scene)) === 'again') { round++; await hfPractice(tok, Rg, block, n, rule, round); }
@@ -1586,16 +1592,22 @@ async function runHF(tok) {
   const heartRule = () => `<div class="note blue">${T.hfHeart}</div>${hfDemoHTML('heart', 'L')}${hfDemoHTML('heart', 'R')}`;
   const flowerRule = () => `<div class="note blue">${T.hfFlower}</div>${hfDemoHTML('flower', 'L')}${hfDemoHTML('flower', 'R')}`;
   const mixedRule = () => `<div class="note blue">${T.hfMixed}</div>${hfDemoHTML('heart', 'L')}${hfDemoHTML('flower', 'L')}`;
-  await efInfo(tok, () => `${head()}<p>${T.hfText}</p><button class="btn" id="go">${T.cont}</button>`);
-  await efInfo(tok, () => `${head()}${heartRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
-  await stage('congruent', H.practiceN, heartRule, 0);
-  await hfBlock(tok, Rg, 'congruent', H.nCongruent, 'test', '');
-  await efInfo(tok, () => `${head()}${flowerRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
-  await stage('incongruent', H.practiceN, flowerRule, 1);
-  await hfBlock(tok, Rg, 'incongruent', H.nIncongruent, 'test', '');
-  await efInfo(tok, () => `${head()}${mixedRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
-  await stage('mixed', H.practiceMixedN, mixedRule, 2);
-  await hfBlock(tok, Rg, 'mixed', H.nMixed, 'test', '');
+  if (want('congruent')) {
+    await efInfo(tok, () => `${head()}<p>${T.hfText}</p><button class="btn" id="go">${T.cont}</button>`);
+    await efInfo(tok, () => `${head()}${heartRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+    await stage('congruent', H.practiceN, heartRule, 0);
+    await hfBlock(tok, Rg, 'congruent', H.nCongruent, 'test', '');
+  }
+  if (want('incongruent')) {
+    await efInfo(tok, () => `${head()}${flowerRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+    await stage('incongruent', H.practiceN, flowerRule, 1);
+    await hfBlock(tok, Rg, 'incongruent', H.nIncongruent, 'test', '');
+  }
+  if (want('mixed')) {
+    await efInfo(tok, () => `${head()}${mixedRule()}<p>${T.cbPractice}</p><button class="btn" id="go">${T.cont}</button>`);
+    await stage('mixed', H.practiceMixedN, mixedRule, 2);
+    await hfBlock(tok, Rg, 'mixed', H.nMixed, 'test', '');
+  }
 }
 
 /* ---------------- screens: sections ---------------- */
@@ -1879,52 +1891,63 @@ function screenPayout() {
   document.getElementById('bk').onclick = screenDone;
 }
 
-/* ---------------- DEV jump menu (only with ?dev=1) ---------------- */
+/* ---------------- DEV navigator (only with ?dev=1): a dropdown that jumps to any block of the session ---------------- */
 function devJump(fn, label) {
-  efTok++; stopSpeech();
+  efTok++; efReset(); stopAudioNow();
   if (label !== 'done' && label !== 'payout') DATA.finishedAt = null;
   DATA.devJumps = (DATA.devJumps || []).concat([{ t: iso(), to: label }]); save();
-  const m = document.getElementById('devMenu'); if (m) m.remove();
   fn();
 }
-function devMenu() {
-  const old = document.getElementById('devMenu'); if (old) { old.remove(); return; }
-  const m = document.createElement('div'); m.id = 'devMenu';
-  m.style.cssText = 'position:fixed;inset:0;background:rgba(17,24,39,.96);color:#fff;z-index:200;overflow:auto;padding:16px;font-size:15px';
-  const secs = state.session ? state.session.sections : null;
-  const item = (label, key) => `<button data-j="${key}" style="display:block;width:100%;text-align:left;margin:4px 0;padding:11px;border-radius:8px;border:1px solid #4B5563;background:#1F2937;color:#fff;font-size:15px">${label}</button>`;
-  let h = '<div style="display:flex;justify-content:space-between;align-items:center"><b>DEV: jump to…</b><button id="devClose" style="padding:8px 14px;border-radius:8px">Close</button></div>';
-  if (!secs) h += '<p>Start a session first (enter an ID, tap Start). Then reopen this menu to jump anywhere. Add &amp;demo=1 for short sections.</p>';
-  else {
-    h += '<p style="color:#9CA3AF">Jumps skip data collection; the session is flagged dev=1. Sections run from the start of that section.</p>';
-    h += item('Welcome cards', 'welcome') + item('Headphones', 'hp') + item('Colour check', 'cc') + item('EF battery (whole)', 'ef') + item('Corsi blocks only', 'corsi') + item('Hearts &amp; Flowers only', 'hf');
-    h += item('Break between the two parts', 'brk') + item('Practice intro and checks', 'prac') + item('Practice pictures (skip checks)', 'pracrun') + item('After practice: ready screen (explanation / again / call)', 'readym');
-    const names = { baseline: 'Baseline', wm: 'Memory', sound: 'Noise', switch: 'Changing priors' };
-    secs.forEach((x, k) => { h += item(`Section ${k + 1}: ${names[x.cond]}${x.dose && x.dose !== 'none' ? ' (' + x.dose + ')' : ''}, pay ${cur}${x.pay}`, 's' + k); });
-    h += item('Rest break', 'rest') + item('Hold screen (researcher PIN)', 'hold') + item('Rating exercise intro', 'rate') + item('Thank-you screen', 'done') + item('Payout screen (researcher)', 'payout') + item('Researcher panel', 'panel') + item('ID screen (new session)', 'id');
-  }
-  m.innerHTML = h; document.body.appendChild(m);
-  document.getElementById('devClose').onclick = () => m.remove();
-  m.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
-    const j = b.dataset.j, S = state.session && state.session.sections;
-    const go = {
-      welcome: () => screenWelcome(), hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
-      corsi: () => devEF('corsi'), hf: () => devEF('hf'),
-      brk: () => screenBreak(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
-      prac: () => screenPracticeIntro(), pracrun: () => runPractice(),
-      rest: () => screenRest(CONFIG.restSec), hold: () => { state.sectionIdx = S.length - 1; screenHold(); }, rate: () => { state.sectionIdx = S.length - 1; screenRatingIntro(); },
-      done: () => screenDone(), payout: () => screenPayout(), panel: () => screenPanel(), id: () => { DATA = newData(); state = { sectionIdx: -1, session: null }; rand = Math.random; screenID(); },
-    }[j];
-    if (go) return devJump(go, j);
-    const k = Number(j.slice(1)); devJump(() => { state.sectionIdx = k; DATA.progress = { stage: 'intro', idx: k }; screenSectionIntro(S[k]); }, 'section' + (k + 1));
-  });
+/** Jumps start a throw-away session (ID 99xx) if none is running, so any block can be opened straight from the ID screen. */
+function devEnsureSession() {
+  if (state.session && DATA.pid) return;
+  const pid = '99' + String(Math.floor(Math.random() * 100)).padStart(2, '0');
+  startNew(pid, '99', '9', () => {});
 }
-async function devEF(task) {
-  const tok = ++efTok;
-  try { await (task === 'corsi' ? runCorsi(tok) : runHF(tok)); } catch (e) { if (e !== ABORT) throw e; return; }
-  screenPracticeIntro();
+async function devEF(task, opt) {
+  const tok = ++efTok; efReset();
+  try { await (task === 'corsi' ? runCorsi(tok, opt) : runHF(tok, opt)); } catch (e) { if (e !== ABORT) throw e; return; }
+  screenBreak();
 }
-if (DEV) { const b = document.createElement('button'); b.textContent = 'DEV'; b.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:150;padding:10px 14px;border-radius:999px;border:none;background:#DC2626;color:#fff;font-weight:700;font-size:14px;opacity:.9'; b.onclick = devMenu; document.body.appendChild(b); }
+const DEV_GROUPS = () => {
+  const secs = state.session ? state.session.sections : null, names = { baseline: 'Red or blue', wm: 'Memory', sound: 'Noise', switch: 'Changing priors' };
+  const sec = Array.from({ length: CONFIG.design.reduce((a, c) => a + c.reps, 0) * 2 }, (_, k) => [`s${k}`, secs ? `Section ${k + 1}: ${names[secs[k].cond]}${secs[k].dose && secs[k].dose !== 'none' ? ' (' + secs[k].dose + ')' : ''}, pay ${cur}${secs[k].pay}` : `Section ${k + 1}`]);
+  return [
+    ['0. Start', [['welcome', 'Welcome cards'], ['hp', 'Headphones'], ['cc', 'Colour check']]],
+    ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, both games)'], ['corsi_f', 'Corsi blocks: forward'], ['corsi_b', 'Corsi blocks: backward'], ['hf_c', 'Hearts block'], ['hf_i', 'Flowers block'], ['hf_m', 'Mixed hearts and flowers block'], ['hf', 'Hearts & Flowers (all three)'], ['brk', 'Break between the two parts']]],
+    ['2. Picture game: learning', [['prac', 'Intro cards (then checks)'], ['checks', 'Comprehension checks'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
+    ['3. Picture game: sections', sec.concat([['rest', 'Rest break']])],
+    ['4. After the pictures', [['hold', 'Hold screen (researcher PIN)'], ['rate', 'Rating exercise intro cards'], ['ratestart', 'Rating example screen'], ['rateq', 'Rating prompts'], ['done', 'Thank-you screen'], ['payout', 'Payout screen (researcher)']]],
+    ['5. Tools', [['panel', 'Researcher panel'], ['id', 'ID screen (new session)']]],
+  ];
+};
+function devGo(j) {
+  if (j === 'id') return devJump(() => { DATA = newData(); state = { sectionIdx: -1, session: null }; rand = Math.random; screenID(); }, j);
+  if (j === 'panel') return devJump(() => screenPanel(), j);
+  devEnsureSession();
+  const S = state.session.sections, last = () => { state.sectionIdx = S.length - 1; };
+  const go = {
+    welcome: () => screenWelcome(), hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
+    corsi_f: () => devEF('corsi', 'forward'), corsi_b: () => devEF('corsi', 'backward'), hf: () => devEF('hf', null), hf_c: () => devEF('hf', 'congruent'), hf_i: () => devEF('hf', 'incongruent'), hf_m: () => devEF('hf', 'mixed'),
+    brk: () => screenBreak(), prac: () => screenPracticeIntro(), checks: () => screenChecks(0, 0), pracrun: () => runPractice(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
+    rest: () => screenRest(CONFIG.restSec), hold: () => { last(); screenHold(); }, rate: () => { last(); screenRatingIntro(); }, ratestart: () => { last(); screenRatingStart(); },
+    rateq: () => { last(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); }, done: () => screenDone(), payout: () => screenPayout(),
+  }[j];
+  if (go) return devJump(go, j);
+  const k = Number(j.slice(1)); devJump(() => { state.sectionIdx = k; DATA.progress = { stage: 'intro', idx: k }; screenSectionIntro(S[k]); }, 'section' + (k + 1));
+}
+function devBar() {
+  const bar = document.createElement('div'); bar.id = 'devBar';
+  bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:150;background:#111827;color:#fff;padding:8px;display:flex;gap:8px;align-items:center;font-size:14px';
+  bar.innerHTML = '<b style="color:#F87171">DEV</b><select id="devSel" style="flex:1;min-width:0;font-size:16px;padding:8px;border-radius:8px"></select><button id="devShort" style="padding:8px 10px;border-radius:8px;border:none;font-weight:700"></button>';
+  document.body.appendChild(bar); document.body.style.paddingBottom = '64px';
+  const sel = document.getElementById('devSel'), fill = () => { sel.innerHTML = '<option value="">Jump to…</option>' + DEV_GROUPS().map(([g, items]) => `<optgroup label="${g}">${items.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</optgroup>`).join(''); };
+  fill(); sel.onfocus = fill; sel.onmousedown = fill;
+  sel.onchange = () => { const v = sel.value; if (!v) return; sel.value = ''; devGo(v); };
+  const sb = document.getElementById('devShort'); sb.textContent = DEMO ? 'Short: ON' : 'Short: off'; sb.style.background = DEMO ? '#10B981' : '#E5E7EB';
+  sb.onclick = () => { const u = new URL(location.href); if (DEMO) u.searchParams.delete('demo'); else u.searchParams.set('demo', '1'); location.href = u.toString(); };
+}
+if (DEV) devBar();
 
 /* ---------------- start-up ---------------- */
 window.addEventListener('beforeunload', e => { if (DATA.pid && !DATA.finishedAt) { e.preventDefault(); e.returnValue = ''; } });
