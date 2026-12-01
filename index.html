@@ -182,7 +182,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.3';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.4';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -395,7 +395,8 @@ en: {
   hfPulse: 'Look: a heart and a flower. Pictures appear on the left or the right.',
   hfHeartS: 'A heart appears. Touch the button on the SAME side.', hfFlowerS: 'A flower appears. Touch the button on the OPPOSITE side.', hfMixS: 'Now hearts and flowers come mixed. Look at each picture.',
   hfNext: 'Next block',
-  cbReal: 'Practice is over. Now the real game. The rounds get longer, and you will not be told if you were right.',
+  realGame: 'Practice is over. Now the real game.',
+  cbReal: 'Remember! The rounds get longer, and you will not be told if you were right.',
   cbWatch: 'Watch…', cbTapF: 'Your turn: same order', cbTapB: 'Your turn: reverse order',
   hfTitle: 'Hearts and flowers',
   hfText: 'A picture will appear on the left or on the right. Tap a button as fast as you can, without making mistakes.',
@@ -403,7 +404,7 @@ en: {
   hfFlower: 'FLOWER: tap the button on the OPPOSITE side from the flower.',
   hfMixed: 'Now hearts and flowers will both appear. Remember: heart = same side, flower = opposite side.',
   hfAgain: 'Let us try the practice again.',
-  hfReal: 'Now the real game. You will not be told if you were right. Go as fast as you can.',
+  hfReal: 'Remember! You will not be told if you were right. Go as fast as you can.',
   hfGo: 'Start',
   hfFbHeart: 'Heart: tap the SAME side.', hfFbFlower: 'Flower: tap the OPPOSITE side.',
 },
@@ -1403,7 +1404,7 @@ function screenWelcome() {
 }
 const efIntroCards = () => [
   { icon: '🧠', text: T.ef1 },
-  { icon: '💰', text: T.ef2, big: T.ef2b(cur, CONFIG.ef.payPerCorrect) },
+  { icon: '❗', text: T.ef2, big: T.ef2b(cur, CONFIG.ef.payPerCorrect) },
   { icon: '👍', text: T.ef3 },
 ];
 function screenHeadphones() {
@@ -1425,7 +1426,11 @@ function readyScreen(set, note, onAgain, onGo, startAt = 0) {
   };
   draw();
 }
-const efReady = (tok, set, note, startAt = 0) => new Promise((res, rej) => readyScreen(set, note, () => (tok === efTok ? res('again') : rej(ABORT)), () => (tok === efTok ? res('go') : rej(ABORT)), startAt));
+const efReady = (tok, set, rule, startAt = 0) => new Promise((res, rej) => readyScreen(set, '', () => (tok === efTok ? res('again') : rej(ABORT)), () => {
+  if (tok !== efTok) return rej(ABORT);
+  // "the game begins" card: the real game line, then the Remember! rule in the highlighted box, on its own line
+  efInfo(tok, () => `${topBar('', true, true)}${cardHTML({ icon: '🏁', text: T.realGame, big: rule, btn: T.hfGo }, 0, 1)}`).then(() => res('go'), rej);
+}, startAt));
 /* animated explanation scenes (small SVG with CSS animation, so they work offline and can be paused) */
 const seqBlocks = (order, tapOrder) => {   // blocks light in `order` (indices into EF_PTS); numbers then appear in tapOrder
   const pos = i => [30 + EF_PTS[i][0] * 3, 8 + EF_PTS[i][1] * 1.3];
