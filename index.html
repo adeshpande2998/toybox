@@ -179,7 +179,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-01.1';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-01.2';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -2022,7 +2022,7 @@ const DEV_GROUPS = () => {
   const sec = Array.from({ length: CONFIG.design.reduce((a, c) => a + c.reps, 0) * 2 }, (_, k) => [`s${k}`, secs ? `Section ${k + 1}: ${names[secs[k].cond]}${secs[k].dose && secs[k].dose !== 'none' ? ' (' + secs[k].dose + ')' : ''}, pay ${cur}${secs[k].pay}` : `Section ${k + 1}`]);
   return [
     ['0. Start', [['welcome', 'Welcome cards'], ['hp', 'Headphones'], ['cc', 'Colour check']]],
-    ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, both games)'], ['corsi_f', 'Corsi blocks: forward'], ['corsi_b', 'Corsi blocks: backward'], ['hf_c', 'Hearts block'], ['hf_i', 'Flowers block'], ['hf_m', 'Mixed hearts and flowers block'], ['hf', 'Hearts & Flowers (all three)'], ['brk', 'Break between the two parts']]],
+    ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, both games)'], ['corsi_f', 'Corsi: forward'], ['corsi_b', 'Corsi: backward'], ['hf', 'Hearts & Flowers: whole game (3 blocks)'], ['hf_c', '   Hearts block'], ['hf_i', '   Flowers block'], ['hf_m', '   Mixed block'], ['brk', 'Break between the two parts']]],
     ['2. Picture game: learning', [['prac', 'Intro cards (then checks)'], ['checks', 'Comprehension checks'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
     ['3. Picture game: sections', sec.concat([['rest', 'Rest break']])],
     ['4. After the pictures', [['hold', 'Hold screen (researcher PIN)'], ['rate', 'Rating exercise intro cards'], ['ratestart', 'Rating example screen'], ['rateq', 'Rating prompts'], ['done', 'Thank-you screen'], ['payout', 'Payout screen (researcher)']]],
