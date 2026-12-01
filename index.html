@@ -182,7 +182,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.1';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.2';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -218,8 +218,7 @@ const CONFIG = {
   soundGain: { low: 0.1, high: 1 },
   wmBlocks: DEMO ? 1 : 2,   // memory numbers per section: the section's pictures are split into this many near-equal blocks (12 + 13 for 25)
   wmBonus: 5,               // rupees per number recalled exactly
-  soundShare: 1 / 3,        // share of pictures with noise in noise sections
-  soundOnsetMs: [300, 2500],// noise starts at a random time in this window after the picture appears
+  // noise sections: continuous background noise for the whole section (as in Dean et al.); level set by soundGain
   restSec: DEMO ? 3 : 60, midRestSec: DEMO ? 5 : 120,
   nRatingPrompts: DEMO ? 3 : 24,
   exampleText: 'Point to one thing that is blue.', // example on the rating intro screen (not one of the 24); also record prompts/<lang>/example.mp3
@@ -288,10 +287,10 @@ en: {
   payNote: (cur, p) => `${cur}${p} per correct answer`, payIf: 'Remember: one section is picked by chance for payment.',
   qzTitle: 'Quick check', qzAgain: 'Try again', qzAsk: 'Please call the researcher.',
   qzWm: 'What do you do with the number?', qzWmOpts: ['⌨️ Type it in after the pictures', '✍️ Write it on paper', '🔴🔵 Tap red or blue'], qzWmFix: 'You look at the pictures, and afterwards you type the number in.',
-  qzSnd: 'You hear a noise. What do you do?', qzSndOpts: ['😌 Nothing. Keep going.', '✋ Touch the screen', '🎧 Take off the headphones'], qzSndFix: 'Nothing! Keep looking at the pictures and answering.',
+  qzSnd: 'There is a noise in the headphones. What do you do?', qzSndOpts: ['😌 Nothing. Keep going.', '✋ Touch the screen', '🎧 Take off the headphones'], qzSndFix: 'Nothing! Keep looking at the pictures and answering.',
   wmNote2: 'Remember a number while you look at the pictures. Then type it in.', wmBig: (cur, b) => `${cur}${b} for each number you remember exactly`,
   wmNote: (cur, b) => `! Memory task: you will be shown a number to remember while you look at the next pictures. You will be asked to type it in afterwards. Each number typed exactly right earns ${cur}${b}.`,
-  soundNote: 'You may hear short noises through the headphones. You do not need to do anything.',
+  soundNote: 'You will hear a noise through the headphones the whole time. You do not need to do anything.',
   switchNote: 'Remember: the row of boxes at the top changes sometimes. Here it changes more often, so look at it every time.',
   wmTitle: 'Remember this number',
   wmText: n => `Keep it in mind while you look at the next ${n} pictures. You will then type it in.`,
@@ -360,7 +359,7 @@ en: {
   pnTitle: 'Note: the group of boxes has changed!', pnBefore: 'Before', pnNow: 'Now', pnRemember: 'In the real rounds you will not see this note. Watch the strip!',
   newTitle: 'New!', ld1: 'The group of boxes can change from one picture to the next, without any notice. Watch the strip at the top!',
   ld2: 'In some sections you will first see a number to remember.', ld3: 'Then you look at the pictures. At the end of the section you type the number in.',
-  ld4: 'In some sections you may hear short noises through the headphones. You do not need to do anything.', ldPlay: '▶  Hear a sample noise',
+  ld4: 'In some sections you will hear a steady noise through the headphones the whole time. You do not need to do anything.', ldPlay: '▶  Hear a sample noise',
   ldGo: "Let's practise the number!", ldNoise: 'Now a sample noise',
   secTitle: k => `Section ${k}`, nextB: 'Next',
   restMid: 'Half-way there!', restMidText: 'Take a longer break. Keep your headphones on. Press Next when you are ready.', restPress: 'Take a short break. Keep your headphones on. Press Next when you are ready.',
@@ -964,6 +963,18 @@ function playNoise(gain, ms) {
   src.connect(g); g.connect(audioCtx.destination); src.start(t);
   return 'synth';
 }
+let contNoise = null;
+/** Steady background noise for a whole section. Looped buffer, fades in/out; stopNoise() ends it. Returns how it was played. */
+function startNoise(gain) {
+  stopNoise(); if (!audioCtx) return 'none';
+  const src = audioCtx.createBufferSource(); src.buffer = makeNoiseBuffer(CONFIG.noise.type, 20000); src.loop = true;
+  const g = audioCtx.createGain(), t = audioCtx.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + CONFIG.noise.fadeInMs / 1000);
+  src.connect(g); g.connect(audioCtx.destination); src.start(t); contNoise = { src, g }; return 'continuous';
+}
+function stopNoise() {
+  if (!contNoise) return; const { src, g } = contNoise; contNoise = null;
+  try { const t = audioCtx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + CONFIG.noise.fadeOutMs / 1000); src.stop(t + CONFIG.noise.fadeOutMs / 1000 + 0.05); } catch (e) { /* ignore */ }
+}
 function playSound(url) {
   if (!audioCtx) return 'none';
   const buf = audioBuffers[url];
@@ -1106,12 +1117,11 @@ function assignStatesInOrder(sectionList, bags) {
 }
 function buildTrials(n, cond, priors, arrangement) {
   const sound = new Array(n).fill(false);
-  if (cond === 'sound') shuffle([...Array(n).keys()]).slice(0, Math.round(n * CONFIG.soundShare)).forEach(i => { sound[i] = true; });
+  if (cond === 'sound') sound.fill(true);   // continuous noise: every picture is heard with noise
   return priors.map((p, i) => ({
     trial: i + 1, prior: p, arrangement: arrangement[i], redMajority: null, nRed: null,
     seed: randint(2 ** 31), sound: sound[i],
-    soundOnset: sound[i] ? Math.round(U(CONFIG.soundOnsetMs[0], CONFIG.soundOnsetMs[1])) : null,
-    noiseMs: sound[i] ? Math.round(U(CONFIG.noise.durationMs[0], CONFIG.noise.durationMs[1])) : null,
+    soundOnset: null, noiseMs: null,
   }));
 }
 function buildSession() {
@@ -1155,7 +1165,7 @@ function topBar(left = '', showStop = true, langSwitch = false) {
 }
 function wireBar() {
   const b = document.getElementById('stopBtn');
-  if (b) b.onclick = () => { if (confirm(T.stopConfirm)) { efTok++; stopSpeech(); DATA.stoppedEarly = true; DATA.stoppedAt = iso(); save(); screenDone(); } };
+  if (b) b.onclick = () => { if (confirm(T.stopConfirm)) { stopNoise(); efTok++; stopSpeech(); DATA.stoppedEarly = true; DATA.stoppedAt = iso(); save(); screenDone(); } };
   app.querySelectorAll('[data-lg]').forEach(x => x.onclick = () => { setLang(x.dataset.lg, 'screen'); if (redraw) redraw(); });
 }
 const helpLog = (screen, action) => { if (!DATA.pid) return; (DATA.help || (DATA.help = [])).push({ pid: DATA.pid, t: iso(), screen, action, language: LANG }); save(); };
@@ -1844,6 +1854,7 @@ function summaryFromData(sec) {
 function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'trial') {
   const isPractice = sec.cond === 'practice', len = sec.trials.length; if (isPractice) sec._notes = 0;
   sec.summary = summaryFromData(sec);
+  stopNoise(); if (sec.cond === 'sound') sec._noiseHow = startNoise(sec.soundGain ?? 1);
   let i = startAt, digits = null;
   // pending = resuming inside a memory block: 'recall' asks for the number directly, anything else shows it again first
   let pending = (sec.cond === 'wm' && resumeDigits) ? { digits: resumeDigits, recall: phase === 'recall' } : null;
@@ -1857,7 +1868,7 @@ function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'tria
       if (p.recall) { mark('recall'); return screenRecall(digits, sec, block, () => { digits = null; mark('trial'); step(); }); }
       mark('encode'); return screenEncode(digits, sec, blockLen(i), () => { mark('trial'); step(); });
     }
-    if (i >= len) { if (!isPractice) DATA.progress = { stage: 'between', idx: state.sectionIdx }; save(); return onDone(); }
+    if (i >= len) { stopNoise(); if (!isPractice) DATA.progress = { stage: 'between', idx: state.sectionIdx }; save(); return onDone(); }
     if (sec.cond === 'wm' && digits === null && wmStarts.includes(i)) {
       block++; digits = Array.from({ length: sec.digits }, () => randint(10)).join('');
       mark('encode');
@@ -1924,10 +1935,7 @@ function runTrial(sec, tr, done) {
   let onset = null, answered = false, soundTimer = null, soundInfo = { played: '', at: null };
   requestAnimationFrame(() => requestAnimationFrame(() => {
     onset = performance.now();
-    if (tr.sound) soundTimer = setTimeout(() => {
-      if (answered) return;
-      soundInfo = { played: playNoise(sec.soundGain ?? 1, tr.noiseMs), at: Math.round(performance.now() - onset) };
-    }, tr.soundOnset);
+    if (tr.sound) soundInfo = { played: sec._noiseHow || '', at: 0 };
   }));
   const answer = red => {
     if (answered || onset === null) return;
@@ -1939,8 +1947,8 @@ function runTrial(sec, tr, done) {
       trial: tr.trial, practice_round: isPractice ? (sec._round || 1) : '', prior: tr.prior, arrangement: tr.arrangement, red_side: display.redSide || '',
       n_red: tr.nRed, n_blue: CONFIG.nBalls - tr.nRed, red_majority: tr.redMajority,
       response_red: red ? 1 : 0, correct, rt_ms: rt, red_button_left: DATA.redButtonLeft ? 1 : 0, display_seed: tr.seed, language: LANG,
-      sound_scheduled: tr.sound ? 1 : 0, noise_type: tr.sound ? CONFIG.noise.type : '', noise_ms: tr.noiseMs ?? '', sound_gain: sec.soundGain ?? '', sound_onset_planned_ms: tr.soundOnset ?? '',
-      sound_played: soundInfo.played, sound_onset_actual_ms: soundInfo.at ?? '', timestamp: iso(), app_version: APP_VERSION,
+      sound_scheduled: tr.sound ? 1 : 0, noise_type: tr.sound ? CONFIG.noise.type : '', sound_gain: sec.soundGain ?? '',
+      sound_played: soundInfo.played, timestamp: iso(), app_version: APP_VERSION,
     });
     save();
     app.querySelectorAll('.row button').forEach(b => { b.disabled = true; });
@@ -2066,7 +2074,7 @@ function screenPayout() {
 
 /* ---------------- DEV navigator (only with ?dev=1): a dropdown that jumps to any block of the session ---------------- */
 function devJump(fn, label) {
-  efTok++; efReset(); stopAudioNow();
+  stopNoise(); efTok++; efReset(); stopAudioNow();
   if (label !== 'done' && label !== 'payout') DATA.finishedAt = null;
   DATA.devJumps = (DATA.devJumps || []).concat([{ t: iso(), to: label }]); save();
   fn();
