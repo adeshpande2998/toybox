@@ -180,7 +180,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-01.4';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-01.5';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1549,10 +1549,10 @@ async function corsiTrial(tok, dir, span, seq, o) {
 async function runCorsi(tok, onlyDir = null) {
   const C = CONFIG.ef.corsi, R = efRng('corsi'), pick = n => shuffle([...Array(EF_PTS.length).keys()], R).slice(0, n);
   for (const dir of (onlyDir ? [onlyDir] : C.directions)) {
-    const bn = efNo('corsi_' + dir);
+    const bn = efNo('corsi_' + dir), sc = x => `<div class="expl">${x}</div>`;
     await efCards(tok, () => dir === 'forward'
-      ? [{ icon: '🟨', title: T.cbTitle, text: T.blkStart(bn) }, { icon: '👀', extra: EXPL.corsi_fwd.svg.map(x => `<div class="expl">${x}</div>`).join(''), text: T.cbText }, { icon: '👆', big: T.cbFwd }, { icon: '📈', text: T.cbLonger }, { icon: '👍', text: T.cbPractice }]
-      : [{ icon: '🔄', title: T.ruleChange, text: T.blkStart(bn) }, { icon: '👀', extra: EXPL.corsi_bwd.svg.map(x => `<div class="expl">${x}</div>`).join(''), text: T.cbText }, { icon: '👆', big: T.cbBwd }, { icon: '👍', text: T.cbPractice }]);
+      ? [{ icon: '🟨', title: T.cbTitle, text: T.blkStart(bn) }, { icon: '👀', extra: sc(seqBlocks([1, 4, 6], [])), text: T.cbText }, { icon: '👆', extra: sc(seqBlocks([1, 4, 6], [1, 4, 6])), text: T.cbFwd }, { icon: '❗', text: T.cbLonger }, { icon: '👍', text: T.cbPractice }]
+      : [{ icon: '🔄', title: T.ruleChange, text: T.blkStart(bn) }, { icon: '👀', extra: sc(seqBlocks([1, 4, 6], [])), text: T.cbText }, { icon: '👆', extra: sc(seqBlocks([6, 4, 1], [6, 4, 1])), text: T.cbBwd }, { icon: '👍', text: T.cbPractice }]);
     let round = 1; const practice = async () => { for (let k = 1; k <= 3; k++) await corsiTrial(tok, dir, C.practiceSpan + k - 1, pick(C.practiceSpan + k - 1), { phase: 'practice', t: k, fb: true, label: T.practiceTitle, round }); };
     await practice();
     while ((await efReady(tok, dir === 'forward' ? 'corsi_fwd' : 'corsi_bwd', T.cbReal)) === 'again') { round++; await practice(); }
