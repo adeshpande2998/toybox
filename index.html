@@ -122,6 +122,7 @@
   .dots span { width: 10px; height: 10px; border-radius: 50%; background: #D1D5DB; } .dots span.on { background: var(--blue); }
   .note.big { font-size: 24px; line-height: 1.4; }
   .backbtn { background: #fff; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; font-size: 14px; font-weight: 700; padding: 6px 14px; cursor: pointer; margin-right: 8px; }
+  .navrow { display: flex; gap: 12px; margin-top: 10px; } .navrow .btn { margin-top: 0; flex: 2; } .navrow .backbtn { flex: 1; margin: 0; border-radius: 10px; font-size: 18px; padding: 15px; border: 2px solid var(--blue); color: var(--blue); }
   .helpbar { display: flex; gap: 10px; margin-top: 18px; }
   .helpbar button { flex: 1; font-size: 15px; padding: 12px 8px; }
   .tdbig { width: 150px; height: 150px; border-radius: 50%; border: none; background: #F59E0B; display: block; margin: 20px auto; font-size: 42px; color: #fff; font-weight: 800; cursor: pointer; }
@@ -179,7 +180,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-01.2';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-01.3';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1143,8 +1144,10 @@ function screenText() { return [...app.querySelectorAll('h1, h2, p:not(.small):n
 /** o.back: function for a Back button at the top left. o.help: screen name; adds Listen and Call-the-researcher buttons at the bottom. */
 function wireExtras(o) {
   if (o.back) {
-    const bar = app.querySelector('.topbar'), b = document.createElement('button'); b.className = 'backbtn'; b.textContent = T.back; b.onclick = () => { helpLog(o.help || 'screen', 'back'); o.back(); };
-    if (bar && bar.firstElementChild) bar.firstElementChild.prepend(b); else app.prepend(b);
+    const bar = app.querySelector('.topbar'), b = document.createElement('button'), go = app.querySelector('#go');
+    b.className = 'backbtn'; b.textContent = T.back; b.onclick = () => { helpLog(o.help || 'screen', 'back'); o.back(); };
+    if (go && go.parentNode === app) { const row = document.createElement('div'); row.className = 'navrow'; app.insertBefore(row, go); row.append(b, go); }   // instruction screens: Back bottom left, Next bottom right
+    else if (bar && bar.firstElementChild) bar.firstElementChild.prepend(b); else app.prepend(b);
   }
   if (o.help) {
     const again = redraw, bar = app.querySelector('.topbar'), lb = document.createElement('button');
@@ -1946,7 +1949,7 @@ function screenRating(order, k) {
     <div class="question" style="margin:10px 0 0;font-size:17px">${T.rateQ}</div>
     <div class="scale5" style="margin-top:8px">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}"><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}<small>${lab(v)}</small></button>`).join('')}</div>
     <button class="btn" id="next" disabled>${T.rateNext}</button>`, null,
-    { back: k > 0 ? () => { stopSpeech(); const last = DATA.ratings[DATA.ratings.length - 1]; if (last && last.order === k) DATA.ratings.pop(); screenRating(order, k - 1); } : null });
+    {});   // no Back while the ratings are being collected
   const play = () => {
     tLast = performance.now();
     const buf = audioBuffers[clipURL(id)];
