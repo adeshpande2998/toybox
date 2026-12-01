@@ -179,7 +179,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-11-30.11';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-01.1';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1472,7 +1472,11 @@ const EF_BASE = '#9CA3AF', EF_HI = '#F59E0B', EF_TAP = '#374151', EF_INK = '#374
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const efRng = task => mulberry32((DATA.seed ^ hashStr('ef_' + task)) >>> 0);
 /** Block number 1-5 in the order the participant meets the blocks (stored so a resumed session keeps the numbering). */
-function efNo(key) { const L = DATA.ef.shown || (DATA.ef.shown = []); if (!L.includes(key)) L.push(key); save(); return L.indexOf(key) + 1; }
+function efNo(key) {   // fixed by this session's planned order (Corsi/H&F order is seeded), so jumping around in the dev menu gives the same numbers
+  const E = DATA.ef, ord = E.order.length ? E.order : shuffle(['corsi', 'hf'], mulberry32((DATA.seed ^ 0x0EF0EF) >>> 0));
+  const plan = ord.flatMap(t => (t === 'corsi' ? ['corsi_forward', 'corsi_backward'].filter(k => CONFIG.ef.corsi.directions.includes(k.slice(6))) : ['hf_congruent', 'hf_incongruent', 'hf_mixed']));
+  return plan.indexOf(key) + 1;
+}
 const efBase = () => ({ pid: DATA.pid, centre: DATA.centre, group: DATA.group });
 function efCheck(tok) { if (tok !== efTok) throw ABORT; }
 /** An instruction screen: build() returns HTML containing <button id="go">. Resolves on tap; language buttons redraw it. */
