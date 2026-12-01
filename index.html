@@ -180,7 +180,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-01.3';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-01.4';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1156,7 +1156,7 @@ function wireExtras(o) {
     let on = false;
     lb.onclick = () => { if (on) { stopAudioNow(); on = false; lb.textContent = T.listen; return; } on = true; lb.textContent = T.stopListen; helpLog(o.help, 'listen');
       speakClip('help_' + o.help, screenText(), () => { on = false; lb.textContent = T.listen; }); };
-    if (o.call !== false && !['welcome'].includes(o.help)) {
+    if (o.call === true) {   // only where she may really need the researcher (headphones too loud); otherwise Call is on the ready screens only
       const d = document.createElement('div'); d.className = 'helpbar';
       d.innerHTML = `<button class="btn secondary" id="hcall">${T.callRes}</button>`; app.appendChild(d);
       d.querySelector('#hcall').onclick = () => screenCall(o.help, o.callBack || again);
@@ -1378,7 +1378,7 @@ const efIntroCards = () => [
 function screenHeadphones() {
   DATA.progress = { stage: 'pre' };
   show(`${topBar('', true, true)}<h1>${T.hpTitle}</h1><p>${T.hpText}</p><div class="note blue">${T.hpNote}</div>
-    <button class="btn secondary" id="play">${T.hpPlay}</button><button class="btn" id="ok">${T.hpOk}</button>`, screenHeadphones, { back: screenWelcome, help: 'hp' });
+    <button class="btn secondary" id="play">${T.hpPlay}</button><button class="btn" id="ok">${T.hpOk}</button>`, screenHeadphones, { back: screenWelcome, help: 'hp', call: true });
   document.getElementById('play').onclick = () => { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample', at: iso(), how: playNoise(CONFIG.soundGain.high, 1500) }), 100); };
   document.getElementById('ok').onclick = () => { unlockAudio(); screenColourCheck(0, 0); };
 }
@@ -1433,12 +1433,11 @@ function screenExplain(set, i, ret, paused = false) {
   show(`${topBar('', true, true)}<span class="pill">${T.expTitle.toUpperCase()}${n > 1 ? ` · ${i + 1} / ${n}` : ''}</span>
     <div class="expl${paused ? ' paused' : ''}" id="ex">${E.svg[i]}</div><div class="expcap">${T[key]}</div>
     <div class="expctl"><button class="btn secondary" id="xp"${i === 0 ? ' disabled' : ''}>${T.expPrev}</button><button class="btn" id="xpl">${paused ? T.expPlay : T.expPause}</button><button class="btn secondary" id="xn">${T.expNext}</button></div>
-    <button class="btn secondary" id="xc" style="margin-top:10px">${T.callRes}</button><button class="btn dark" id="xh">${T.back}</button>`, () => screenExplain(set, i, ret, paused));
+    <button class="btn dark" id="xh">${T.back}</button>`, () => screenExplain(set, i, ret, paused));
   document.getElementById('xh').onclick = () => { stopAudioNow(); ret(); };
   document.getElementById('xp').onclick = () => screenExplain(set, Math.max(0, i - 1), ret);
   document.getElementById('xn').onclick = () => (last ? ret() : screenExplain(set, i + 1, ret));
   document.getElementById('xpl').onclick = () => { if (paused) screenExplain(set, i, ret, false); else { stopAudioNow(); screenExplain(set, i, ret, true); } };
-  document.getElementById('xc').onclick = () => { stopAudioNow(); screenCall('explain_' + set, () => screenExplain(set, i, ret, true)); };
   if (!paused) speakClip(`help_${set}_${i + 1}`, T[key], () => (last ? ret() : screenExplain(set, i + 1, ret)));
 }
 function screenColourCheck(round, attempt) {
