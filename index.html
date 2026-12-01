@@ -45,17 +45,17 @@
   button.btn:disabled { background: #E5E7EB; color: var(--light); border-color: #E5E7EB; cursor: default; }
   .row { display: flex; gap: 12px; }
   .row > * { flex: 1; }
-  input.text, select.text { width: 100%; font-size: 20px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; user-select: text; -webkit-user-select: text; }
+  input.text, select.text { color: var(--ink); width: 100%; font-size: 20px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #fff; user-select: text; -webkit-user-select: text; }
   .lab { font-weight: 600; margin: 12px 0 6px; font-size: 14px; color: var(--muted); }
   .progress { height: 5px; background: #E5E7EB; border-radius: 3px; overflow: hidden; margin-bottom: 10px; }
   .progress > div { height: 100%; background: var(--blue); }
   .prior { background: var(--blue-bg); border: 1px solid var(--blue-bd); border-radius: 10px; padding: 8px 12px 10px; margin-bottom: 10px; }
-  .prior .lbl { text-align: center; font-size: 11px; font-weight: 700; color: var(--blue-tx); letter-spacing: .03em; margin-bottom: 6px; }
-  .prior .boxicons { display: flex; justify-content: center; gap: 5px; }
-  .prior .split { text-align: center; font-weight: 700; font-size: 14px; color: var(--ink); margin-top: 6px; }
+  .prior .lbl { text-align: center; font-size: 14px; font-weight: 800; color: var(--blue-tx); letter-spacing: .03em; margin-bottom: 6px; }
+  .prior .boxicons { display: flex; justify-content: center; gap: 6px; } .prior .boxicons svg { width: 36px; height: 30px; }
+  .prior .split { text-align: center; font-weight: 800; font-size: 21px; color: var(--ink); margin-top: 6px; }
   .prior .split .r { color: #C62828; } .prior .split .b { color: #1565C0; }
   .stim { background: #fff; border: 1px solid var(--border); border-radius: 12px; }
-  .stim svg { display: block; width: 100%; height: auto; max-height: 44vh; }
+  .stim svg { display: block; width: 100%; height: auto; max-height: calc(100dvh - 400px); min-height: 150px; }
   .question { text-align: center; font-weight: 700; font-size: 18px; margin: 14px 0 4px; line-height: 1.35; }
   button.btn.choice { background: #fff; color: var(--ink); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 10px; }
   button.btn.choice .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; flex: none; }
@@ -73,10 +73,10 @@
   .digits { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 40px; font-weight: 800; letter-spacing: .25em; text-align: center;
     background: var(--blue-bg); border: 1px solid var(--blue-bd); border-radius: 12px; padding: 22px 8px; margin: 12px 0; }
   .boxes { display: flex; justify-content: center; gap: 8px; margin: 10px 0 16px; }
-  .boxes div { width: 44px; height: 54px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+  .boxes div { color: var(--ink); width: 44px; height: 54px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
     font-size: 26px; font-weight: 700; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; }
   .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto; }
-  .keypad button { font-size: 22px; padding: 14px 0; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+  .keypad button { color: var(--ink); font-size: 22px; padding: 14px 0; border-radius: 10px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
   .keypad button.ok { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: 700; }
   .timer { font-size: 44px; font-weight: 800; text-align: center; margin: 12px 0; }
   table.sum { width: 100%; border-collapse: collapse; font-size: 15px; }
@@ -123,6 +123,8 @@
   .note.big { font-size: 24px; line-height: 1.4; }
   .backbtn { background: #fff; border: 1px solid var(--border); color: var(--muted); border-radius: 999px; font-size: 14px; font-weight: 700; padding: 6px 14px; cursor: pointer; margin-right: 8px; }
   .navrow { display: flex; gap: 12px; margin-top: 10px; } .navrow .btn { margin-top: 0; flex: 2; } .navrow .backbtn { flex: 1; margin: 0; border-radius: 10px; font-size: 18px; padding: 15px; border: 2px solid var(--blue); color: var(--blue); }
+  .segs { display: flex; gap: 3px; margin: 8px 0 14px; } .segs span { flex: 1; text-align: center; font-size: 13px; font-weight: 800; padding: 7px 0; border-radius: 6px; background: #E5E7EB; color: var(--muted); } .segs span.on { background: #10B981; color: #fff; }
+  .scene .blink { animation: tbBlink 1.6s infinite; }
   .helpbar { display: flex; gap: 10px; margin-top: 18px; }
   .helpbar button { flex: 1; font-size: 15px; padding: 12px 8px; }
   .tdbig { width: 150px; height: 150px; border-radius: 50%; border: none; background: #F59E0B; display: block; margin: 20px auto; font-size: 42px; color: #fff; font-weight: 800; cursor: pointer; }
@@ -180,7 +182,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-01.6';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.1';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -293,7 +295,7 @@ en: {
   switchNote: 'Remember: the row of boxes at the top changes sometimes. Here it changes more often, so look at it every time.',
   wmTitle: 'Remember this number',
   wmText: n => `Keep it in mind while you look at the next ${n} pictures. You will then type it in.`,
-  wmHint: 'Take as much time as you need. Press "I\'m ready" when you have memorised it. Please do not write it down.',
+  wmHint: 'Press the button only when you feel confident you will remember the number. Take your time.',
   recallTitle: 'Type the number',
   recallText: 'Please type the number you were asked to remember before these pictures.',
   del: 'Del', ok: 'OK',
@@ -302,12 +304,12 @@ en: {
   fbCorrect: 'Correct answers', fbMem: 'Numbers remembered exactly',
   fbLater: 'Your total payment will be shown at the end of the session.',
   restTitle: 'End of section!',
-  restText: 'Take a short break. Keep your headphones on.',
+  restText: 'Take a short break. Keep your headphones on. Press Next when you are ready.',
   restLeft: 'TIME REMAINING', restWait: 'Waiting for timer…',
   holdTitle: 'Please wait', holdText: 'The pictures are finished. Please wait until the researcher calls you.',
   ratePill: 'Short exercise',
   rateTitle: 'Listen and choose',
-  rateIntro: n => `You will hear ${n} short suggestions that a grown-up might make to a young child. They are the kind of suggestions found on activity cards.`,
+  rateIntro: n => `You will see ${n} short suggestions that a grown-up might make to a young child. Tap Listen if you want to hear one.`,
   rateIntro2: 'After each one, tap a colour and number to show <b>how hard it would be to tell whether a child understood it</b>. There are no right or wrong answers.',
   rateNote: 'This exercise is part of the study.', rateStartT: "Let's start!", rateStartTxt: 'Listen to each suggestion, then choose.', rateShow: 'Think, then touch one box.',
   rateExample: '▶  Hear an example', rateBegin: 'Begin',
@@ -346,6 +348,24 @@ en: {
   pl2t: 'Two kinds of box', pl2: 'A box has either 55 red and 45 blue, or 55 blue and 45 red. There is no other kind.',
   pl3t: 'Groups of 10 boxes', pl3: 'The boxes are put into groups of 10. Each group has some boxes with more red and some with more blue.',
   pl5: 'Look at the box and decide: more red, or more blue?',
+  nbTitle: 'New block starting!', nbText: 'Are you ready? Press Next!',
+  pt1: "Your child's kindergarten teacher has asked the children to arrange red and blue balls in boxes.",
+  pt2: 'Each box holds 100 balls. A box has either 55 red and 45 blue balls, or 55 blue and 45 red. No other kind.',
+  pt3: 'The teacher does not know how many boxes there are.',
+  pt4: 'She puts the boxes into groups of 10.',
+  pt5: 'Then ONE group is picked at random. The strip shows its mix: here, 7 of the 10 boxes have more red.',
+  pt6: 'And ONE box is picked from that group. That is the box you see.',
+  pt7: 'Your job: decide whether the picked box has more red balls or more blue balls.',
+  undTitle: 'Did you understand?', undBack: '↩ Go back to the instructions', undYes: '👍 Yes, I understood',
+  pnTitle: 'Note: the group of boxes has changed!', pnBefore: 'Before', pnNow: 'Now', pnRemember: 'In the real rounds you will not see this note. Watch the strip!',
+  newTitle: 'New!', ld1: 'The group of boxes can change from one picture to the next, without any notice. Watch the strip at the top!',
+  ld2: 'In some sections you will first see a number to remember.', ld3: 'Then you look at the pictures. At the end of the section you type the number in.',
+  ld4: 'In some sections you may hear short noises through the headphones. You do not need to do anything.', ldPlay: '▶  Hear a sample noise',
+  ldGo: "Let's practise the number!", ldNoise: 'Now a sample noise',
+  secTitle: k => `Section ${k}`, nextB: 'Next',
+  restMid: 'Half-way there!', restMidText: 'Take a longer break. Keep your headphones on. Press Next when you are ready.', restPress: 'Take a short break. Keep your headphones on. Press Next when you are ready.',
+  wmNoWrite: 'Please do not write it down.',
+  rateListen: '🔊 Listen to this suggestion',
   pl4t: 'Your job', pl4: 'You see one box on every page. Is it more red or more blue? The strip at the top shows how many boxes in its group have more red and how many have more blue.',
   pi4: 'Remember!', pi4b: 'ONE section is picked by chance at the end. You are paid for your correct answers in that section.',
   pi5: 'You will not be told after each picture if you were right.', pi6: 'You will be paid at the end of the visit, after a few last questions.', pi7: "Let's try a few practice pictures!",
@@ -1144,7 +1164,7 @@ function screenText() { return [...app.querySelectorAll('h1, h2, p:not(.small):n
 /** o.back: function for a Back button at the top left. o.help: screen name; adds Listen and Call-the-researcher buttons at the bottom. */
 function wireExtras(o) {
   if (o.back) {
-    const bar = app.querySelector('.topbar'), b = document.createElement('button'), go = app.querySelector('#go');
+    const bar = app.querySelector('.topbar'), b = document.createElement('button'), go = app.querySelector('#go') || app.querySelector('#ok');
     b.className = 'backbtn'; b.textContent = T.back; b.onclick = () => { helpLog(o.help || 'screen', 'back'); o.back(); };
     if (go && go.parentNode === app) { const row = document.createElement('div'); row.className = 'navrow'; app.insertBefore(row, go); row.append(b, go); }   // instruction screens: Back bottom left, Next bottom right
     else if (bar && bar.firstElementChild) bar.firstElementChild.prepend(b); else app.prepend(b);
@@ -1269,6 +1289,7 @@ function resumeSession(rec) {
     case 'ef': { const task = DATA.ef.order[p.idx]; if (task) DATA.ef.attempts[task]++; save(); return runEF(p.idx, true); }   // restarts the task it stopped in
     case 'ef_break': return screenBreak();
     case 'practice_intro': return screenPracticeIntro();
+    case 'load_intro': return screenLoadIntro();
     case 'practice_ready': state.sectionIdx = -1; return screenReadyMain();
     case 'practice': state.sectionIdx = -1; state.session.practice._round = 1; return runSection(state.session.practice, afterPractice, p.i, null);
     case 'intro': state.sectionIdx = p.idx; return screenSectionIntro(secs[p.idx]);
@@ -1688,6 +1709,8 @@ const PL = (() => {
       <text x="85" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="${R}">55 red</text><text x="85" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="${B}">45 blue</text>
       <text x="275" y="156" text-anchor="middle" font-size="16" font-weight="700" fill="${B}">55 blue</text><text x="275" y="178" text-anchor="middle" font-size="16" font-weight="700" fill="${R}">45 red</text>`, 190),
     c3: () => wrap(`<rect x="6" y="6" width="348" height="168" rx="12" fill="none" stroke="#e0a21b" stroke-width="3" stroke-dasharray="8 6"/>${Array.from({ length: 10 }, (_, k) => `<g class="pl-pop" style="animation-delay:${k * .18}s">${box(20 + (k % 5) * 66, 18 + Math.floor(k / 5) * 78, 56, 66, [55, 45][k % 2 === 0 ? 0 : 1], 30 + k, 1.7, 90)}</g>`).join('')}`, 180),
+    cMany: () => wrap(`${[0, 1, 2, 3, 4].map(k => `<g class="pl-pop" style="animation-delay:${k * .25}s">${box(14 + k * 68, 50, 56, 70, 50, 70 + k, 2, 30)}</g>`).join('')}<text x="180" y="30" text-anchor="middle" font-size="34" font-weight="800" fill="#111">? ? ?</text>`, 150),
+    cPick: () => wrap(`<rect x="6" y="6" width="214" height="168" rx="12" fill="none" stroke="#e0a21b" stroke-width="3" stroke-dasharray="8 6"/>${Array.from({ length: 10 }, (_, k) => `<g class="${k === 6 ? 'pl-pulse' : ''}">${box(18 + (k % 5) * 40, 20 + Math.floor(k / 5) * 74, 34, 60, 50, 90 + k, 1.4, 60)}</g>`).join('')}<path d="M226 90 H250" stroke="#111" stroke-width="3"/><path d="M250 90 l-9 -6 v12z" fill="#111"/>${box(258, 50, 90, 80, 50, 99, 2.2)}`, 180),
     c5: () => wrap(`<g class="pl-pulse2">${box(110, 6, 140, 110, 50, 51, 3)}</g><rect x="40" y="132" width="130" height="30" rx="6" fill="${R}"/><text x="105" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">More red</text>
       <rect x="190" y="132" width="130" height="30" rx="6" fill="${B}"/><text x="255" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">More blue</text>
       <text class="pl-hand" x="95" y="186" font-size="34">👆</text>`, 196),
@@ -1699,18 +1722,30 @@ const PL = (() => {
 function screenPracticeIntro() {
   DATA.progress = { stage: 'practice_intro' };
   storyCards(() => [
-    { title: T.pl1t, extra: PL.c1(), text: T.pl1 },
-    { title: T.pl2t, extra: PL.c2(), text: T.pl2 },
-    { title: T.pl3t, extra: PL.c3(), text: T.pl3 },
-    { title: T.pl4t, extra: PL.c4(), text: T.pl4 },
-    { icon: '🤔', text: T.pl5, extra: PL.c5() },
+    { icon: '🤩', title: T.nbTitle, text: T.nbText },
+    { icon: '👩‍🏫', extra: PL.c1(), text: T.pt1 },
+    { extra: PL.c2(), text: T.pt2 },
+    { icon: '🤷', extra: PL.cMany(), text: T.pt3 },
+    { extra: PL.c3(), text: T.pt4 },
+    { extra: PL.c4(), text: T.pt5 },
+    { extra: PL.cPick(), text: T.pt6 },
+    { icon: '🤔', text: T.pt7, extra: PL.c5() },
     { icon: '❗', text: T.pi4, big: T.pi4b },
-    { icon: '👆', text: T.pi7, btn: T.cont },
-  ], runPractice, screenBreak, 'practice');
+  ], screenUnderstood, screenBreak, 'practice');
+}
+/** "Did you understand?" after the instruction cards: go back, listen to an explanation, call the researcher, or go on to the short quiz. */
+function screenUnderstood() {
+  DATA.progress = { stage: 'practice_intro' };
+  show(`${topBar('', true, true)}<div class="story"><div class="sicon">🤔</div><h1>${T.undTitle}</h1></div>
+    <button class="btn secondary" id="ub">${T.undBack}</button><button class="btn secondary" id="ul">${T.hubListen}</button><button class="btn secondary" id="uc">${T.callRes}</button><button class="btn" id="uy">${T.undYes}</button>`, screenUnderstood);
+  document.getElementById('ub').onclick = () => { helpLog('understood', 'back_to_instructions'); screenPracticeIntro(); };
+  document.getElementById('ul').onclick = () => { helpLog('main', 'explain_start'); screenExplain('main', 0, screenUnderstood); };
+  document.getElementById('uc').onclick = () => screenCall('understood', screenUnderstood);
+  document.getElementById('uy').onclick = () => { helpLog('understood', 'yes'); screenChecks(0, 0); };
 }
 /** Two comprehension checks (row of boxes; the question). Wrong answers get the explanation; after two wrong tries the participant is told to call the researcher. */
 function screenChecks(step, tries) {
-  if (step >= 2) return runPractice();
+  if (step >= 2) return storyCards(() => [{ icon: '👆', text: T.pi7, btn: T.cont }], () => runPractice(), null, 'practice_go');
   const defs = [
     { key: 'box_row', q: T.chk1Q, intro: priorIconsHTML(7), opts: ['3', '7', '10'], correct: 1, fix: T.chk1Fix },
     { key: 'question', q: T.chk2Q, intro: '', opts: Array.from(T.chk2Opts), correct: 0, fix: T.chk2Fix },
@@ -1718,7 +1753,7 @@ function screenChecks(step, tries) {
   const order = shuffle(d.opts.map((_, k) => k));
   show(`${topBar('', true, true)}<span class="pill">${T.practiceTitle.toUpperCase()}</span><h2 style="margin-top:12px">${d.q}</h2>${d.intro}
     ${order.map(k => `<button class="btn opt" data-k="${k}">${esc(d.opts[k])}</button>`).join('')}<div id="fb"></div>`, () => screenChecks(step, tries),
-    { back: step > 0 ? () => screenChecks(step - 1, 0) : screenPracticeIntro, help: 'check' + (step + 1) });
+    { back: step > 0 ? () => screenChecks(step - 1, 0) : screenUnderstood, help: 'check' + (step + 1) });
   app.querySelectorAll('.btn.opt').forEach(b => b.onclick = () => {
     const k = Number(b.dataset.k), ok = k === d.correct;
     DATA.checks.push({ check: d.key, attempt: tries + 1, picked: d.opts[k], ok: ok ? 1 : 0, t: iso() }); save();
@@ -1735,7 +1770,30 @@ function runPractice(round = 1) {
   runSection(state.session.practice, afterPractice, 0, null);
 }
 function afterPractice() { DATA.progress = { stage: 'practice_ready' }; save(); screenReadyMain(); }
-function screenReadyMain() { readyScreen('main', '', () => runPractice((state.session.practice._round || 1) + 1), () => nextSection()); }
+function screenReadyMain() { readyScreen('main', '', () => runPractice((state.session.practice._round || 1) + 1), () => screenLoadIntro()); }
+/** All training happens before the measurement starts: the changing group, the number to remember (with a practice), the noise (a sample), each with one picture check. */
+function screenLoadIntro() {
+  DATA.progress = { stage: 'load_intro' }; save();
+  const bar = IDX => [];
+  storyCards(() => [
+    { icon: '🆕', title: T.newTitle, text: T.ld1, extra: `<div class="expl"><svg viewBox="0 0 360 40">${[[3, 'swap1'], [7, 'swap2']].map(([k, c]) => `<g class="${c}">${Array.from({ length: 10 }, (_, i) => `<rect x="${24 + i * 32}" y="10" width="24" height="20" rx="3" fill="${i < k ? '#E24B4A' : '#378ADD'}"/>`).join('')}</g>`).join('')}</svg></div>` },
+    { icon: '🆕', title: T.newTitle, text: T.ld2, big: '4 8 1' },
+    { icon: '⌨️', text: T.ld3, big: T.wmBig(cur, CONFIG.wmBonus) },
+    { icon: '👆', text: T.ldGo, btn: T.cont },
+  ], runMemPractice, screenReadyMain, 'load_intro');
+}
+function runMemPractice() {
+  const base = state.session.practice, ps = Object.create(base); ps.digits = 3; ps.summary = { correct: 0, memCorrect: 0 }; ps._round = 'mem'; ps.position = 0; ps._notes = 3;
+  const digits = Array.from({ length: 3 }, () => randint(10)).join('');
+  DATA.progress = { stage: 'load_intro' };
+  screenEncode(digits, ps, 1, () => runTrial(ps, base.trials[0], () => screenRecall(digits, ps, 0, () => screenSectionQuiz({ cond: 'wm' }, 0, screenNoiseIntro))));
+}
+function screenNoiseIntro() {
+  show(`${topBar('', true, true)}<div class="story"><div class="sicon">🎧</div><h1>${T.newTitle}</h1><p class="stext">${T.ld4}</p></div>
+    <button class="btn secondary" id="play">${T.ldPlay}</button><button class="btn" id="go">${T.nextB}</button>`, screenNoiseIntro, { back: screenLoadIntro });
+  document.getElementById('play').onclick = () => { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample_intro', at: iso(), how: playNoise(CONFIG.soundGain.high, 1500) }), 100); };
+  document.getElementById('go').onclick = () => screenSectionQuiz({ cond: 'sound' }, 0, nextSection);
+}
 function nextSection() {
   state.sectionIdx++;
   const secs = state.session.sections;
@@ -1744,10 +1802,9 @@ function nextSection() {
   screenSectionIntro(secs[state.sectionIdx]);
 }
 function screenSectionIntro(sec) {
-  const n = state.session.sections.length, plain = sec.cond === 'baseline';
-  show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, n)}</span><h1>${T.condTitle[sec.cond]}</h1>
-    ${plain ? `<p class="stext" style="text-align:left">${T.condText}</p>` : ''}
-    <div class="sbig" style="font-size:40px">${T.payNote(cur, sec.pay)}</div><p class="small" style="text-align:center;font-size:16px">${T.payIf}</p>
+  const plain = sec.cond === 'baseline';
+  show(`${topBar('', true, true)}<div class="story"><h1 style="font-size:36px">${T.secTitle(sec.position)}</h1></div>
+    <div class="sbig" style="font-size:42px">${T.payNote(cur, sec.pay)}!</div><p class="small" style="text-align:center;font-size:16px">${T.payIf}</p>
     <button class="btn" id="go">${plain ? T.begin : T.next}</button>`, () => screenSectionIntro(sec),
     { back: state.sectionIdx === 0 ? screenReadyMain : null, help: 'section_' + sec.cond });
   document.getElementById('go').onclick = () => (plain ? runSection(sec, afterSection, 0, null) : screenSectionNote(sec));
@@ -1758,22 +1815,22 @@ function screenSectionNote(sec) {
   const card = sec.cond === 'wm' ? { icon: '❗', text: T.wmNote2, big: T.wmBig(cur, CONFIG.wmBonus) }
     : sec.cond === 'sound' ? { icon: '🎧', text: T.soundNote }
     : { icon: '🔁', text: T.switchNote, extra: `<div class="expl"><svg viewBox="0 0 360 40">${strip(3, 'swap1')}${strip(7, 'swap2')}</svg></div>` };
-  show(`${topBar('', true, true)}<span class="pill">${T.sectionPill(sec.position, state.session.sections.length)}</span>${cardHTML(card, 0, 1).replace('id="go">' + T.next, 'id="go">' + T.begin)}`,
+  show(`${topBar('', true, true)}${cardHTML(card, 0, 1).replace('id="go">' + T.next, 'id="go">' + T.begin)}`,
     () => screenSectionNote(sec), { back: () => screenSectionIntro(sec), help: 'section_' + sec.cond });
-  document.getElementById('go').onclick = () => ((sec.cond === 'wm' || sec.cond === 'sound') && !(DATA.quizDone || {})[sec.cond] ? screenSectionQuiz(sec, 0) : runSection(sec, afterSection, 0, null));
+  document.getElementById('go').onclick = () => runSection(sec, afterSection, 0, null);
 }
 /** One picture-based question, asked the first time a memory or noise section appears. Wrong: shown the answer, tries again; a second miss: call the researcher. */
-function screenSectionQuiz(sec, tries) {
+function screenSectionQuiz(sec, tries, cont) {
   const wm = sec.cond === 'wm', q = wm ? T.qzWm : T.qzSnd, opts = Array.from(wm ? T.qzWmOpts : T.qzSndOpts), fix = wm ? T.qzWmFix : T.qzSndFix, order = shuffle(opts.map((_, k) => k));
   show(`${topBar('', true, true)}<span class="pill">${T.qzTitle.toUpperCase()}</span><h2 style="margin-top:12px;font-size:26px">${q}</h2>
-    ${order.map(k => `<button class="btn opt" style="font-size:24px;padding:20px" data-k="${k}">${esc(opts[k])}</button>`).join('')}<div id="fb"></div>`, () => screenSectionQuiz(sec, tries),
-    { back: () => screenSectionNote(sec), help: 'quiz_' + sec.cond });
+    ${order.map(k => `<button class="btn opt" style="font-size:24px;padding:20px" data-k="${k}">${esc(opts[k])}</button>`).join('')}<div id="fb"></div>`, () => screenSectionQuiz(sec, tries, cont),
+    { help: 'quiz_' + sec.cond });
   app.querySelectorAll('.btn.opt').forEach(b => b.onclick = () => {
     const k = Number(b.dataset.k), ok = k === 0, last = !ok && tries >= 1;
     DATA.checks.push({ check: sec.cond + '_quiz', attempt: tries + 1, picked: opts[k], ok: ok ? 1 : 0, t: iso() }); save();
     app.querySelectorAll('.btn.opt').forEach(x => { x.disabled = true; });
-    document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? T.chkRight : fix}${last ? '<br>' + T.qzAsk : ''}</div><button class="btn" id="nx">${ok || last ? T.begin : T.qzAgain}</button>`;
-    document.getElementById('nx').onclick = () => { if (ok || last) { (DATA.quizDone || (DATA.quizDone = {}))[sec.cond] = true; save(); runSection(sec, afterSection, 0, null); } else screenSectionQuiz(sec, tries + 1); };
+    document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? T.chkRight : fix}${last ? '<br>' + T.qzAsk : ''}</div><button class="btn" id="nx">${ok || last ? T.nextB : T.qzAgain}</button>`;
+    document.getElementById('nx').onclick = () => { if (ok || last) cont(); else screenSectionQuiz(sec, tries + 1, cont); };
   });
 }
 function summaryFromData(sec) {
@@ -1785,7 +1842,7 @@ function summaryFromData(sec) {
 /** Runs the trials of a section from picture `startAt`. In memory sections a number is shown at the start of each of wmBlocks blocks and typed in afterwards.
     resumeDigits is only used when resuming mid-way: the number is shown again (or recall is asked directly) and the row is flagged `resumed`. */
 function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'trial') {
-  const isPractice = sec.cond === 'practice', len = sec.trials.length;
+  const isPractice = sec.cond === 'practice', len = sec.trials.length; if (isPractice) sec._notes = 0;
   sec.summary = summaryFromData(sec);
   let i = startAt, digits = null;
   // pending = resuming inside a memory block: 'recall' asks for the number directly, anything else shows it again first
@@ -1806,19 +1863,28 @@ function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'tria
       mark('encode');
       return screenEncode(digits, sec, blockLen(i), () => { mark('trial'); step(); });
     }
-    runTrial(sec, sec.trials[i], () => {
+    const goTrial = () => runTrial(sec, sec.trials[i], () => {
       i++;
       if (sec.cond === 'wm' && wmEnds.includes(i)) { mark('recall'); const shown = digits; return screenRecall(shown, sec, block, () => { digits = null; mark('trial'); step(); }); }
       mark('trial');
       setTimeout(step, CONFIG.interTrialMs);
     });
+    if (isPractice && i > 0 && sec.trials[i].prior !== sec.trials[i - 1].prior && (sec._notes = sec._notes || 0) < 3 && sec._round !== 'mem') { sec._notes++; return screenPriorNote(sec.trials[i - 1].prior, sec.trials[i].prior, goTrial); }
+    goTrial();
   };
   step();
+}
+/** Practice only: shows that the group of boxes changed (the real rounds change it silently). */
+function screenPriorNote(prev, now, cont) {
+  show(`${topBar(T.practiceTitle)}<div class="story"><h2 style="color:#B91C1C;font-size:26px">${T.pnTitle}</h2>
+    <div class="small" style="font-size:17px;font-weight:800">${T.pnBefore}</div>${priorIconsHTML(prev)}<div style="font-size:30px;font-weight:800;line-height:1">↓</div><div class="small" style="font-size:17px;font-weight:800">${T.pnNow}</div>${priorIconsHTML(now)}
+    <p class="stext" style="font-size:20px;margin-top:8px"><b>${T.pnRemember}</b></p></div><button class="btn" id="go">${T.nextB}</button>`);
+  document.getElementById('go').onclick = cont;
 }
 function screenEncode(digits, sec, n, done) {
   const t0 = performance.now();
   show(`${topBar('')}${progBar(overallPct(sec, DATA.progress.i || 0))}<div class="card"><h2>${T.wmTitle}</h2><p>${T.wmText(n)}</p>
-    <div class="digits">${digits.split('').join(' ')}</div><p class="small">${T.wmHint}</p><button class="btn" id="go">${T.ready}</button></div>`);
+    <div class="digits">${digits.split('').join(' ')}</div><p class="stext" style="font-size:24px;font-weight:800;color:var(--blue-tx)">${T.wmHint}</p><p class="small">${T.wmNoWrite}</p><button class="btn" id="go">${T.ready}</button></div>`);
   document.getElementById('go').onclick = () => { sec._encodeMs = Math.round(performance.now() - t0); done(); };
 }
 function screenRecall(shown, sec, block, done) {
@@ -1833,7 +1899,7 @@ function screenRecall(shown, sec, block, done) {
       if (k === 'ok') {
         const ok = typed === shown;
         if (ok) sec.summary.memCorrect++;
-        DATA.memory.push({ pid: DATA.pid, section_position: sec.position, condition: sec.cond, dose: sec.dose, digits_n: sec.digits, pay: sec.pay, block,
+        DATA.memory.push({ pid: DATA.pid, practice: sec._round === 'mem' ? 1 : 0, section_position: sec.position, condition: sec.cond, dose: sec.dose, digits_n: sec.digits, pay: sec.pay, block,
           digits_shown: shown, digits_typed: typed, correct: ok ? 1 : 0, resumed: sec._resumed ? 1 : 0, language: LANG,
           encode_ms: sec._encodeMs ?? '', recall_ms: Math.round(performance.now() - t0), timestamp: iso() });
         sec._resumed = false; save(); return done();
@@ -1890,19 +1956,14 @@ function runTrial(sec, tr, done) {
 function afterSection() {
   const idx = state.sectionIdx, n = state.session.sections.length;
   if (idx === n - 1) return nextSection();
-  screenRest(idx === Math.floor(n / 2) - 1 ? CONFIG.midRestSec : CONFIG.restSec);
+  screenRest(idx === Math.floor(n / 2) - 1);
 }
-function screenRest(sec) {
-  let left = sec;
-  const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-  show(`${topBar()}${progBar(100 * (state.sectionIdx + 1) / state.session.sections.length)}<div class="card"><h2>${T.restTitle}</h2><p>${T.restText}</p><p class="small" style="text-align:center">${T.restLeft}</p>
-    <div class="timer" id="tm">${fmt(left)}</div><button class="btn" id="go" disabled>${T.restWait}</button></div>`);
-  const btn = document.getElementById('go');
-  const iv = setInterval(() => {
-    left--; const tm = document.getElementById('tm'); if (tm) tm.textContent = fmt(Math.max(left, 0));
-    if (left <= 0) { clearInterval(iv); btn.disabled = false; btn.textContent = T.cont; }
-  }, 1000);
-  btn.onclick = () => { clearInterval(iv); nextSection(); };
+function segBar(done, n) { return `<div class="segs">${Array.from({ length: n }, (_, k) => `<span class="${k < done ? 'on' : ''}">${k + 1}</span>`).join('')}</div>`; }
+/** No timer: she presses Next when ready. mid = the half-way break (after section 8). */
+function screenRest(mid) {
+  const n = state.session.sections.length, done = state.sectionIdx + 1;
+  show(`${topBar()}<div class="story"><div class="sicon">${mid ? '🎉' : '😌'}</div><h1>${mid ? T.restMid : T.restTitle}</h1><p class="stext">${mid ? T.restMidText : T.restText}</p></div>${segBar(done, n)}<button class="btn" id="go">${T.nextB}</button>`);
+  document.getElementById('go').onclick = nextSection;
 }
 
 /* ---------------- hold screen, prompt rating, payout ---------------- */
@@ -1918,8 +1979,12 @@ const SCENE_SVG = '<svg viewBox="0 0 360 170" role="img" aria-label="A grey adul
   '<line x1="225" y1="124" x2="216" y2="148" stroke-width="2.4"/><line x1="225" y1="124" x2="234" y2="148" stroke-width="2.4"/></g>' +
   '<path d="M118 12 h118 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 h-74 l-18 16 v-16 h-26 a10 10 0 0 1 -10 -10 v-34 a10 10 0 0 1 10 -10z" fill="#eff6ff" stroke="#bfdbfe" stroke-width="2"/>' +
   '<g transform="translate(150 24)" fill="#2563eb"><path d="M0 12 h10 l14 -12 v44 l-14 -12 h-10z" transform="scale(.8) translate(0 2)"/><path d="M32 12 q8 10 0 20" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M41 6 q14 16 0 32" stroke="#2563eb" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>';
-const PARENT_SVG = '<svg viewBox="0 0 360 120" role="img" aria-label="A grown-up speaking"><g stroke="#9ca3af" fill="none" stroke-linecap="round"><circle cx="130" cy="42" r="26" stroke-width="3"/><path d="M118 52 q12 9 24 0" stroke-width="3"/><circle cx="121" cy="38" r="2.5" fill="#9ca3af"/><circle cx="139" cy="38" r="2.5" fill="#9ca3af"/><path d="M82 118 q0 -42 48 -42 q48 0 48 42" stroke-width="7"/></g>' +
-  '<g fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"><path class="blink" d="M168 40 q10 12 0 24" style="animation-delay:0s"/><path class="blink" d="M182 32 q16 20 0 40" style="animation-delay:.3s"/><path class="blink" d="M196 24 q22 28 0 56" style="animation-delay:.6s"/></g></svg>';
+const PARENT_SVG = '<svg viewBox="0 0 360 170" role="img" aria-label="A grown-up speaking to a child"><g stroke="#9ca3af" fill="none" stroke-linecap="round"><circle cx="95" cy="42" r="13" stroke-width="3"/><line x1="95" y1="55" x2="95" y2="108" stroke-width="8"/>' +
+  '<line x1="95" y1="68" x2="128" y2="92" stroke-width="3"/><line x1="95" y1="68" x2="72" y2="96" stroke-width="3"/><line x1="95" y1="108" x2="82" y2="148" stroke-width="3"/><line x1="95" y1="108" x2="108" y2="148" stroke-width="3"/>' +
+  '<rect x="124" y="84" width="30" height="22" rx="3" stroke-width="2.4" fill="#ffffff" transform="rotate(-8 139 95)"/>' +
+  '<circle cx="225" cy="88" r="9" stroke-width="2.4"/><line x1="225" y1="97" x2="225" y2="124" stroke-width="5.5"/><line x1="225" y1="103" x2="210" y2="118" stroke-width="2.4"/><line x1="225" y1="103" x2="240" y2="118" stroke-width="2.4"/>' +
+  '<line x1="225" y1="124" x2="216" y2="148" stroke-width="2.4"/><line x1="225" y1="124" x2="234" y2="148" stroke-width="2.4"/></g>' +
+  '<g fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"><path class="blink" d="M118 34 q9 8 0 16" style="animation-delay:0s"/><path class="blink" d="M130 28 q15 14 0 28" style="animation-delay:.3s"/><path class="blink" d="M142 22 q21 20 0 40" style="animation-delay:.6s"/></g></svg>';
 const SCALE_COLOURS = ['#3a9d4a', '#9acb4a', '#f2d03b', '#f09a35', '#d9452f'];
 const scalePickSVG = () => `<svg viewBox="0 0 360 120">${SCALE_COLOURS.map((c, k) => `<rect x="${20 + k * 66}" y="40" width="52" height="46" rx="8" fill="${c}"${k === 3 ? ' class="pl-pulse"' : ''}/><text x="${46 + k * 66}" y="72" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="sans-serif">${k + 1}</text>`).join('')}<text class="pl-hand2" x="${34 + 3 * 66}" y="118" font-size="34">👆</text></svg>`;
 function screenRatingIntro() {
@@ -1944,7 +2009,7 @@ function screenRating(order, k) {
   const lab = v => (v === 1 ? T.rateLo : v === 5 ? T.rateHi : '');
   show(`${topBar(T.rateK(k + 1, order.length))}<div class="progress"><div style="width:${(100 * k / order.length).toFixed(1)}%"></div></div>
     <p class="stext" style="font-size:22px;margin:4px 0 4px;text-align:center"><b>${esc(pr.text)}</b></p>
-    <div class="scene" style="margin:0 0 6px">${PARENT_SVG}</div><button class="btn secondary" id="play" style="margin-top:0;padding:10px">${T.ratePlay}</button>
+    <div class="scene" style="margin:0 0 6px">${PARENT_SVG}</div><button class="btn secondary" id="play" style="margin-top:0;padding:10px">${T.rateListen}</button>
     <div class="question" style="margin:10px 0 0;font-size:17px">${T.rateQ}</div>
     <div class="scale5" style="margin-top:8px">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}"><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}<small>${lab(v)}</small></button>`).join('')}</div>
     <button class="btn" id="next" disabled>${T.rateNext}</button>`, null,
@@ -1955,8 +2020,8 @@ function screenRating(order, k) {
     if (buf && buf !== 'missing') audioMs = Math.round(buf.duration * 1000);
     return playClip(id, pr.text);
   };
-  tFirst = performance.now(); how = play();
-  document.getElementById('play').onclick = () => { replays++; play(); };
+  tFirst = performance.now(); how = '';   // listening is her choice: nothing plays by itself
+  document.getElementById('play').onclick = () => { replays++; how = play(); };
   app.querySelectorAll('.scale5 button').forEach(b => b.onclick = () => {
     picked = Number(b.dataset.v);
     app.querySelectorAll('.scale5 button').forEach(x => x.classList.toggle('sel', x === b));
@@ -2025,8 +2090,8 @@ const DEV_GROUPS = () => {
   return [
     ['0. Start', [['welcome', 'Welcome cards'], ['hp', 'Headphones'], ['cc', 'Colour check']]],
     ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, both games)'], ['corsi_f', 'Corsi: forward'], ['corsi_b', 'Corsi: backward'], ['hf', 'Hearts & Flowers: whole game (3 blocks)'], ['hf_c', '   Hearts block'], ['hf_i', '   Flowers block'], ['hf_m', '   Mixed block'], ['brk', 'Break between the two parts']]],
-    ['2. Picture game: learning', [['prac', 'Intro cards (then checks)'], ['checks', 'Comprehension checks'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
-    ['3. Picture game: sections', sec.concat([['rest', 'Rest break']])],
+    ['2. Picture game: learning', [['prac', 'Intro cards (then checks)'], ['understood', 'Did you understand? screen'], ['checks', 'Comprehension checks'], ['loadintro', 'New! number + noise training'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
+    ['3. Picture game: sections', sec.concat([['rest', 'End-of-section break'], ['mid', 'Half-way break (after section 8)']])],
     ['4. After the pictures', [['hold', 'Hold screen (researcher PIN)'], ['rate', 'Rating exercise intro cards'], ['ratestart', 'Rating example screen'], ['rateq', 'Rating prompts'], ['done', 'Thank-you screen'], ['payout', 'Payout screen (researcher)']]],
     ['5. Tools', [['panel', 'Researcher panel'], ['id', 'ID screen (new session)']]],
   ];
@@ -2039,8 +2104,8 @@ function devGo(j) {
   const go = {
     welcome: () => screenWelcome(), hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
     corsi_f: () => devEF('corsi', 'forward'), corsi_b: () => devEF('corsi', 'backward'), hf: () => devEF('hf', null), hf_c: () => devEF('hf', 'congruent'), hf_i: () => devEF('hf', 'incongruent'), hf_m: () => devEF('hf', 'mixed'),
-    brk: () => screenBreak(), prac: () => screenPracticeIntro(), checks: () => screenChecks(0, 0), pracrun: () => runPractice(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
-    rest: () => screenRest(CONFIG.restSec), hold: () => { last(); screenHold(); }, rate: () => { last(); screenRatingIntro(); }, ratestart: () => { last(); screenRatingStart(); },
+    brk: () => screenBreak(), prac: () => screenPracticeIntro(), checks: () => screenChecks(0, 0), understood: () => screenUnderstood(), loadintro: () => screenLoadIntro(), pracrun: () => runPractice(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
+    rest: () => { state.sectionIdx = 2; screenRest(false); }, mid: () => { state.sectionIdx = 7; screenRest(true); }, hold: () => { last(); screenHold(); }, rate: () => { last(); screenRatingIntro(); }, ratestart: () => { last(); screenRatingStart(); },
     rateq: () => { last(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); }, done: () => screenDone(), payout: () => screenPayout(),
   }[j];
   if (go) return devJump(go, j);
