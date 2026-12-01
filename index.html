@@ -182,7 +182,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.2';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.3';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1386,7 +1386,7 @@ const maxEF = () => CONFIG.ef.hf.nMixed * CONFIG.ef.payPerCorrect;   // the larg
 const maxSection = () => CONFIG.trialsPerSection * CONFIG.payHigh + CONFIG.wmBlocks * CONFIG.wmBonus;   // best case: a memory section at the high rate
 const welcomeCards = () => [
   { icon: '👋', title: T.w1 },
-  { icon: '🧸', text: T.w2, big: T.w2b },
+  { icon: '<span style="font-size:50px;letter-spacing:.12em;white-space:nowrap">♟️ 🎲 🎮 😊</span>', text: T.w2, big: T.w2b },
   { icon: '😌', text: T.w3 },
   { icon: '🙏', text: T.w4, big: T.w4b(cur, CONFIG.showUpFee) },
   { icon: '⭐', text: T.w5, big: T.w5b },
