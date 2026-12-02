@@ -183,7 +183,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.14';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.15';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -357,6 +357,7 @@ en: {
   ia12: 'Each correct answer earns you money!',
   ib1: 'Sometimes you will first see a number to remember, before the pictures start.', ib2: (cur, b) => `If you type it in correctly at the end, you earn ${cur}${b} extra!`,
   ib3: 'Sometimes you will hear a noise in the headphones. This is normal. Carry on as usual!', ib4: 'Sometimes the group the box is picked from will change more often in that section!',
+  qzOpen: 'Quick quiz!',
   qzSw: 'The group in the strip sometimes changes often. What should you do?', qzSwOpts: ['👀 Look at the strip every time', '🙈 Ignore the strip', '😴 Nothing'], qzSwFix: 'Look at the strip every time, because the group may have changed.',
   spMem: "Let's practise with a number!", spNoise: "Let's practise with the noise!", spSw: "Let's practise with a changing group!", letsGo: "Let's start!",
   whichGrp: 'Which group?', whatIn: "What's inside?",
@@ -1801,7 +1802,12 @@ function screenUnderstood(stage = 1) {
   document.getElementById('ub').onclick = () => { helpLog('understood' + stage, 'back_to_instructions'); (stage === 1 ? screenPracticeIntro : screenPracticeIntro2)(); };
   document.getElementById('ul').onclick = () => { helpLog('main', 'explain_start'); screenExplain('main', 0, () => screenUnderstood(stage)); };
   document.getElementById('uc').onclick = () => screenCall('understood' + stage, () => screenUnderstood(stage));
-  document.getElementById('uy').onclick = () => { helpLog('understood' + stage, 'yes'); stage === 1 ? screenPracticeIntro2() : screenChecks(0, 0); };
+  document.getElementById('uy').onclick = () => { helpLog('understood' + stage, 'yes'); stage === 1 ? screenPracticeIntro2() : screenQuizOpener(); };
+}
+/** Opener card before the quiz. */
+function screenQuizOpener() {
+  show(`${topBar('', true, true)}<div class="story"><div class="sicon" style="font-size:96px">📝 🧐</div><h1>${T.qzOpen}</h1></div><button class="btn" id="go">${T.next}</button>`, screenQuizOpener, { back: () => screenUnderstood(2), help: 'quiz_open' });
+  document.getElementById('go').onclick = () => screenChecks(0, 0);
 }
 /** Short comprehension quiz covering every kind of section (strip, number, noise, changing group). Wrong: shown the answer, tries again; a second miss: call the researcher. */
 function screenChecks(step, tries) {
@@ -1815,7 +1821,7 @@ function screenChecks(step, tries) {
   const d = defs[step], order = shuffle(d.opts.map((_, k) => k));
   show(`${topBar('', true, true)}<span class="pill">${T.qzTitle.toUpperCase()}</span><h2 style="margin-top:12px">${d.q}</h2>${d.intro}
     ${order.map(k => `<button class="btn opt" data-k="${k}">${esc(d.opts[k])}</button>`).join('')}<div id="fb"></div>`, () => screenChecks(step, tries),
-    { back: step > 0 ? () => screenChecks(step - 1, 0) : () => screenUnderstood(2), help: 'check' + (step + 1) });
+    { back: step > 0 ? () => screenChecks(step - 1, 0) : screenQuizOpener, help: 'check' + (step + 1) });
   app.querySelectorAll('.btn.opt').forEach(b => b.onclick = () => {
     const k = Number(b.dataset.k), ok = k === d.correct;
     DATA.checks.push({ check: d.key, attempt: tries + 1, picked: d.opts[k], ok: ok ? 1 : 0, t: iso() }); save();
@@ -2159,7 +2165,7 @@ function devGo(j) {
   const go = {
     welcome: () => screenWelcome(), hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
     corsi_f: () => devEF('corsi', 'forward'), corsi_b: () => devEF('corsi', 'backward'), hf: () => devEF('hf', null), hf_c: () => devEF('hf', 'congruent'), hf_i: () => devEF('hf', 'incongruent'), hf_m: () => devEF('hf', 'mixed'),
-    brk: () => screenBreak(), prac: () => screenPracticeIntro(), checks: () => screenChecks(0, 0), understood: () => screenUnderstood(), intro2: () => screenPracticeIntro2(), shortprac: () => { state._shortDone = false; screenShortPractice(); }, pracrun: () => runPractice(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
+    brk: () => screenBreak(), prac: () => screenPracticeIntro(), checks: () => screenQuizOpener(), understood: () => screenUnderstood(), intro2: () => screenPracticeIntro2(), shortprac: () => { state._shortDone = false; screenShortPractice(); }, pracrun: () => runPractice(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
     rest: () => { state.sectionIdx = 2; screenRest(false); }, mid: () => { state.sectionIdx = 7; screenRest(true); }, hold: () => { last(); screenHold(); }, rate: () => { last(); screenRatingIntro(); }, ratestart: () => { last(); screenRatingStart(); },
     rateq: () => { last(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); }, done: () => screenDone(), payout: () => screenPayout(),
   }[j];
