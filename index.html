@@ -187,7 +187,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.17';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.18';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1788,8 +1788,8 @@ function screenPracticeIntro() {
     { icon: '💰', extra: `<div class="expl">${MONEY_SVG()}</div>`, text: T.ia12 },
   ], () => screenUnderstood(1), screenBreak, 'practice');
 }
-/** Sample of the background noise on an instruction card (same level as the headphone check). */
-function sampleNoise() { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample_intro', at: iso(), how: playNoise(CONFIG.soundGain.high, 2500) }), 100); }
+/** Sample of the background noise on an instruction card (the quieter level, so it is comfortable). */
+function sampleNoise() { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample_intro', at: iso(), how: playNoise(CONFIG.soundGain.low, 2500) }), 100); }
 /** Second set of instruction cards: the three extra things that can happen in a section. */
 function screenPracticeIntro2() {
   DATA.progress = { stage: 'practice_intro' };
