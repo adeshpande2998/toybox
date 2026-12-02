@@ -187,7 +187,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.18';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.19';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -291,7 +291,7 @@ en: {
   condText: 'Each picture shows a toy box with 100 red and blue balls. For each picture, decide whether the box has more red balls or more blue balls.',
   payNote: (cur, p) => `${cur}${p} per correct answer`, payIf: 'Remember: one section is picked by chance for payment.',
   qzTitle: 'Quick check', qzAgain: 'Try again', qzAsk: 'Please call the researcher.',
-  qzWm: 'What do you do with the number?', qzWmOpts: ['⌨️ Type it in after the pictures', '✍️ Write it on paper', '🔴🔵 Tap red or blue'], qzWmFix: 'You look at the pictures, and afterwards you type the number in.',
+  qzWm: 'A number like this appears on the screen. What do you do?', qzWmOpts: ['⌨️ Type it in after the pictures', '✍️ Write it on paper', '🔴🔵 Tap red or blue'], qzWmFix: 'You look at the pictures, and afterwards you type the number in.',
   qzSnd: 'There is a noise in the headphones. What do you do?', qzSndOpts: ['😌 Nothing. Keep going.', '✋ Touch the screen', '🎧 Take off the headphones'], qzSndFix: 'Nothing! Keep looking at the pictures and answering.',
   wmNote2: 'Remember a number while you look at the pictures. Then type it in.', wmBig: (cur, b) => `${cur}${b} for each number you remember exactly`,
   wmNote: (cur, b) => `! Memory task: you will be shown a number to remember while you look at the next pictures. You will be asked to type it in afterwards. Each number typed exactly right earns ${cur}${b}.`,
@@ -1819,7 +1819,7 @@ function screenQuizOpener() {
 function screenChecks(step, tries) {
   const defs = [
     { key: 'box_row', q: T.chk1Q, intro: priorIconsHTML(7), opts: ['3', '7', '10'], correct: 1, fix: T.chk1Fix },
-    { key: 'wm_quiz', q: T.qzWm, intro: '', opts: Array.from(T.qzWmOpts), correct: 0, fix: T.qzWmFix },
+    { key: 'wm_quiz', q: T.qzWm, intro: '<div class="digits">4 8 1</div>', opts: Array.from(T.qzWmOpts), correct: 0, fix: T.qzWmFix },
     { key: 'sound_quiz', q: T.qzSnd, intro: '', opts: Array.from(T.qzSndOpts), correct: 0, fix: T.qzSndFix },
     { key: 'switch_quiz', q: T.qzSw, intro: '', opts: Array.from(T.qzSwOpts), correct: 0, fix: T.qzSwFix },
   ];
