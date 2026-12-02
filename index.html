@@ -182,7 +182,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.10';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.11';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -347,6 +347,7 @@ en: {
   pl2t: 'Two kinds of box', pl2: 'A box has either 55 red and 45 blue, or 55 blue and 45 red. There is no other kind.',
   pl3t: 'Groups of 10 boxes', pl3: 'The boxes are put into groups of 10. Each group has some boxes with more red and some with more blue.',
   pl5: 'Look at the box and decide: more red, or more blue?',
+  nbTitle: 'New task starting!', nbText: 'Are you ready? Press Next!',
   ia1: "Imagine that your child's kindergarten teacher has given the children a task: putting red and blue balls into boxes.",
   ia2: 'She says: each box can have only 100 balls!', ia3: 'She also says: a box can be only one of two types:',
   ia4: 'The children follow the instructions carefully and prepare the boxes.', ia5: 'Then the teacher arranges the boxes into three types of groups:',
@@ -1765,6 +1766,7 @@ const STRIPFLIP_SVG = () => { const strip = (k, c) => `<g class="${c}">${Array.f
 function screenPracticeIntro() {
   DATA.progress = { stage: 'practice_intro' };
   storyCards(() => [
+    { icon: '🤩', title: T.nbTitle, text: T.nbText },
     { icon: '', title: '', extra: PL.c1t(), text: T.ia1 },
     { extra: PL.cHund(), text: T.ia2 },
     { extra: PL.c2(), text: T.ia3 },
