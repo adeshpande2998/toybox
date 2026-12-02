@@ -187,7 +187,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.19';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.20';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1820,8 +1820,8 @@ function screenChecks(step, tries) {
   const defs = [
     { key: 'box_row', q: T.chk1Q, intro: priorIconsHTML(7), opts: ['3', '7', '10'], correct: 1, fix: T.chk1Fix },
     { key: 'wm_quiz', q: T.qzWm, intro: '<div class="digits">4 8 1</div>', opts: Array.from(T.qzWmOpts), correct: 0, fix: T.qzWmFix },
-    { key: 'sound_quiz', q: T.qzSnd, intro: '', opts: Array.from(T.qzSndOpts), correct: 0, fix: T.qzSndFix },
-    { key: 'switch_quiz', q: T.qzSw, intro: '', opts: Array.from(T.qzSwOpts), correct: 0, fix: T.qzSwFix },
+    { key: 'sound_quiz', q: T.qzSnd, intro: '<div style="font-size:64px;text-align:center;margin:10px 0">🎧 🔊</div>', opts: Array.from(T.qzSndOpts), correct: 0, fix: T.qzSndFix },
+    { key: 'switch_quiz', q: T.qzSw, intro: '<div style="font-size:64px;text-align:center;margin:10px 0">🔁 🔴🔵</div>', opts: Array.from(T.qzSwOpts), correct: 0, fix: T.qzSwFix },
   ];
   if (step >= defs.length) return storyCards(() => [{ icon: '👆', text: T.pi7, btn: T.cont }], () => runPractice(), null, 'practice_go');
   const d = defs[step], order = shuffle(d.opts.map((_, k) => k));
