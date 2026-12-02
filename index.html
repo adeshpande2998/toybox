@@ -187,7 +187,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.20';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.21';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1524,6 +1524,8 @@ function screenColourCheck(round, attempt) {
    Sequences come from a per-participant seeded stream, so a resumed task shows the same sequences again. Stimuli are grey/amber/dark (never red or blue). */
 const EF_PTS = [[12, 18], [48, 8], [80, 22], [28, 45], [62, 40], [86, 58], [14, 76], [46, 70], [76, 86]];   // 9 block centres on a 100 x 100 board
 const EF_BASE = '#9CA3AF', EF_HI = '#F59E0B', EF_TAP = '#374151', EF_INK = '#374151';
+/** Practice feedback stays until the participant taps Next (self-paced). Resolves on tap or when the task is cancelled. */
+const waitNext = (parent, tok) => new Promise(res => { const b = document.createElement('button'); b.className = 'btn'; b.id = 'go'; b.textContent = T.next; b.onclick = () => res(); parent.appendChild(b); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const efRng = task => mulberry32((DATA.seed ^ hashStr('ef_' + task)) >>> 0);
 /** Block number 1-5 in the order the participant meets the blocks (stored so a resumed session keeps the numbering). */
@@ -1593,7 +1595,7 @@ async function corsiTrial(tok, dir, span, seq, o) {
   });
   chk();
   const want = dir === 'forward' ? seq : seq.slice().reverse(), correct = taps.every((t, k) => t.i === want[k]) ? 1 : 0;
-  if (o.fb) { cap.style.color = correct ? '#065F46' : '#991B1B'; cap.textContent = correct ? T.fbOk : T.fbNo; await sleep(1300); chk(); }
+  if (o.fb) { cap.style.color = correct ? '#065F46' : '#991B1B'; cap.textContent = correct ? T.fbOk : T.fbNo; await waitNext(cap.parentNode, tok); chk(); }
   const row = { ...efBase(), attempt: DATA.ef.attempts.corsi, phase: o.phase, direction: dir, span, trial_in_span: o.t, practice_round: o.round ?? '', sequence: seq.map(i => i + 1).join('-'),
     response: taps.map(t => t.i + 1).join('-'), correct, first_tap_ms: taps[0].t, total_ms: taps[taps.length - 1].t, tap_ms: taps.map(t => t.t).join('-'), language: LANG, timestamp: iso() };
   DATA.ef.corsi.push(row); save();
@@ -1671,7 +1673,7 @@ async function hfTrial(tok, tr, o) {
   save();
   if (o.fb) {
     document.getElementById('fb').innerHTML = `<div class="fb ${correct ? 'ok' : 'no'}">${correct ? T.fbOk : `${T.fbNo} ${tr.stim === 'heart' ? T.hfFbHeart : T.hfFbFlower}`}</div>`;
-    await sleep(H.feedbackMs); chk();
+    await waitNext(document.getElementById('fb'), tok); chk();
   }
   return { correct };
 }
@@ -1938,7 +1940,7 @@ function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'tria
       if (sec.cond === 'wm' && wmEnds.includes(i)) { mark('recall'); const shown = digits; return screenRecall(shown, sec, block, () => { digits = null; mark('trial'); step(); }); }
       mark('trial');
       setTimeout(step, CONFIG.interTrialMs);
-    });
+    }, isPractice && typeof sec._round === 'number' ? () => { if (i > 0) { i--; mark('trial'); step(); } else { stopNoise(); screenQuizOpener(); } } : null);
     if (isPractice && i > 0 && sec.trials[i].prior !== sec.trials[i - 1].prior && (sec._notes = sec._notes || 0) < 3 && sec._round !== 'mem') { sec._notes++; return screenPriorNote(sec.trials[i - 1].prior, sec.trials[i].prior, goTrial); }
     goTrial();
   };
@@ -1982,14 +1984,14 @@ function screenRecall(shown, sec, block, done) {
 function choiceBtn(color) {
   return `<button class="btn choice" id="${color}"><span class="dot" style="background:${CONFIG.colors[color]}"></span>${color === 'red' ? T.moreRed : T.moreBlue}</button>`;
 }
-function runTrial(sec, tr, done) {
+function runTrial(sec, tr, done, back) {
   const isPractice = sec.cond === 'practice', n = state.session.sections.length, total = sec.trials.length, display = makeDisplay(tr.seed, tr.nRed, tr.arrangement);
   const left = isPractice ? T.practiceTitle : '';
   show(`${topBar(left)}${progBar(overallPct(sec, tr.trial - 1))}
     ${priorIconsHTML(tr.prior)}
     <div class="stim" id="stim"></div><p class="small" style="text-align:center;margin:6px 0 0">${T.lookHint}</p>
     <div class="question">${T.question}</div>
-    <div class="row">${DATA.redButtonLeft ? choiceBtn('red') + choiceBtn('blue') : choiceBtn('blue') + choiceBtn('red')}</div><div id="fb"></div>`);
+    <div class="row">${DATA.redButtonLeft ? choiceBtn('red') + choiceBtn('blue') : choiceBtn('blue') + choiceBtn('red')}</div><div id="fb"></div>`, null, back ? { back } : {});
   document.getElementById('stim').appendChild(drawStimulus(display));
   let onset = null, answered = false, soundTimer = null, soundInfo = { played: '', at: null };
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -2013,7 +2015,7 @@ function runTrial(sec, tr, done) {
     app.querySelectorAll('.row button').forEach(b => { b.disabled = true; });
     if (isPractice) {
       document.getElementById('fb').innerHTML = `<div class="fb ${correct ? 'ok' : 'no'}">${correct ? T.fbOk : T.fbNo} ${T.fbCounts(tr.nRed, CONFIG.nBalls - tr.nRed)}</div>`;
-      setTimeout(done, CONFIG.practiceFeedbackMs);
+      const nb = document.createElement('button'); nb.className = 'btn'; nb.id = 'go'; nb.textContent = T.next; nb.onclick = done; app.appendChild(nb);
     } else done();
   };
   document.getElementById('red').onclick = () => answer(true);
