@@ -182,7 +182,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-02.4';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-02.5';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -347,7 +347,17 @@ en: {
   pl2t: 'Two kinds of box', pl2: 'A box has either 55 red and 45 blue, or 55 blue and 45 red. There is no other kind.',
   pl3t: 'Groups of 10 boxes', pl3: 'The boxes are put into groups of 10. Each group has some boxes with more red and some with more blue.',
   pl5: 'Look at the box and decide: more red, or more blue?',
-  nbTitle: 'New block starting!', nbText: 'Are you ready? Press Next!',
+  ia1: "Imagine that your child's kindergarten teacher has given the children a task: putting red and blue balls into boxes.",
+  ia2: 'She says: each box can have only 100 balls!', ia3: 'She also says: a box can be only one of two types:',
+  ia4: 'The children follow the instructions carefully and prepare the boxes.', ia5: 'Then the teacher arranges the boxes into three types of groups:',
+  ia6: 'Now our task begins!', ia7: 'The teacher picks one group.', ia8: 'And one box is picked from that group.', ia9: 'And it is shown to you!',
+  ia10: 'Your task: look at which group the box comes from, and look at what is inside the box.', ia11: 'And decide: does this box have more red balls or more blue balls?',
+  ia12: 'Each correct answer earns you money!',
+  ib1: 'Sometimes you will first see a number to remember, before the pictures start.', ib2: (cur, b) => `If you type it in correctly at the end, you earn ${cur}${b} extra!`,
+  ib3: 'Sometimes you will hear a noise in the headphones. This is normal. Carry on as usual!', ib4: 'Sometimes the group the box is picked from will change more often in that section!',
+  qzSw: 'The group in the strip sometimes changes often. What should you do?', qzSwOpts: ['👀 Look at the strip every time', '🙈 Ignore the strip', '😴 Nothing'], qzSwFix: 'Look at the strip every time, because the group may have changed.',
+  spMem: "Let's practise with a number!", spNoise: "Let's practise with the noise!", spSw: "Let's practise with a changing group!", letsGo: "Let's start!",
+  whichGrp: 'Which group?', whatIn: "What's inside?",
   pt1: "Your child's kindergarten teacher has asked the children to arrange red and blue balls in boxes.",
   pt2: 'Each box holds 100 balls. A box has either 55 red and 45 blue balls, or 55 blue and 45 red. No other kind.',
   pt3: 'The teacher does not know how many boxes there are.',
@@ -356,7 +366,7 @@ en: {
   pt6: 'And ONE box is picked from that group. That is the box you see.',
   pt7: 'Your job: decide whether the picked box has more red balls or more blue balls.',
   undTitle: 'Did you understand?', undBack: '↩ Go back to the instructions', undYes: '👍 Yes, I understood',
-  pnTitle: 'Note: the group of boxes has changed!', pnBefore: 'Before', pnNow: 'Now', pnRemember: 'In the real rounds you will not see this note. Watch the strip!',
+  pnTitle: 'Note: the group of boxes has changed!', pnBefore: 'Before', pnNow: 'Now', pnRemember: '',
   newTitle: 'New!', ld1: 'The group of boxes can change from one picture to the next, without any notice. Watch the strip at the top!',
   ld2: 'In some sections you will first see a number to remember.', ld3: 'Then you look at the pictures. At the end of the section you type the number in.',
   ld4: 'In some sections you will hear a steady noise through the headphones the whole time. You do not need to do anything.', ldPlay: '▶  Hear a sample noise',
@@ -1300,7 +1310,7 @@ function resumeSession(rec) {
     case 'ef': { const task = DATA.ef.order[p.idx]; if (task) DATA.ef.attempts[task]++; save(); return runEF(p.idx, true); }   // restarts the task it stopped in
     case 'ef_break': return screenBreak();
     case 'practice_intro': return screenPracticeIntro();
-    case 'load_intro': return screenLoadIntro();
+    case 'load_intro': case 'short_practice': state.sectionIdx = -1; return screenShortPractice();
     case 'practice_ready': state.sectionIdx = -1; return screenReadyMain();
     case 'practice': state.sectionIdx = -1; state.session.practice._round = 1; return runSection(state.session.practice, afterPractice, p.i, null);
     case 'intro': state.sectionIdx = p.idx; return screenSectionIntro(secs[p.idx]);
@@ -1716,7 +1726,7 @@ const PL = (() => {
   const dots = (x, y, w, h, red, n, seed, r) => { let a = seed, o = ''; const rnd = () => (a = (a * 1664525 + 1013904223) >>> 0) / 4294967296;
     for (let k = 0; k < n; k++) o += `<circle cx="${(x + 4 + rnd() * (w - 8)).toFixed(1)}" cy="${(y + 4 + rnd() * (h - 8)).toFixed(1)}" r="${r}" fill="${k < red ? R : B}"/>`; return o; };
   const box = (x, y, w, h, red, seed, r = 2.4, n = 100) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#f5e2b8" stroke="#b58a3c" stroke-width="2"/>${dots(x, y, w, h, red, n, seed, r)}`;
-  const wrap = (inner, h = 190) => `<svg viewBox="0 0 360 ${h}" style="width:100%;max-width:420px" role="img">${inner}</svg>`;
+  const wrap = (inner, h = 190, w = 360) => `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:420px" role="img">${inner}</svg>`;
   return {
     c1: () => wrap(`<g class="pl-fade">${dots(10, 30, 90, 90, 25, 50, 7, 5)}</g><path d="M112 75 H150" stroke="#111" stroke-width="3"/><path d="M150 75 l-9 -6 v12z" fill="#111"/>
       ${[0, 1, 2].map(k => `<g class="pl-pop" style="animation-delay:${k * .5}s">${box(162 + k * 62, 40, 54, 70, 50, 11 + k, 2.2, 30)}</g>`).join('')}<text x="260" y="140" text-anchor="middle" font-size="16" font-weight="700" fill="#111">100 balls in each box</text>`),
@@ -1726,6 +1736,18 @@ const PL = (() => {
     c3: () => wrap(`<rect x="6" y="6" width="348" height="168" rx="12" fill="none" stroke="#e0a21b" stroke-width="3" stroke-dasharray="8 6"/>${Array.from({ length: 10 }, (_, k) => `<g class="pl-pop" style="animation-delay:${k * .18}s">${box(20 + (k % 5) * 66, 18 + Math.floor(k / 5) * 78, 56, 66, [55, 45][k % 2 === 0 ? 0 : 1], 30 + k, 1.7, 90)}</g>`).join('')}`, 180),
     cMany: () => wrap(`${[0, 1, 2, 3, 4].map(k => `<g class="pl-pop" style="animation-delay:${k * .25}s">${box(14 + k * 68, 50, 56, 70, 50, 70 + k, 2, 30)}</g>`).join('')}<text x="180" y="30" text-anchor="middle" font-size="34" font-weight="800" fill="#111">? ? ?</text>`, 150),
     cPick: () => wrap(`<rect x="6" y="6" width="214" height="168" rx="12" fill="none" stroke="#e0a21b" stroke-width="3" stroke-dasharray="8 6"/>${Array.from({ length: 10 }, (_, k) => `<g class="${k === 6 ? 'pl-pulse' : ''}">${box(18 + (k % 5) * 40, 20 + Math.floor(k / 5) * 74, 34, 60, 50, 90 + k, 1.4, 60)}</g>`).join('')}<path d="M226 90 H250" stroke="#111" stroke-width="3"/><path d="M250 90 l-9 -6 v12z" fill="#111"/>${box(258, 50, 90, 80, 50, 99, 2.2)}`, 180),
+    c1t: () => wrap(`<g class="pl-fade"><circle cx="60" cy="52" r="22" fill="#f1c9a0"/><path d="M36 52 a24 24 0 0 1 48 0 q-6 -14 -24 -14 q-18 0 -24 14z" fill="#111"/><path d="M36 50 q-4 24 6 36 M84 50 q4 24 -6 36" stroke="#111" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="52" cy="56" r="2.4" fill="#111"/><circle cx="68" cy="56" r="2.4" fill="#111"/><path d="M52 66 q8 7 16 0" stroke="#111" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <path d="M32 140 q0 -44 28 -44 q28 0 28 44z" fill="#7c5cc4"/></g><path d="M100 100 H134" stroke="#111" stroke-width="3"/><path d="M134 100 l-9 -6 v12z" fill="#111"/>
+      ${[0, 1, 2].map(k => `<g class="pl-pop" style="animation-delay:${k * .5}s">${box(146 + k * 70, 60, 60, 80, 50, 11 + k, 2.2, 30)}</g>`).join('')}<g class="pl-fade">${dots(150, 8, 90, 36, 12, 24, 7, 4)}</g>`, 160),
+    cHund: () => wrap(`${[0, 1, 2].map(k => `<g class="pl-pop" style="animation-delay:${k * .4}s">${box(20 + k * 114, 20, 106, 110, 50, 120 + k, 2.4)}<rect x="${52 + k * 114}" y="58" width="42" height="34" rx="8" fill="#fff" stroke="#111" stroke-width="2"/><text x="${73 + k * 114}" y="82" text-anchor="middle" font-size="22" font-weight="800" fill="#111">100</text></g>`).join('')}`, 150),
+    cLine: () => wrap(`${[0, 1, 2, 3, 4].map(k => `<g class="pl-pop" style="animation-delay:${k * .3}s">${box(14 + k * 68, 40, 56, 70, [55, 45][k % 2], 70 + k, 2, 30)}</g>`).join('')}<text x="180" y="150" text-anchor="middle" font-size="26">👏</text>`, 165),
+    cGroups3: () => wrap([[5, 5], [7, 3], [3, 7]].map(([r, b], j) => `<g class="pl-pop" style="animation-delay:${j * .5}s"><text x="10" y="${22 + j * 62}" font-size="14" font-weight="800" fill="#111">${r} boxes: more red · ${b} boxes: more blue</text>${Array.from({ length: 10 }, (_, k) => `<rect x="${10 + k * 34}" y="${28 + j * 62}" width="28" height="28" rx="4" fill="${k < r ? R : B}"/>`).join('')}</g>`).join(''), 200),
+    cPickGrp: () => wrap(`${[[5, 5], [7, 3], [3, 7]].map(([r], j) => `<g class="${j === 1 ? 'pl-pulse' : ''}" opacity="${j === 1 ? 1 : .45}"><rect x="${10 + j * 116}" y="30" width="108" height="100" rx="12" fill="none" stroke="#e0a21b" stroke-width="${j === 1 ? 5 : 3}" stroke-dasharray="8 6"/>${Array.from({ length: 10 }, (_, k) => `<rect x="${17 + j * 116 + (k % 5) * 19}" y="${42 + Math.floor(k / 5) * 34}" width="15" height="26" rx="3" fill="${k < r ? R : B}"/>`).join('')}</g>`).join('')}<text class="pl-hand" x="144" y="168" font-size="34" style="animation:none">👆</text>`, 180),
+    cTask: () => wrap(`<g transform="translate(80 0)"><rect x="20" y="8" width="320" height="176" rx="14" fill="#fff" stroke="#17325f" stroke-width="3"/>${Array.from({ length: 10 }, (_, k) => `<rect x="${34 + k * 30}" y="20" width="22" height="22" rx="3" fill="${k < 7 ? R : B}"/>`).join('')}
+      ${box(130, 52, 100, 88, 50, 41, 2.6)}<rect x="40" y="150" width="130" height="26" rx="6" fill="${R}"/><text x="105" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More red</text><rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More blue</text></g>
+      <g class="pl-pop" style="animation-delay:.4s"><text x="40" y="26" text-anchor="middle" font-size="13" font-weight="800" fill="#17325f">Which</text><text x="40" y="41" text-anchor="middle" font-size="13" font-weight="800" fill="#17325f">group?</text><path d="M70 32 H108" stroke="#17325f" stroke-width="3"/><path d="M108 32 l-8 -5 v10z" fill="#17325f"/></g>
+      <g class="pl-pop" style="animation-delay:2s"><text x="40" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#17325f">What is</text><text x="40" y="103" text-anchor="middle" font-size="13" font-weight="800" fill="#17325f">inside?</text><path d="M70 96 H200" stroke="#17325f" stroke-width="3"/><path d="M200 96 l-8 -5 v10z" fill="#17325f"/></g>`, 192, 440),
     c5: () => wrap(`<g class="pl-pulse2">${box(110, 6, 140, 110, 50, 51, 3)}</g><rect x="40" y="132" width="130" height="30" rx="6" fill="${R}"/><text x="105" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">More red</text>
       <rect x="190" y="132" width="130" height="30" rx="6" fill="${B}"/><text x="255" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">More blue</text>
       <text class="pl-hand" x="95" y="186" font-size="34">👆</text>`, 196),
@@ -1734,41 +1756,60 @@ const PL = (() => {
       <rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More blue</text>`, 192),
   };
 })();
+const MONEY_SVG = () => `<svg viewBox="0 0 360 110"><text class="swap1" x="180" y="78" text-anchor="middle" font-size="72" font-weight="800" fill="#065F46" font-family="sans-serif">${cur}1</text><text class="swap2" x="180" y="78" text-anchor="middle" font-size="72" font-weight="800" fill="#065F46" font-family="sans-serif">${cur}4</text></svg>`;
+const NUMSHOW_SVG = () => `<svg viewBox="0 0 360 100"><g class="swap1"><rect x="90" y="14" width="180" height="70" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="3"/><text x="180" y="66" text-anchor="middle" font-size="44" font-weight="800" fill="#1D4ED8" font-family="monospace" letter-spacing="8">4 8 1</text></g><g class="swap2"><text x="180" y="66" text-anchor="middle" font-size="44">🖼️ 🖼️ 🖼️</text></g></svg>`;
+const NUMTYPE_SVG = () => `<svg viewBox="0 0 360 110">${['4', '8', '1'].map((d, k) => `<rect x="${60 + k * 56}" y="20" width="46" height="56" rx="8" fill="#fff" stroke="#D1D5DB" stroke-width="2"/><text x="${83 + k * 56}" y="60" text-anchor="middle" font-size="30" font-weight="800" fill="#111" font-family="monospace" style="opacity:0;animation:tbNum 6s infinite;animation-delay:${(k * .6).toFixed(1)}s">${d}</text>`).join('')}<text x="290" y="62" text-anchor="middle" font-size="34" font-weight="800" fill="#065F46" font-family="sans-serif" class="pl-pulse">+${cur}${CONFIG.wmBonus}</text></svg>`;
+const STRIPFLIP_SVG = () => { const strip = (k, c) => `<g class="${c}">${Array.from({ length: 10 }, (_, i) => `<rect x="${24 + i * 32}" y="10" width="24" height="20" rx="3" fill="${i < k ? '#E24B4A' : '#378ADD'}"/>`).join('')}</g>`; return `<svg viewBox="0 0 360 40">${strip(3, 'swap1')}${strip(7, 'swap2')}</svg>`; };
 function screenPracticeIntro() {
   DATA.progress = { stage: 'practice_intro' };
   storyCards(() => [
-    { icon: '🤩', title: T.nbTitle, text: T.nbText },
-    { icon: '👩‍🏫', extra: PL.c1(), text: T.pt1 },
-    { extra: PL.c2(), text: T.pt2 },
-    { icon: '🤷', extra: PL.cMany(), text: T.pt3 },
-    { extra: PL.c3(), text: T.pt4 },
-    { extra: PL.c4(), text: T.pt5 },
-    { extra: PL.cPick(), text: T.pt6 },
-    { icon: '🤔', text: T.pt7, extra: PL.c5() },
-    { icon: '❗', text: T.pi4, big: T.pi4b },
-  ], screenUnderstood, screenBreak, 'practice');
+    { icon: '', title: '', extra: PL.c1t(), text: T.ia1 },
+    { extra: PL.cHund(), text: T.ia2 },
+    { extra: PL.c2(), text: T.ia3 },
+    { extra: PL.cLine(), text: T.ia4 },
+    { extra: PL.cGroups3(), text: T.ia5 },
+    { icon: '🚀', text: T.ia6 },
+    { extra: PL.cPickGrp(), text: T.ia7 },
+    { extra: PL.cPick(), text: T.ia8 },
+    { extra: PL.c4(), text: T.ia9 },
+    { extra: PL.cTask(), text: T.ia10 },
+    { icon: '🤔', extra: PL.c5(), text: T.ia11 },
+    { icon: '💰', extra: `<div class="expl">${MONEY_SVG()}</div>`, text: T.ia12 },
+  ], () => screenUnderstood(1), screenBreak, 'practice');
 }
-/** "Did you understand?" after the instruction cards: go back, listen to an explanation, call the researcher, or go on to the short quiz. */
-function screenUnderstood() {
+/** Second set of instruction cards: the three extra things that can happen in a section. */
+function screenPracticeIntro2() {
+  DATA.progress = { stage: 'practice_intro' };
+  storyCards(() => [
+    { icon: '🆕', title: T.newTitle, extra: `<div class="expl">${NUMSHOW_SVG()}</div>`, text: T.ib1 },
+    { icon: '❗', extra: `<div class="expl">${NUMTYPE_SVG()}</div>`, text: T.ib2(cur, CONFIG.wmBonus) },
+    { icon: '🎧', text: T.ib3 },
+    { icon: '🔁', extra: `<div class="expl">${STRIPFLIP_SVG()}</div>`, text: T.ib4 },
+  ], () => screenUnderstood(2), () => screenUnderstood(1), 'practice2');
+}
+/** "Did you understand?" after each set of cards: go back, listen to an explanation, call the researcher, or go on. */
+function screenUnderstood(stage = 1) {
   DATA.progress = { stage: 'practice_intro' };
   show(`${topBar('', true, true)}<div class="story"><div class="sicon">🤔</div><h1>${T.undTitle}</h1></div>
-    <button class="btn secondary" id="ub">${T.undBack}</button><button class="btn secondary" id="ul">${T.hubListen}</button><button class="btn secondary" id="uc">${T.callRes}</button><button class="btn" id="uy">${T.undYes}</button>`, screenUnderstood);
-  document.getElementById('ub').onclick = () => { helpLog('understood', 'back_to_instructions'); screenPracticeIntro(); };
-  document.getElementById('ul').onclick = () => { helpLog('main', 'explain_start'); screenExplain('main', 0, screenUnderstood); };
-  document.getElementById('uc').onclick = () => screenCall('understood', screenUnderstood);
-  document.getElementById('uy').onclick = () => { helpLog('understood', 'yes'); screenChecks(0, 0); };
+    <button class="btn secondary" id="ub">${T.undBack}</button><button class="btn secondary" id="ul">${T.hubListen}</button><button class="btn secondary" id="uc">${T.callRes}</button><button class="btn" id="uy">${T.undYes}</button>`, () => screenUnderstood(stage));
+  document.getElementById('ub').onclick = () => { helpLog('understood' + stage, 'back_to_instructions'); (stage === 1 ? screenPracticeIntro : screenPracticeIntro2)(); };
+  document.getElementById('ul').onclick = () => { helpLog('main', 'explain_start'); screenExplain('main', 0, () => screenUnderstood(stage)); };
+  document.getElementById('uc').onclick = () => screenCall('understood' + stage, () => screenUnderstood(stage));
+  document.getElementById('uy').onclick = () => { helpLog('understood' + stage, 'yes'); stage === 1 ? screenPracticeIntro2() : screenChecks(0, 0); };
 }
-/** Two comprehension checks (row of boxes; the question). Wrong answers get the explanation; after two wrong tries the participant is told to call the researcher. */
+/** Short comprehension quiz covering every kind of section (strip, number, noise, changing group). Wrong: shown the answer, tries again; a second miss: call the researcher. */
 function screenChecks(step, tries) {
-  if (step >= 2) return storyCards(() => [{ icon: '👆', text: T.pi7, btn: T.cont }], () => runPractice(), null, 'practice_go');
   const defs = [
     { key: 'box_row', q: T.chk1Q, intro: priorIconsHTML(7), opts: ['3', '7', '10'], correct: 1, fix: T.chk1Fix },
-    { key: 'question', q: T.chk2Q, intro: '', opts: Array.from(T.chk2Opts), correct: 0, fix: T.chk2Fix },
-  ], d = defs[step];
-  const order = shuffle(d.opts.map((_, k) => k));
-  show(`${topBar('', true, true)}<span class="pill">${T.practiceTitle.toUpperCase()}</span><h2 style="margin-top:12px">${d.q}</h2>${d.intro}
+    { key: 'wm_quiz', q: T.qzWm, intro: '', opts: Array.from(T.qzWmOpts), correct: 0, fix: T.qzWmFix },
+    { key: 'sound_quiz', q: T.qzSnd, intro: '', opts: Array.from(T.qzSndOpts), correct: 0, fix: T.qzSndFix },
+    { key: 'switch_quiz', q: T.qzSw, intro: '', opts: Array.from(T.qzSwOpts), correct: 0, fix: T.qzSwFix },
+  ];
+  if (step >= defs.length) return storyCards(() => [{ icon: '👆', text: T.pi7, btn: T.cont }], () => runPractice(), null, 'practice_go');
+  const d = defs[step], order = shuffle(d.opts.map((_, k) => k));
+  show(`${topBar('', true, true)}<span class="pill">${T.qzTitle.toUpperCase()}</span><h2 style="margin-top:12px">${d.q}</h2>${d.intro}
     ${order.map(k => `<button class="btn opt" data-k="${k}">${esc(d.opts[k])}</button>`).join('')}<div id="fb"></div>`, () => screenChecks(step, tries),
-    { back: step > 0 ? () => screenChecks(step - 1, 0) : screenUnderstood, help: 'check' + (step + 1) });
+    { back: step > 0 ? () => screenChecks(step - 1, 0) : () => screenUnderstood(2), help: 'check' + (step + 1) });
   app.querySelectorAll('.btn.opt').forEach(b => b.onclick = () => {
     const k = Number(b.dataset.k), ok = k === d.correct;
     DATA.checks.push({ check: d.key, attempt: tries + 1, picked: d.opts[k], ok: ok ? 1 : 0, t: iso() }); save();
@@ -1779,35 +1820,30 @@ function screenChecks(step, tries) {
     document.getElementById('nx').onclick = () => (ok || last ? screenChecks(step + 1, 0) : screenChecks(step, tries + 1));
   });
 }
-/** Guided practice of the picture task (with feedback), then the "did it make sense?" screen. Practising again replays the same practice pictures (rows carry practice_round). */
+/** Guided practice of the picture task (with feedback), then one short practice each for the number, the noise and the changing group, then the "did it make sense?" screen. */
 function runPractice(round = 1) {
   state.sectionIdx = -1; state.session.practice._round = round; DATA.progress = { stage: 'practice', i: 0, digits: null }; save();
   runSection(state.session.practice, afterPractice, 0, null);
 }
-function afterPractice() { DATA.progress = { stage: 'practice_ready' }; save(); screenReadyMain(); }
-function screenReadyMain() { readyScreen('main', '', () => runPractice((state.session.practice._round || 1) + 1), () => screenLoadIntro()); }
-/** All training happens before the measurement starts: the changing group, the number to remember (with a practice), the noise (a sample), each with one picture check. */
-function screenLoadIntro() {
-  DATA.progress = { stage: 'load_intro' }; save();
-  const bar = IDX => [];
-  storyCards(() => [
-    { icon: '🆕', title: T.newTitle, text: T.ld1, extra: `<div class="expl"><svg viewBox="0 0 360 40">${[[3, 'swap1'], [7, 'swap2']].map(([k, c]) => `<g class="${c}">${Array.from({ length: 10 }, (_, i) => `<rect x="${24 + i * 32}" y="10" width="24" height="20" rx="3" fill="${i < k ? '#E24B4A' : '#378ADD'}"/>`).join('')}</g>`).join('')}</svg></div>` },
-    { icon: '🆕', title: T.newTitle, text: T.ld2, big: '4 8 1' },
-    { icon: '⌨️', text: T.ld3, big: T.wmBig(cur, CONFIG.wmBonus) },
-    { icon: '👆', text: T.ldGo, btn: T.cont },
-  ], runMemPractice, screenReadyMain, 'load_intro');
+function afterPractice() { if (state._shortDone) { DATA.progress = { stage: 'practice_ready' }; save(); return screenReadyMain(); } screenShortPractice(); }
+function screenReadyMain() { readyScreen('main', '', () => runPractice((state.session.practice._round || 1) + 1), () => screenLetsStart()); }
+/** One trial each: a number to remember, the noise, a group that changes. Unpaid, with feedback on the picture. */
+function screenShortPractice() {
+  DATA.progress = { stage: 'short_practice' }; save();
+  const base = state.session.practice, mk = (round, extra = {}) => Object.assign(Object.create(base), { summary: { correct: 0, memCorrect: 0 }, _round: round, position: 0, _notes: 3 }, extra);
+  const card = (icon, text, next) => storyCards(() => [{ icon, text, btn: T.cont }], next, null, 'short_practice');
+  const sw = () => card('🔁', T.spSw, () => { const ps = mk('switch'); runTrial(ps, base.trials[1], () => setTimeout(() => runTrial(ps, base.trials[2], done), CONFIG.interTrialMs)); });
+  const noise = () => card('🎧', T.spNoise, () => { const ps = mk('noise', { soundGain: CONFIG.soundGain.high }); startNoise(ps.soundGain); runTrial(ps, base.trials[3], () => { stopNoise(); sw(); }); });
+  const done = () => { state._shortDone = true; DATA.progress = { stage: 'practice_ready' }; save(); screenReadyMain(); };
+  card('🔢', T.spMem, () => {
+    const ps = mk('mem', { digits: 3 }), digits = Array.from({ length: 3 }, () => randint(10)).join('');
+    screenEncode(digits, ps, 1, () => runTrial(ps, base.trials[0], () => screenRecall(digits, ps, 0, noise)));
+  });
 }
-function runMemPractice() {
-  const base = state.session.practice, ps = Object.create(base); ps.digits = 3; ps.summary = { correct: 0, memCorrect: 0 }; ps._round = 'mem'; ps.position = 0; ps._notes = 3;
-  const digits = Array.from({ length: 3 }, () => randint(10)).join('');
-  DATA.progress = { stage: 'load_intro' };
-  screenEncode(digits, ps, 1, () => runTrial(ps, base.trials[0], () => screenRecall(digits, ps, 0, () => screenSectionQuiz({ cond: 'wm' }, 0, screenNoiseIntro))));
-}
-function screenNoiseIntro() {
-  show(`${topBar('', true, true)}<div class="story"><div class="sicon">🎧</div><h1>${T.newTitle}</h1><p class="stext">${T.ld4}</p></div>
-    <button class="btn secondary" id="play">${T.ldPlay}</button><button class="btn" id="go">${T.nextB}</button>`, screenNoiseIntro, { back: screenLoadIntro });
-  document.getElementById('play').onclick = () => { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample_intro', at: iso(), how: playNoise(CONFIG.soundGain.high, 1500) }), 100); };
-  document.getElementById('go').onclick = () => screenSectionQuiz({ cond: 'sound' }, 0, nextSection);
+/** Final card before the first section. */
+function screenLetsStart() {
+  show(`${topBar('', true, true)}<div class="story"><div class="sicon" style="font-size:110px">😊</div><h1>${T.letsGo}</h1></div><button class="btn" id="go">${T.next}</button>`, screenLetsStart);
+  document.getElementById('go').onclick = nextSection;
 }
 function nextSection() {
   state.sectionIdx++;
@@ -1894,7 +1930,7 @@ function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'tria
 function screenPriorNote(prev, now, cont) {
   show(`${topBar(T.practiceTitle)}<div class="story"><h2 style="color:#B91C1C;font-size:26px">${T.pnTitle}</h2>
     <div class="small" style="font-size:17px;font-weight:800">${T.pnBefore}</div>${priorIconsHTML(prev)}<div style="font-size:30px;font-weight:800;line-height:1">↓</div><div class="small" style="font-size:17px;font-weight:800">${T.pnNow}</div>${priorIconsHTML(now)}
-    <p class="stext" style="font-size:20px;margin-top:8px"><b>${T.pnRemember}</b></p></div><button class="btn" id="go">${T.nextB}</button>`);
+    </div><button class="btn" id="go">${T.nextB}</button>`);
   document.getElementById('go').onclick = cont;
 }
 function screenEncode(digits, sec, n, done) {
@@ -2103,7 +2139,7 @@ const DEV_GROUPS = () => {
   return [
     ['0. Start', [['welcome', 'Welcome cards'], ['hp', 'Headphones'], ['cc', 'Colour check']]],
     ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, both games)'], ['corsi_f', 'Corsi: forward'], ['corsi_b', 'Corsi: backward'], ['hf', 'Hearts & Flowers: whole game (3 blocks)'], ['hf_c', '   Hearts block'], ['hf_i', '   Flowers block'], ['hf_m', '   Mixed block'], ['brk', 'Break between the two parts']]],
-    ['2. Picture game: learning', [['prac', 'Intro cards (then checks)'], ['understood', 'Did you understand? screen'], ['checks', 'Comprehension checks'], ['loadintro', 'New! number + noise training'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
+    ['2. Picture game: learning', [['prac', 'Intro cards (first set)'], ['understood', 'Did you understand? screen'], ['intro2', 'Second set of cards (number, noise, changing)'], ['checks', 'Comprehension quiz (all blocks)'], ['shortprac', 'Short practices (number, noise, changing)'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
     ['3. Picture game: sections', sec.concat([['rest', 'End-of-section break'], ['mid', 'Half-way break (after section 8)']])],
     ['4. After the pictures', [['hold', 'Hold screen (researcher PIN)'], ['rate', 'Rating exercise intro cards'], ['ratestart', 'Rating example screen'], ['rateq', 'Rating prompts'], ['done', 'Thank-you screen'], ['payout', 'Payout screen (researcher)']]],
     ['5. Tools', [['panel', 'Researcher panel'], ['id', 'ID screen (new session)']]],
@@ -2117,7 +2153,7 @@ function devGo(j) {
   const go = {
     welcome: () => screenWelcome(), hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
     corsi_f: () => devEF('corsi', 'forward'), corsi_b: () => devEF('corsi', 'backward'), hf: () => devEF('hf', null), hf_c: () => devEF('hf', 'congruent'), hf_i: () => devEF('hf', 'incongruent'), hf_m: () => devEF('hf', 'mixed'),
-    brk: () => screenBreak(), prac: () => screenPracticeIntro(), checks: () => screenChecks(0, 0), understood: () => screenUnderstood(), loadintro: () => screenLoadIntro(), pracrun: () => runPractice(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
+    brk: () => screenBreak(), prac: () => screenPracticeIntro(), checks: () => screenChecks(0, 0), understood: () => screenUnderstood(), intro2: () => screenPracticeIntro2(), shortprac: () => { state._shortDone = false; screenShortPractice(); }, pracrun: () => runPractice(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
     rest: () => { state.sectionIdx = 2; screenRest(false); }, mid: () => { state.sectionIdx = 7; screenRest(true); }, hold: () => { last(); screenHold(); }, rate: () => { last(); screenRatingIntro(); }, ratestart: () => { last(); screenRatingStart(); },
     rateq: () => { last(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); }, done: () => screenDone(), payout: () => screenPayout(),
   }[j];
