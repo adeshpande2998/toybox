@@ -55,6 +55,13 @@ The participant learns each task by doing it, and can get more help without the 
 - **Audio:** until recordings exist the tablet reads the text with computer speech (testing only; Marathi/Hindi voices depend on the tablet). Record explanation clips as `prompts/<lang>/help_corsi_fwd_1.mp3`, `help_corsi_bwd_1`, `help_hf_1`…`help_hf_3`, `help_main_1`…`help_main_3` (the texts are `ecf`, `ecb`, `eh1`–`eh3`, `exp2`–`exp4` in `index.html`). The per-screen *Listen* button uses computer speech for now; recordings per screen need a manifest of the screen texts, which can be generated once the texts are final.
 - The animations are small SVG scenes in the app (no GIF files), so they work offline and can be paused.
 
+## 3f. Shorter practice and new rating exercise (v2026-12-22.4)
+- Picture practice is **10** pictures (was 20).
+- Rating exercise: intro cards, then a **worked example** (four suggestions; a finger taps 1, 2, 4, 5), then **two practice suggestions** she answers herself. An answer at the far end of the scale gets one reminder and a second try; 3 is always accepted. Practice answers go to `help.csv` (screen `rating_practice`), not `ratings.csv`.
+- She rates **10** suggestions, the same for everyone, in random order: cards 2.6, 3.2, 6.1, 9.2 and 11.1, each in its concrete and "why" version (`RATING_CARDS` in `index.html`).
+- "Why" prompts use the short wording ("Why do we need electricity?"). Check against the PAP.
+- The ethics application (v9) still says 20 practice pictures, 24 prompts and no feedback in the rating exercise.
+
 ## 4. Executive-function battery (new)
 
 Purpose: person-level measures of the stress → executive-function link, collected before the information-acquisition task. About 10 minutes, unpaid, tasks in random (seeded) order.

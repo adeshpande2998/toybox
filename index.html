@@ -153,6 +153,8 @@
   @keyframes tbSwap { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
   @keyframes tbSwap2 { 0%, 45% { opacity: 0; } 55%, 100% { opacity: 1; } }
   .expl .blink { animation: tbBlink 2.4s infinite; }
+  .rt-finger { animation: rtFinger 3.6s ease-in-out infinite; } @keyframes rtFinger { 0%, 20% { transform: translateX(var(--from)); } 48%, 92% { transform: translateX(0); } 100% { transform: translateX(var(--from)); } }
+  .rt-ring { animation: rtRing 3.6s infinite; } @keyframes rtRing { 0%, 48% { opacity: 0; } 54%, 92% { opacity: 1; } 100% { opacity: 0; } }
   .expl .pulse { transform-box: fill-box; transform-origin: center; animation: tbPulse 1.6s infinite; }
   .expl .knock { animation: tbKnock .9s infinite; }
   .expl .swap1 { animation: tbSwap 3s infinite; } .expl .swap2 { animation: tbSwap2 3s infinite; }
@@ -187,8 +189,8 @@
 
    SESSION: ID/centre/group > headphones > colour check >
    EXECUTIVE-FUNCTION BATTERY (Corsi blocks forward + backward, Hearts & Flowers; ~10 min, unpaid, random order) >
-   practice intro + 2 comprehension checks > 20 unpaid practice > 16 sections x 25 pictures (random order,
-   2 min rest after section 8) > researcher hold screen > 24 audio prompts rated 1-5
+   practice intro + 2 comprehension checks > 10 unpaid practice > 16 sections x 25 pictures (random order,
+   2 min rest after section 8) > researcher hold screen > rating example + practice > 10 audio prompts rated 1-5
    (unpaid) > payout screen with per-section breakdown.
    Everything is stored on the tablet (IndexedDB), survives crashes and can be resumed
    (a crash inside the EF battery restarts the task it happened in; the earlier attempt is kept and flagged).
@@ -199,7 +201,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-22.3';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-22.4';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -215,7 +217,7 @@ const CONFIG = {
   trialsPerSection: DEMO ? 6 : 25,
   miniBlock: DEMO ? 3 : 6,  // grouped / mixed presented in runs of this length (12 + 12 per section)
   priorRun: DEMO ? 2 : 8,   // blocked sections: prior stays the same for this many pictures
-  practiceTrials: DEMO ? 4 : 20,
+  practiceTrials: DEMO ? 4 : 10,
   practiceMiniBlock: DEMO ? 2 : 5,
   showUpFee: 250,           // rupees for coming, paid to everyone
   payLow: 1, payHigh: 4,    // rupees per correct answer; ONE section is picked at random at the end and only that section is paid
@@ -237,8 +239,7 @@ const CONFIG = {
   wmBonus: 5,               // rupees per number recalled exactly
   // noise sections: continuous background noise for the whole section (as in Dean et al.); level set by soundGain
   restSec: DEMO ? 3 : 60, midRestSec: DEMO ? 5 : 120,
-  nRatingPrompts: DEMO ? 3 : 24,
-  exampleText: 'Point to one thing that is blue.', // example on the rating intro screen (not one of the 24); also record prompts/<lang>/example.mp3
+  nRatingPrompts: DEMO ? 3 : 10,
   practiceFeedbackMs: 1400,
   interTrialMs: 350,
   researcherPin: '2468',    // CHANGE THIS before fieldwork. Opens the hold screen and the researcher panel.
@@ -330,7 +331,13 @@ en: {
   rateIntro: n => `You will see ${n} short suggestions that a grown-up might make to a young child. Tap Listen if you want to hear one.`,
   rateIntro2: 'After each one, tap a colour and number to show <b>how hard it would be to tell whether a child understood it</b>. There are no right or wrong answers.',
   rateNote: 'This exercise is part of the study.', rateStartT: "Let's start!", rateStartTxt: 'Listen to each suggestion, then choose.', rateShow: 'Think, then touch one box.',
-  rateExample: '▶  Hear an example', rateBegin: 'Begin',
+  rateBegin: 'Begin',
+  rateDemoT: (k, n) => `Watch: example ${k} of ${n}`,
+  rateDemoText: { ex_clap: 'Clap two times.', ex_nose: 'Touch your nose.', ex_shop: 'Be good at the shop.', ex_nice: 'Think about something nice.' },
+  rateDemoWhy: { ex_clap: 'Very easy to tell. You can see it and count it.', ex_nose: 'Easy to tell. You can see it.', ex_shop: 'Hard to tell. “Good” can mean many things.', ex_nice: 'Very hard to tell. It all happens inside the child’s head.' },
+  ratePracT: (k, n) => `Your turn: practice ${k} of ${n}`,
+  ratePracText: { pr_shoes: 'Bring me your shoes.', pr_happy: 'Remember your happiest day.' },
+  rateRetry: '1 means very easy to tell. 5 means very hard to tell. Have another go.',
   rateK: (k, n) => `Suggestion ${k} of ${n}`,
   rateQ: 'How hard would it be to tell whether a child understood this?',
   rateLo: 'Very easy to tell', rateHi: 'Very hard to tell',
@@ -947,30 +954,36 @@ async function screenDropboxLink() {
 /* ---------------- audio ---------------- */
 let audioCtx = null; const audioBuffers = {};
 const PROMPTS = [
-  ['1.3', 'Close your eyes, turn around, and guess one object in front of you.', 'How do you think we can tell what something is by touching or hearing it?'],
-  ['2.5', 'Imitate one sound you hear right now.', 'Why do you think we can imitate some sounds but not others?'],
-  ['2.6', 'Find one thing that makes a small noise.', 'Why do you think small things can still make noise?'],
-  ['3.2', 'Touch one rough thing and one smooth thing.', 'Why do you think things feel rough or smooth when we touch them?'],
-  ['3.5', 'Match two things that are the same colour.', 'What do you think would happen if everything were the same colour?'],
-  ['4.1', 'Name three colours you see on your plate tonight.', 'Why do you think we eat different foods every day?'],
-  ['4.4', 'Taste one salty food and one that is not salty.', 'Why do you think foods taste different from each other?'],
-  ['6.1', 'Point to one thing that makes light.', 'Why do you think we need electricity?'],
-  ['6.5', 'Touch one thing made of metal.', 'Why do you think metal is used to make strong things?'],
-  ['9.2', 'Name one thing you saw that moved faster than you.', 'What do you think makes some things move fast and others slow?'],
-  ['11.1', 'Name one animal you saw today that has wings.', 'Why do you think some animals have wings and others don’t?'],
-  ['12.6', 'Did you see the moon today?', 'Why do you think we usually see the moon at night?'],
+  ['1.3', 'Close your eyes, turn around, and guess one object in front of you.', 'How can we tell what something is by touching or hearing it?'],
+  ['2.5', 'Imitate one sound you hear right now.', 'Why can we imitate some sounds but not others?'],
+  ['2.6', 'Find one thing that makes a small noise.', 'Why can small things still make noise?'],
+  ['3.2', 'Touch one rough thing and one smooth thing.', 'Why do things feel rough or smooth when we touch them?'],
+  ['3.5', 'Match two things that are the same colour.', 'What would happen if everything were the same colour?'],
+  ['4.1', 'Name three colours you see on your plate tonight.', 'Why do we eat different foods every day?'],
+  ['4.4', 'Taste one salty food and one that is not salty.', 'Why do foods taste different from each other?'],
+  ['6.1', 'Point to one thing that makes light.', 'Why do we need electricity?'],
+  ['6.5', 'Touch one thing made of metal.', 'Why is metal used to make strong things?'],
+  ['9.2', 'Name one thing you saw that moved faster than you.', 'What makes some things move fast and others slow?'],
+  ['11.1', 'Name one animal you saw today that has wings.', 'Why do some animals have wings and others don’t?'],
+  ['12.6', 'Did you see the moon today?', 'Why do we usually see the moon at night?'],
 ].flatMap(([card, hp, lp]) => [
   { id: `c${card.replace('.', '_')}_hp`, card, type: 'HP', text: hp },
   { id: `c${card.replace('.', '_')}_lp`, card, type: 'LP', text: lp },
 ]);
-const RATING_IDS = PROMPTS.map(p => p.id);
+// Everyone rates the same 10: five themes, each with its concrete (hp) and 'why' (lp) version, in random order.
+const RATING_CARDS = ['2.6', '3.2', '6.1', '9.2', '11.1'];
+const RATING_IDS = PROMPTS.filter(p => RATING_CARDS.includes(p.card)).map(p => p.id);
+// Worked example (a finger shows the answer) and practice (she answers). None of these is among the rated prompts.
+const RATING_DEMO = [{ id: 'ex_clap', rating: 1 }, { id: 'ex_nose', rating: 2 }, { id: 'ex_shop', rating: 4 }, { id: 'ex_nice', rating: 5 }];
+const RATING_PRACTICE = [{ id: 'pr_shoes', hard: false }, { id: 'pr_happy', hard: true }];
+const RATING_EXTRA = [...RATING_DEMO, ...RATING_PRACTICE].map(x => x.id);
 function clipURL(name, lang = LANG) { return `prompts/${lang}/${name}.mp3`; }
 function unlockAudio() {
   if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } }
   if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   preloadPrompts();
 }
-function preloadPrompts() { ['example', ...RATING_IDS, ...HELP_CLIPS].forEach(n => loadSound(clipURL(n))); }
+function preloadPrompts() { [...RATING_EXTRA, ...RATING_IDS, ...HELP_CLIPS].forEach(n => loadSound(clipURL(n))); }
 function loadSound(url) {
   if (!audioCtx || url in audioBuffers) return;
   audioBuffers[url] = null;
@@ -1431,8 +1444,8 @@ async function screenPanel() {
   };
   document.getElementById('aud').onclick = async () => {
     out('Checking…'); const lines = [];
-    for (const lg of LANGS) { const miss = []; for (const n of ['example', ...RATING_IDS]) { try { const r = await fetch(clipURL(n, lg)); if (!r.ok) miss.push(n); } catch (e) { miss.push(n); } }
-      lines.push(`${LANG_NAMES[lg]}: ${25 - miss.length}/25 present${miss.length ? ' · missing: ' + miss.join(', ') : ''}`); }
+    for (const lg of LANGS) { const miss = []; for (const n of [...RATING_EXTRA, ...RATING_IDS]) { try { const r = await fetch(clipURL(n, lg)); if (!r.ok) miss.push(n); } catch (e) { miss.push(n); } }
+      lines.push(`${LANG_NAMES[lg]}: ${RATING_EXTRA.length + RATING_IDS.length - miss.length}/${RATING_EXTRA.length + RATING_IDS.length} present${miss.length ? ' · missing: ' + miss.join(', ') : ''}`); }
     out(lines.join('\n') + '\n(A missing clip is replaced by computer speech, which is for testing only.)');
   };
 }
@@ -2123,12 +2136,46 @@ function screenRatingIntro() {
     { icon: '📋', text: T.rateNote },
     { title: T.rateTitle, text: T.rateIntro(CONFIG.nRatingPrompts), extra: `<div class="scene">${PARENT_SVG}</div>` },
     { icon: '🤔', text: T.rateIntro2.replace(/<\/?b>/g, ''), extra: `<div class="expl">${scalePickSVG()}</div>` },
-  ], screenRatingStart, null, 'rating_intro');
+  ], () => screenRatingDemo(0), null, 'rating_intro');
+}
+const scaleTapSVG = v => `<svg viewBox="0 0 360 132" role="img" aria-label="A finger taps ${v}">${SCALE_COLOURS.map((c, k) => `<rect x="${20 + k * 66}" y="22" width="52" height="52" rx="8" fill="${c}"/><text x="${46 + k * 66}" y="57" text-anchor="middle" font-size="24" font-weight="800" fill="#fff" font-family="sans-serif">${k + 1}</text>`).join('')}<rect class="rt-ring" x="${16 + (v - 1) * 66}" y="18" width="60" height="60" rx="11" fill="none" stroke="#111827" stroke-width="4"/><text class="rt-finger" style="--from:${(3 - v) * 66}px" x="${28 + (v - 1) * 66}" y="120" font-size="38">👆</text></svg>`;
+const rateLegend = () => `<p class="small" style="text-align:center;margin:0 0 6px">1 = ${T.rateLo} · 5 = ${T.rateHi}</p>`;
+/** Worked example: two easy and two hard suggestions; a finger moves to the number. */
+function screenRatingDemo(i = 0) {
+  const d = RATING_DEMO[i], n = RATING_DEMO.length;
+  show(`${topBar('', true, true)}<div class="story"><h2>${T.rateDemoT(i + 1, n)}</h2><p class="stext" style="font-size:26px"><b>“${esc(T.rateDemoText[d.id])}”</b></p>
+    <p class="small" style="text-align:center">${T.rateQ}</p></div><div class="expl">${scaleTapSVG(d.rating)}</div>${rateLegend()}
+    <p class="stext" style="text-align:center">${T.rateDemoWhy[d.id]}</p><button class="btn" id="go">${T.nextB}</button>`, () => screenRatingDemo(i),
+    { back: i > 0 ? () => screenRatingDemo(i - 1) : screenRatingIntro, help: 'rating_demo' });
+  document.getElementById('go').onclick = () => { stopSpeech(); if (i < n - 1) screenRatingDemo(i + 1); else screenRatingPractice(0); };
+}
+/** Practice: she answers. Only an answer at the far end of the scale gets one reminder and a second try; 3 is always accepted. */
+function screenRatingPractice(i, retry = false) {
+  const q = RATING_PRACTICE[i], n = RATING_PRACTICE.length, text = T.ratePracText[q.id];
+  let picked = 0;
+  show(`${topBar('', true, true)}<div class="story"><h2>${T.ratePracT(i + 1, n)}</h2></div>${retry ? `<p class="note">${T.rateRetry}</p>` : ''}
+    <p class="stext" style="font-size:24px;margin:4px 0;text-align:center"><b>“${esc(text)}”</b></p>
+    <button class="btn secondary" id="play" style="margin-top:0;padding:10px">${T.rateListen}</button>
+    <div class="question" style="margin:10px 0 0;font-size:17px">${T.rateQ}</div>
+    <div class="scale5" style="margin-top:8px">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}"><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}<small>${v === 1 ? T.rateLo : v === 5 ? T.rateHi : ''}</small></button>`).join('')}</div>
+    <button class="btn" id="go" disabled>${T.rateNext}</button>`, () => screenRatingPractice(i, retry),
+    { back: () => (i > 0 ? screenRatingPractice(i - 1) : screenRatingDemo(RATING_DEMO.length - 1)), help: 'rating_practice' });
+  document.getElementById('play').onclick = () => { unlockAudio(); playClip(q.id, text); };
+  app.querySelectorAll('.scale5 button').forEach(b => b.onclick = () => {
+    picked = Number(b.dataset.v);
+    app.querySelectorAll('.scale5 button').forEach(x => x.classList.toggle('sel', x === b));
+    document.getElementById('go').disabled = false;
+  });
+  document.getElementById('go').onclick = () => {
+    if (!picked) return;
+    stopSpeech(); helpLog('rating_practice', `${q.id}:${picked}`);   // kept out of ratings.csv
+    if (!retry && (q.hard ? picked <= 2 : picked >= 4)) return screenRatingPractice(i, true);
+    if (i < n - 1) screenRatingPractice(i + 1); else screenRatingStart();
+  };
 }
 function screenRatingStart() {
   show(`${topBar('', true, true)}<div class="story"><div class="sicon">🚀</div><h1>${T.rateStartT}</h1><p class="stext">${T.rateStartTxt}</p></div>
-    <button class="btn secondary" id="ex">${T.rateExample}</button><button class="btn" id="go">${T.rateBegin}</button>`, screenRatingStart, { back: screenRatingIntro, help: 'rating_start' });
-  document.getElementById('ex').onclick = () => { unlockAudio(); playClip('example', CONFIG.exampleText); };
+    <button class="btn" id="go">${T.rateBegin}</button>`, screenRatingStart, { back: () => screenRatingPractice(RATING_PRACTICE.length - 1), help: 'rating_start' });
   document.getElementById('go').onclick = () => { unlockAudio(); stopSpeech(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); };
 }
 function screenRating(order, k) {
@@ -2222,7 +2269,7 @@ const DEV_GROUPS = () => {
     ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, both games)'], ['corsi_f', 'Corsi: forward'], ['corsi_b', 'Corsi: backward'], ['hf', 'Hearts & Flowers: whole game (3 blocks)'], ['hf_c', '   Hearts block'], ['hf_i', '   Flowers block'], ['hf_m', '   Mixed block'], ['brk', 'Break between the two parts']]],
     ['2. Picture game: learning', [['prac', 'Intro cards (first set)'], ['understood', 'Did you understand? screen'], ['intro2', 'Second set of cards (number, noise, changing)'], ['checks', 'Comprehension quiz (all blocks)'], ['shortprac', 'Short practices (number, noise, changing)'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
     ['3. Picture game: sections', sec.concat([['rest', 'End-of-section break'], ['mid', 'Half-way break (after section 8)']])],
-    ['4. After the pictures', [['hold', 'Hold screen (researcher PIN)'], ['rate', 'Rating exercise intro cards'], ['ratestart', 'Rating example screen'], ['rateq', 'Rating prompts'], ['done', 'Thank-you screen'], ['payout', 'Payout screen (researcher)']]],
+    ['4. After the pictures', [['hold', 'Hold screen (researcher PIN)'], ['rate', 'Rating exercise intro cards'], ['ratedemo', 'Rating worked example'], ['rateprac', 'Rating practice'], ['ratestart', 'Rating start screen'], ['rateq', 'Rating prompts'], ['done', 'Thank-you screen'], ['payout', 'Payout screen (researcher)']]],
     ['5. Tools', [['panel', 'Researcher panel'], ['id', 'ID screen (new session)']]],
   ];
 };
@@ -2235,7 +2282,7 @@ function devGo(j) {
     welcome: () => screenWelcome(), hp: () => screenHeadphones(), cc: () => screenColourCheck(0, 0), ef: () => runEF(0, false),
     corsi_f: () => devEF('corsi', 'forward'), corsi_b: () => devEF('corsi', 'backward'), hf: () => devEF('hf', null), hf_c: () => devEF('hf', 'congruent'), hf_i: () => devEF('hf', 'incongruent'), hf_m: () => devEF('hf', 'mixed'),
     brk: () => screenBreak(), prac: () => screenPracticeIntro(), checks: () => screenQuizOpener(), understood: () => screenUnderstood(), intro2: () => screenPracticeIntro2(), shortprac: () => { state._shortDone = false; screenShortPractice(); }, pracrun: () => runPractice(), readym: () => { state.sectionIdx = -1; screenReadyMain(); },
-    rest: () => { state.sectionIdx = 2; screenRest(false); }, mid: () => { state.sectionIdx = 7; screenRest(true); }, hold: () => { last(); screenHold(); }, rate: () => { last(); screenRatingIntro(); }, ratestart: () => { last(); screenRatingStart(); },
+    rest: () => { state.sectionIdx = 2; screenRest(false); }, mid: () => { state.sectionIdx = 7; screenRest(true); }, hold: () => { last(); screenHold(); }, rate: () => { last(); screenRatingIntro(); }, ratedemo: () => { last(); screenRatingDemo(0); }, rateprac: () => { last(); screenRatingPractice(0); }, ratestart: () => { last(); screenRatingStart(); },
     rateq: () => { last(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); }, done: () => screenDone(), payout: () => screenPayout(),
   }[j];
   if (go) return devJump(go, j);
