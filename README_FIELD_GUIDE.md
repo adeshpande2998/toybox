@@ -102,3 +102,7 @@ Each zip contains: `trials.csv` (one row per picture), `memory.csv`, `ratings.cs
 ## 3d. What changed on 22 Dec (v2026-12-22.2)
 
 - **Part 2 story simplified** (first set of instruction cards, 15 screens, including one showing that a box is picked again for every picture, from the same or a new group): a teacher asks a child to sort 1500 red and 1500 blue balls into 30 boxes; the child makes 15 of each type; the teacher makes 3 groups of 10 (7/3, 5/5, 3/7 more red/more blue); one group, then one box, is picked. New "the three groups are different" screen, redrawn pictures, and ₹1 and ₹4 shown side by side. This replaces the placard description in 3c. The second set of cards, quiz, practice and sections are unchanged.
+
+## 3e. Updating a tablet or phone (v2026-12-22.3)
+
+When a newer version is online, the ID screen shows **Update available** with an **Install update** button. It needs wifi or data. Saved sessions stay on the device, but an unfinished session cannot be resumed on the new version (the app asks first). Finish or export sessions before updating, and avoid pushing changes during fieldwork days.

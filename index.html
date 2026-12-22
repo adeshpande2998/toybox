@@ -199,7 +199,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-22.2';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-22.3';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -263,6 +263,8 @@ const R = {
   idHelp: '5 digits: centre (1) + group (2) + participant (2), e.g. 50101 = centre 5, group 01, participant 01',
   needId: 'Enter the 5-digit ID: centre (1 digit) + group (2 digits) + participant (2 digits), for example 50101.',
   start: 'Start', researcher: 'Researcher',
+  updateAvail: 'Update available', updateBtn: 'Install update', updating: 'Installing the update…', updateFail: 'Could not update. Check the internet connection and try again.',
+  updateUnfinished: n => `${n} unfinished session(s) on this tablet cannot be resumed after updating. Their saved data is kept. Update anyway?`,
   existsTitle: 'This ID already has a saved session on this tablet',
   resume: 'Resume this session', startNew: 'Start a NEW session with this ID (the old one stays saved)', back: 'Back',
   pinTitle: 'Researcher PIN', pinWrong: 'Wrong PIN', cancel: 'Cancel',
@@ -1268,6 +1270,7 @@ function readID() { const el = document.getElementById('pid'), pid = (el ? el.va
 function screenID(pre = {}) {
   if (DEV && !pre.pid) pre = { pid: '99901' };
   show(`${topBar('', false)}<div class="card"><h1>${T.title}</h1><p class="small">v${APP_VERSION}${DEMO ? ' · DEMO MODE' : ''}${DEV ? ' · DEV MODE' : ''}</p>
+    <div id="upd" class="note amber" style="display:none;align-items:center;justify-content:space-between;gap:12px"><span id="updmsg">${R.updateAvail}</span><button class="btn small" id="updbtn">${R.updateBtn}</button></div>
     <p class="lab">${R.pid}</p><input class="text" id="pid" value="${esc(pre.pid || '')}" placeholder="50101" inputmode="numeric" autocomplete="off" autocapitalize="characters" style="font-size:28px;letter-spacing:.15em">
     <p class="small" id="idparse" style="min-height:18px">${R.idHelp}</p>
     <p class="lab">${R.language}</p><select class="text" id="lang">${LANGS.map(k => `<option value="${k}"${k === LANG ? ' selected' : ''}>${LANG_NAMES[k]}</option>`).join('')}</select>
@@ -1282,6 +1285,8 @@ function screenID(pre = {}) {
   document.getElementById('pid').oninput = showParse; showParse();
   document.getElementById('lang').onchange = e => { setLang(e.target.value, 'id'); note(); };
   document.getElementById('rs').onclick = () => askPin(screenPanel, () => screenID(readID()));
+  document.getElementById('updbtn').onclick = installUpdate;
+  checkUpdate();
   document.getElementById('dbx').onclick = () => uploadPending(m => { const el = document.getElementById('dbxmsg'); if (el) el.textContent = m; });
   Store.ready.then(() => Store.getAll()).then(all => {
     const n = all.filter(r => !r.exportedAt && r.trials.length).length, el = document.getElementById('unexp');
@@ -1297,6 +1302,36 @@ function screenID(pre = {}) {
     startNew(pid, centre, group);
   };
 }
+/* ---------------- app updates (ID screen only, so never in front of a participant mid-session) ---------------- */
+/** The version on the server, read from sw.js (CACHE is bumped together with APP_VERSION). null when offline. */
+async function serverVersion() {
+  try { const r = await fetch(`sw.js?fresh=${Date.now()}`, { cache: 'no-store' }); if (!r.ok) return null; const m = /CACHE = 'toybox-([^']+)'/.exec(await r.text()); return m ? m[1] : null; } catch (e) { return null; }
+}
+async function checkUpdate() {
+  if (!document.getElementById('upd')) return;
+  const v = await serverVersion(), el = document.getElementById('upd');
+  if (el && v) el.style.display = v === APP_VERSION ? 'none' : 'flex';
+}
+async function installUpdate() {
+  const msg = document.getElementById('updmsg'), btn = document.getElementById('updbtn');
+  await Store.ready;
+  const open = (await Store.getAll()).filter(r => !r.finishedAt && !r.colourCheckFailed && !r.dev && !r.demo && r.appVersion === APP_VERSION && r.progress.stage !== 'start').length;
+  if (open && !confirm(R.updateUnfinished(open))) return;
+  btn.disabled = true; msg.textContent = R.updating;
+  if (!(await serverVersion())) { btn.disabled = false; msg.textContent = R.updateFail; return; }
+  try {
+    const reg = 'serviceWorker' in navigator && await navigator.serviceWorker.getRegistration();
+    if (reg) {   // let the new offline copy finish downloading before reloading
+      await reg.update();
+      const w = reg.installing || reg.waiting;
+      if (w) await new Promise(res => { const done = () => { if (w.state === 'activated' || w.state === 'redundant') res(); }; w.addEventListener('statechange', done); done(); setTimeout(res, 20000); });
+    }
+  } catch (e) { /* the reload below still asks the server first */ }
+  location.reload();
+}
+window.addEventListener('online', checkUpdate);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
+
 function statusOf(r) {
   if (r.colourCheckFailed) return 'colour check not passed';
   if (r.finishedAt) return r.stoppedEarly ? 'stopped early' : 'complete';
