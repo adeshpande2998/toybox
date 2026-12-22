@@ -69,6 +69,7 @@
   .scale5 button.sel { border-color: var(--blue); background: var(--blue-bg); }
   .scale5 button small { font-size: 13px; font-weight: 800; color: var(--ink); min-height: 16px; line-height: 1.1; }
   .scale5 button .sw { height: 40px; }
+  .scale5.show { margin-bottom: 14px; } .scale5.show > div { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 22px; font-weight: 700; } .scale5.show .sw { width: 80%; max-width: 64px; height: 40px; border-radius: 10px; } .scale5.show small { font-size: 13px; line-height: 1.15; }
   .rateanch { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; font-weight: 600; color: var(--muted); margin: 8px 2px 0; }
   .digits { font-family: ui-monospace, "DejaVu Sans Mono", monospace; font-size: 40px; font-weight: 800; letter-spacing: .25em; text-align: center;
     background: var(--blue-bg); border: 1px solid var(--blue-bd); border-radius: 12px; padding: 22px 8px; margin: 12px 0; }
@@ -201,7 +202,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-22.4';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-22.5';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -330,7 +331,7 @@ en: {
   rateTitle: 'Listen and choose',
   rateIntro: n => `You will see ${n} short suggestions that a grown-up might make to a young child. Tap Listen if you want to hear one.`,
   rateIntro2: 'After each one, tap a colour and number to show <b>how hard it would be to tell whether a child understood it</b>. There are no right or wrong answers.',
-  rateNote: 'This exercise is part of the study.', rateStartT: "Let's start!", rateStartTxt: 'Listen to each suggestion, then choose.', rateShow: 'Think, then touch one box.',
+  rateNote: 'This exercise is part of the study.', rateStartT: 'Now the real questions!', rateStartTxt: 'Those were just for practice. There is no right or wrong answer. We want to know what <b>you</b> think.', rateStartScale: 'Before you choose, remember the scale:', rateShow: 'Think, then touch one box.',
   rateBegin: 'Begin',
   rateDemoT: (k, n) => `Watch: example ${k} of ${n}`,
   rateDemoText: { ex_clap: 'Clap two times.', ex_nose: 'Touch your nose.', ex_shop: 'Be good at the shop.', ex_nice: 'Think about something nice.' },
@@ -2174,7 +2175,8 @@ function screenRatingPractice(i, retry = false) {
   };
 }
 function screenRatingStart() {
-  show(`${topBar('', true, true)}<div class="story"><div class="sicon">🚀</div><h1>${T.rateStartT}</h1><p class="stext">${T.rateStartTxt}</p></div>
+  show(`${topBar('', true, true)}<div class="story"><h1>${T.rateStartT}</h1><p class="stext">${T.rateStartTxt}</p><p class="stext"><b>${T.rateStartScale}</b></p></div>
+    <div class="scale5 show">${[1, 2, 3, 4, 5].map(v => `<div><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}<small>${v === 1 ? T.rateLo : v === 5 ? T.rateHi : ''}</small></div>`).join('')}</div>
     <button class="btn" id="go">${T.rateBegin}</button>`, screenRatingStart, { back: () => screenRatingPractice(RATING_PRACTICE.length - 1), help: 'rating_start' });
   document.getElementById('go').onclick = () => { unlockAudio(); stopSpeech(); screenRating(shuffle(RATING_IDS.slice()).slice(0, CONFIG.nRatingPrompts), 0); };
 }

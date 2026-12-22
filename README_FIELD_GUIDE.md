@@ -60,6 +60,7 @@ The participant learns each task by doing it, and can get more help without the 
 - Rating exercise: intro cards, then a **worked example** (four suggestions; a finger taps 1, 2, 4, 5), then **two practice suggestions** she answers herself. An answer at the far end of the scale gets one reminder and a second try; 3 is always accepted. Practice answers go to `help.csv` (screen `rating_practice`), not `ratings.csv`.
 - She rates **10** suggestions, the same for everyone, in random order: cards 2.6, 3.2, 6.1, 9.2 and 11.1, each in its concrete and "why" version (`RATING_CARDS` in `index.html`).
 - "Why" prompts use the short wording ("Why do we need electricity?"). Check against the PAP.
+- After practice, a screen says those were just practice, there is no right or wrong answer, and shows the 1–5 scale again (v2026-12-22.5).
 - The ethics application (v9) still says 20 practice pictures, 24 prompts and no feedback in the rating exercise.
 
 ## 4. Executive-function battery (new)
