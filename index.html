@@ -202,7 +202,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-22.6';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-22.7';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -971,6 +971,62 @@ const PROMPTS = [
   { id: `c${card.replace('.', '_')}_hp`, card, type: 'HP', text: hp },
   { id: `c${card.replace('.', '_')}_lp`, card, type: 'LP', text: lp },
 ]);
+// Official Marathi and Hindi wording of the suggestions (supplied by the study team). English is in PROMPTS.
+const PROMPT_TR = {
+  mr: {
+    c1_3_hp: "डोळे बंद करा, जागच्या जागी फिरा आणि नंतर तुमच्या समोर असलेली वस्तू काय आहे ते ओळखा",
+    c1_3_lp: "एखादी गोष्ट स्पर्श करून किंवा ऐकून आपण ती कशी ओळखू शकतो?",
+    c2_5_hp: "तुम्हाला ऐकू येणाऱ्या एका आवाजाची नक्कल करा.",
+    c2_5_lp: "का आपण काही आवाजांची नक्कल करू शकतो पण इतरांची नाही?",
+    c2_6_hp: "हल्का सा आवाज करणारी एखादी वस्तू शोधा.",
+    c2_6_lp: "काही छोट्या गोष्टी छोट्या असूनही आवाज का करतात?",
+    c3_2_hp: "काहीतरी खडबडीत आणि काहीतरी गुळगुळीत स्पर्श करा.",
+    c3_2_lp: "जेव्हा आपण स्पर्श करतो, तेव्हा काही गोष्टी खडबडीत तर काही गोष्टी गुळगुळीत का वाटतात?",
+    c3_5_hp: "एकाच रंगाच्या दोन गोष्टी जुळवा.",
+    c3_5_lp: "जर सर्व काही एकाच रंगाचे असते तर काय झालं असतं?",
+    c4_1_hp: "आज तुमच्या ताटात कोणते वेगवेगळे कलर आहेत ते सांगा.",
+    c4_1_lp: "आपण दररोज वेगवेगळे पदार्थ का खातो?",
+    c4_4_hp: "तुमच्या ताटात दोन पदार्थ चाखून पहा - एक खारट, एक न खारट.",
+    c4_4_lp: "पदार्थांची चव एकमेकांपेक्षा वेगळी का असते?",
+    c6_1_hp: "प्रकाश निर्माण करणाऱ्या गोष्टीकडे निर्देश करा.",
+    c6_1_lp: "आपल्याला विजेची आवश्यकता का आहे?",
+    c6_5_hp: "धातूपासून बनवलेल्या एखाद्या वस्तूला स्पर्श करा.",
+    c6_5_lp: "मजबूत वस्तू बनवण्यासाठी धातूचा वापर का करतो?",
+    c9_2_hp: "आज वेगाने चालणारी एखादी गोष्ट आठवा.",
+    c9_2_lp: "काही गोष्टी जलद का चालतात आणि काही हळू का?",
+    c11_1_hp: "पंख असलेल्या एखाद्या प्राणीचा विचार करा.",
+    c11_1_lp: "काही प्राण्यांना पंख का असतात आणि काहींना का नसतात?",
+    c12_6_hp: "आज रात्री तुम्हाला चंद्र दिसतोय का?",
+    c12_6_lp: "आपल्याला चंद्र फक्त रात्रीच का दिसतो?",
+  },
+  hi: {
+    c1_3_hp: "अपनी आंखें बंद करें, एक स्थान पर घूमें और फिर पहचानें कि आपके सामने कौन सी वस्तु है।",
+    c1_3_lp: "हम किसी चीज़ को छूकर या सुनकर कैसे पहचान सकते हैं?",
+    c2_5_hp: "आपको सुनाई दे रही आवाज़ की नक़ल करे।",
+    c2_5_lp: "क्यों हम कुछ ध्वनियों की नकल कर सकते हैं, लेकिन अन्य की नहीं?",
+    c2_6_hp: "कुछ ऐसा खोजें जो हल्का सा शोर करता हो।",
+    c2_6_lp: "कुछ छोटी चीजें छोटी होने के बावजूद शोर क्यों करती हैं?",
+    c3_2_hp: "किसी खुरदुरी चीज़ को छूना, और किसी मुलायम चीज़ को।",
+    c3_2_lp: "जब हम छूते हैं तो कुछ चीजें खुरदरी और कुछ मुलायम क्यों लगती हैं?",
+    c3_5_hp: "एक ही रंग की दो चीजें ढूंढें।",
+    c3_5_lp: "अगर सब कुछ एक ही रंग का होता तो क्या होता?",
+    c4_1_hp: "मुझे बताओ आज तुम्हारी थाली में कौन से अलग-अलग रंग हैं?",
+    c4_1_lp: "हम हर दिन अलग-अलग खाद्य पदार्थ क्यों खाते हैं?",
+    c4_4_hp: "अपनी थाली में दो खाद्य पदार्थ रखें - एक नमकीन, एक जो नमकीन नहीं है।",
+    c4_4_lp: "खाद्य पदार्थों का स्वाद एक दूसरे से भिन्न क्यों होता है?",
+    c6_1_hp: "किसी ऐसी चीज़ की ओर इशारा करें जो प्रकाश निर्माण करती है।",
+    c6_1_lp: "हमें बिजली की आवश्यकता क्यों है?",
+    c6_5_hp: "धातु से बनी किसी चीज़ को छूना।",
+    c6_5_lp: "मज़बूत चीज़ें बनाने के लिए हम धातु का इस्तेमाल क्यों करते हैं?",
+    c9_2_hp: "किसी ऐसी चीज़ को याद करें जो आज तेज़ी से चली हो।",
+    c9_2_lp: "कुछ चीजें तेजी से क्यों चलती हैं और कुछ धीमी?",
+    c11_1_hp: "किसी ऐसी जानवर को याद करें जिसके पंख हों।",
+    c11_1_lp: "क्यों कुछ जानवरों के पंख होते हैं और कुछ के नहीं?",
+    c12_6_hp: "क्या आज रात तुम्हें चाँद दिखाई देगा?",
+    c12_6_lp: "हम चाँद को केवल रात में ही क्यों देखते हैं?",
+  },
+};
+const promptText = p => (PROMPT_TR[LANG] && PROMPT_TR[LANG][p.id]) || p.text;
 // Everyone rates the same 10: five themes, each with its concrete (hp) and 'why' (lp) version, in random order.
 const RATING_CARDS = ['2.5', '3.5', '6.1', '9.2', '11.1'];
 const RATING_IDS = PROMPTS.filter(p => RATING_CARDS.includes(p.card)).map(p => p.id);
@@ -2187,7 +2243,7 @@ function screenRating(order, k) {
   let replays = 0, picked = 0, how = '', audioMs = '', tFirst = 0, tLast = 0;
   const lab = v => (v === 1 ? T.rateLo : v === 5 ? T.rateHi : '');
   show(`${topBar(T.rateK(k + 1, order.length))}<div class="progress"><div style="width:${(100 * k / order.length).toFixed(1)}%"></div></div>
-    <p class="stext" style="font-size:22px;margin:4px 0 4px;text-align:center"><b>${esc(pr.text)}</b></p>
+    <p class="stext" style="font-size:22px;margin:4px 0 4px;text-align:center"><b>${esc(promptText(pr))}</b></p>
     <div class="scene" style="margin:0 0 6px">${PARENT_SVG}</div><button class="btn secondary" id="play" style="margin-top:0;padding:10px">${T.rateListen}</button>
     <div class="question" style="margin:10px 0 0;font-size:17px">${T.rateQ}</div>
     <div class="scale5" style="margin-top:8px">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}"><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}<small>${lab(v)}</small></button>`).join('')}</div>
@@ -2197,7 +2253,7 @@ function screenRating(order, k) {
     tLast = performance.now();
     const buf = audioBuffers[clipURL(id)];
     if (buf && buf !== 'missing') audioMs = Math.round(buf.duration * 1000);
-    return playClip(id, pr.text);
+    return playClip(id, promptText(pr));
   };
   tFirst = performance.now(); how = '';   // listening is her choice: nothing plays by itself
   document.getElementById('play').onclick = () => { replays++; how = play(); };
