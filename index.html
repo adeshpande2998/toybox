@@ -202,7 +202,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-22.7';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-29.1';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -279,7 +279,7 @@ en: {
   title: 'Toy Box Game', cont: 'Continue', begin: 'Begin Section', ready: "I'm ready",
   moreRed: 'More red', moreBlue: 'More blue',
   hpTitle: 'Put on your headphones',
-  hpText: 'Keep them on for the whole session! In some sections you will hear short noises through the headphones. You do not need to do anything when you hear them.',
+  hpText: 'Keep them on for the whole session! In some sections you will hear a steady noise through the headphones the whole time. You do not need to do anything when you hear it.',
   hpNote: 'Tap "Play sample noise". If it is too loud, tap "Call the researcher".',
   hpPlay: '▶  Play sample noise', hpOk: 'The sound is comfortable',
   ccTitle: 'Colour check', ccRed: 'Tap the RED ball', ccBlue: 'Tap the BLUE ball',
@@ -459,7 +459,7 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   title: 'खेळण्याच्या डब्याचा खेळ', cont: 'पुढे जा', begin: 'भाग सुरू करा', ready: 'मी तयार आहे',
   moreRed: 'लाल जास्त', moreBlue: 'निळे जास्त',
   hpTitle: 'हेडफोन लावा',
-  hpText: 'कृपया संपूर्ण वेळ हेडफोन लावून ठेवा. काही भागांमध्ये तुम्हाला हेडफोनमध्ये छोटे आवाज ऐकू येतील. ते ऐकून तुम्हाला काहीही करण्याची गरज नाही.',
+  hpText: 'कृपया संपूर्ण वेळ हेडफोन लावून ठेवा. काही भागांमध्ये तुम्हाला हेडफोनमध्ये पूर्ण वेळ एक सतत आवाज ऐकू येईल. तो ऐकून तुम्हाला काहीही करण्याची गरज नाही.',
   hpNote: '"आवाज ऐका" दाबा. आवाज खूप मोठा वाटला तर संशोधकाला सांगा.',
   hpPlay: '▶  आवाज ऐका', hpOk: 'आवाज ठीक आहे',
   ccTitle: 'रंग तपासणी', ccRed: 'लाल चेंडूवर दाबा', ccBlue: 'निळ्या चेंडूवर दाबा',
@@ -487,7 +487,7 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   condText: 'प्रत्येक चित्रात खेळण्यांचा एक डबा आहे, त्यात 100 लाल आणि निळे चेंडू आहेत. प्रत्येक चित्रासाठी ठरवा की डब्यात लाल चेंडू जास्त आहेत की निळे.',
   payNote: (cur, p) => `हा भाग पैशांसाठी निवडला गेला तर प्रत्येक बरोबर उत्तरासाठी तुम्हाला ${cur}${p} मिळतील.`,
   wmNote: (cur, b) => `! स्मरणशक्तीचे काम: पुढची चित्रे पाहताना तुम्हाला एक संख्या लक्षात ठेवायची आहे. नंतर ती टाइप करायची आहे. अगदी बरोबर टाइप केलेल्या प्रत्येक संख्येसाठी ${cur}${b} मिळतील.`,
-  soundNote: 'या भागात हेडफोनमध्ये अधूनमधून छोटे आवाज येऊ शकतात. ते ऐकून तुम्हाला काहीही करायचे नाही.',
+  soundNote: 'या भागात हेडफोनमध्ये पूर्ण वेळ एक सतत आवाज येत राहील. तुम्हाला काहीही करायचे नाही.',
   switchNote: 'या भागात वरची 10 डब्यांची रांग एका चित्रातून दुसऱ्या चित्रात बदलू शकते, म्हणून ती प्रत्येक वेळी पाहा.',
   wmTitle: 'ही संख्या लक्षात ठेवा',
   wmText: n => `पुढची ${n} चित्रे पाहताना ती लक्षात ठेवा. मग तुम्हाला ती टाइप करायची आहे.`,
@@ -575,7 +575,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   title: 'खिलौने के डिब्बे का खेल', cont: 'आगे बढ़ें', begin: 'भाग शुरू करें', ready: 'मैं तैयार हूँ',
   moreRed: 'लाल ज़्यादा', moreBlue: 'नीला ज़्यादा',
   hpTitle: 'हेडफ़ोन लगाइए',
-  hpText: 'कृपया पूरे समय हेडफ़ोन पहने रखिए। कुछ भागों में आपको हेडफ़ोन में छोटी-छोटी आवाज़ें सुनाई देंगी। आवाज़ सुनकर आपको कुछ भी करने की ज़रूरत नहीं है।',
+  hpText: 'कृपया पूरे समय हेडफ़ोन पहने रखिए। कुछ भागों में आपको हेडफ़ोन में पूरे समय एक लगातार आवाज़ सुनाई देगी। आवाज़ सुनकर आपको कुछ भी करने की ज़रूरत नहीं है।',
   hpNote: '"आवाज़ सुनें" दबाइए। अगर आवाज़ बहुत तेज़ लगे तो शोधकर्ता को बताइए।',
   hpPlay: '▶  आवाज़ सुनें', hpOk: 'आवाज़ ठीक है',
   ccTitle: 'रंग की जाँच', ccRed: 'लाल गेंद को दबाइए', ccBlue: 'नीली गेंद को दबाइए',
@@ -603,7 +603,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   condText: 'हर तस्वीर में खिलौने का एक डिब्बा है, जिसमें 100 लाल और नीली गेंदें हैं। हर तस्वीर के लिए तय कीजिए कि डिब्बे में लाल गेंदें ज़्यादा हैं या नीली।',
   payNote: (cur, p) => `अगर यह भाग भुगतान के लिए चुना गया, तो हर सही जवाब पर आपको ${cur}${p} मिलेंगे।`,
   wmNote: (cur, b) => `! याददाश्त का काम: अगली तस्वीरें देखते समय आपको एक संख्या याद रखनी है। बाद में उसे टाइप करना होगा। जो संख्या बिल्कुल सही टाइप होगी, उस पर ${cur}${b} मिलेंगे।`,
-  soundNote: 'इस भाग में हेडफ़ोन में कभी-कभी छोटी आवाज़ें आ सकती हैं। उन्हें सुनकर आपको कुछ करने की ज़रूरत नहीं है।',
+  soundNote: 'इस भाग में हेडफ़ोन में पूरे समय एक लगातार आवाज़ आती रहेगी। आपको कुछ करने की ज़रूरत नहीं है।',
   switchNote: 'इस भाग में ऊपर के 10 डिब्बों की कतार एक तस्वीर से दूसरी तस्वीर में बदल सकती है, इसलिए हर बार उसे देखिए।',
   wmTitle: 'यह संख्या याद रखिए',
   wmText: n => `अगली ${n} तस्वीरें देखते समय इसे याद रखिए। फिर आपको इसे टाइप करना होगा।`,
@@ -1234,6 +1234,15 @@ function buildTrials(n, cond, priors, arrangement) {
     soundOnset: null, noiseMs: null,
   }));
 }
+/** Random section order, with baseline balanced over the session: each half (before / after the half-way break) gets
+    one baseline section at each pay level, at random positions within the half. All other sections fall anywhere.
+    If the baseline repeats cannot be split evenly (odd reps), the order is a plain shuffle. */
+function orderSections(sections) {
+  const base = sections.filter(s => s.cond === 'baseline'), rest = shuffle(sections.filter(s => s.cond !== 'baseline'));
+  if (CONFIG.design.some(c => c.cond === 'baseline' && c.reps % 2)) return shuffle(sections.slice());
+  const first = base.filter(s => s.rep % 2 === 0), second = base.filter(s => s.rep % 2 === 1), nRest = Math.floor(sections.length / 2) - first.length;
+  return [...shuffle(first.concat(rest.slice(0, nRest))), ...shuffle(second.concat(rest.slice(nRest)))];
+}
 function buildSession() {
   const sections = [];
   CONFIG.design.forEach(cell => [CONFIG.payLow, CONFIG.payHigh].forEach(pay => {
@@ -1242,13 +1251,13 @@ function buildSession() {
       let priors;
       if (cell.cond === 'switch') priors = cell.dose === 'high' ? switchingPriors(n) : blockedPriors(n, doseValue);
       else priors = blockedPriors(n, CONFIG.priorRun);
-      sections.push({ cond: cell.cond, dose: cell.dose, doseValue, pay,
+      sections.push({ cond: cell.cond, dose: cell.dose, doseValue, pay, rep,
         digits: cell.cond === 'wm' ? doseValue : null,
         soundGain: cell.cond === 'sound' ? CONFIG.soundGain[cell.dose] : null,
         trials: buildTrials(n, cell.cond, priors, arrangementSeq(n, CONFIG.miniBlock)) });
     }
   }));
-  shuffle(sections);
+  const ordered = orderSections(sections); sections.splice(0, sections.length, ...ordered);
   sections.forEach((s, k) => { s.position = k + 1; });
   const pn = CONFIG.practiceTrials;   // v9: practice covers all three levels (3, 5, 7 in 10)
   const practice = { cond: 'practice', dose: '', doseValue: null, pay: 0, position: 0,

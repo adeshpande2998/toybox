@@ -115,3 +115,8 @@ Each zip contains: `trials.csv` (one row per picture), `memory.csv`, `ratings.cs
 ## 3e. Updating a tablet or phone (v2026-12-22.3)
 
 When a newer version is online, the ID screen shows **Update available** with an **Install update** button. It needs wifi or data. Saved sessions stay on the device, but an unfinished session cannot be resumed on the new version (the app asks first). Finish or export sessions before updating, and avoid pushing changes during fieldwork days.
+
+## 3g. Section order and noise wording (v2026-12-29.1)
+
+- **Baseline is balanced over the session.** The 16 sections are still in random order, but each half (sections 1-8 and 9-16) now always has one ₹1 and one ₹4 baseline section, at random positions. The other 12 sections fall anywhere. Before this version it was a plain shuffle, so all four baseline sections could land in one half.
+- **Noise is continuous** for the whole noise section (45 or 65 dB). This is the intended design. The headphones screen, and the Marathi and Hindi noise-section notes, now say so (they still described short noises). The Marathi and Hindi wording is a draft. Ethics v9 still describes 1-2 second bursts on about 1 picture in 3, so v10 must change it.
