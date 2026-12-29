@@ -141,3 +141,9 @@ When a newer version is online, the ID screen shows **Update available** with an
 - **Part 1:** the three games come in a fully random order (six orders). Hearts, flowers and mixed keep their order.
 - **New columns in `trials.csv`:** `rule` (what the question asked for), `rule_switch` (1 = the question changed on this picture), `correct_red` (the right answer to the question asked), `noise_seed`. `red_majority` still says which colour has more balls.
 - **Fixed:** a quick double tap on Next in practice skipped a picture.
+
+## 3j. Marathi and Hindi (v2026-12-30.2)
+- Every participant screen now has Marathi and Hindi, including the words inside the pictures (`pic...` strings). Only the researcher screens are in English.
+- The lines from the translation sheet, the older lines reworded to match it, and the picture words and the corrections are four `Object.assign(STRINGS.mr / STRINGS.hi, ...)` blocks just above `makeT`. A later block overrides an earlier one.
+- The welcome card says "The games take about 1 hour" (it said "The session lasts about 1 hour").
+- Hindi speaks to the participant in a gender-neutral way (आपको क्या करना है?, not करेंगे or करेंगी). Keep it so in new lines.
