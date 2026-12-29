@@ -204,7 +204,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-29.2';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-29.5';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -2265,7 +2265,7 @@ function runTrial(sec, tr, done, back) {
     app.querySelectorAll('.row button').forEach(b => { b.disabled = true; });
     if (isPractice) {
       document.getElementById('fb').innerHTML = `<div class="fb ${correct ? 'ok' : 'no'}">${correct ? T.fbOk : T.fbNo} ${T.fbCounts(tr.nRed, CONFIG.nBalls - tr.nRed)}</div>`;
-      const nb = document.createElement('button'); nb.className = 'btn'; nb.id = 'go'; nb.textContent = T.next; nb.onclick = done; app.appendChild(nb);
+      const nb = document.createElement('button'); nb.className = 'btn'; nb.id = 'go'; nb.textContent = T.next; nb.onclick = () => { nb.onclick = null; nb.disabled = true; done(); }; app.appendChild(nb);   // one tap only: a double tap must not skip a picture
     } else done();
   };
   document.getElementById('red').onclick = () => answer(true);
