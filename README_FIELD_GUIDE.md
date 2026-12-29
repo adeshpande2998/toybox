@@ -13,7 +13,7 @@ One folder = the whole app. Nothing is ever sent anywhere by the app. Data stays
 
 - **Change the researcher PIN** (default 2468): ask Claude, or edit `researcherPin` near the top of `index.html`.
 - **Calibrate the noise:** with a sound-level meter at the headphones, the full-volume noise (65 dB condition) should read 65 dB, and the low one is exactly 20 dB quieter. If not, change `noise.rms` in `index.html`; keep tablet volume fixed.
-- **Noise type** (`noise.type`: white / pink / brown) is chosen in the pilot.
+- **Noise type** (`noise.type`): `changing` (see 3i) or a steady white / pink / brown noise.
 - **Recordings:** put the prompt audio in `prompts/mr/` and `prompts/hi/` (and `prompts/en/` if wanted), named exactly as listed in `prompts/README.txt`. Until a file exists, the tablet reads the text aloud with computer speech. That is for testing only, and each rating row records how it was played (`played_how`).
 - **Translations:** Marathi and Hindi are first drafts and need a native-speaker check. Send the translator the `mr` and `hi` blocks in `index.html` (they are labelled). This now includes the new executive-function instructions (keys starting `ef`, `cb`, `hf`).
 - After ANY change: bump `APP_VERSION` in `index.html` and `CACHE` in `sw.js` (same date string), re-upload, then open the app once on wifi on every tablet.
@@ -129,3 +129,15 @@ When a newer version is online, the ID screen shows **Update available** with an
 - **Numbers to remember** (number game and memory sections) now follow the same rules: digits 1–9 only, no digit repeated, neighbouring digits at least 3 apart. Before, memory numbers were fully random and could be easy (777, 123).
 - Marathi and Hindi for the number game are drafts and need a native-speaker check. New recording needed: `help_digit_1`.
 - **Ethics v10** must describe the number game and drop Corsi backward.
+
+## 3i. Changing question, changing sound, shuffled games (v2026-12-29.6)
+- **Changing-question sections replace the changing-groups sections** (`cond` = `rule`). The question above the box is "Which colour has MORE balls?" or "Which colour has FEWER balls?". The changes come at random places in both doses; the only difference is how many: 6 (low) or 12 (high) in 25 pictures (`doses.rule`). In every other section the question is always MORE.
+- **What is made salient:** a change of the question. In practice it gets its own red "The question has changed!" screen (before / now); the last change in the short practice is not announced, as in the game. A change of the group of boxes is now only a small "new group" label on the strip in practice, and nothing in the paid sections.
+- **Practice groups** change after 3, 3 and 4 pictures (they used to change on almost every picture).
+- **Buttons** now say Red / Blue (they said More red / More blue).
+- **Practice:** 10 pictures, 5 asking for MORE and then 5 asking for FEWER, with feedback. The short practice before the main game has 4 pictures with the question changing. One quiz question is about FEWER.
+- **The group** (strip at the top) changes after every 8 pictures in every section (runs of 8, 8 and 9; it used to leave the last picture with a group of its own).
+- **Sound:** both doses use a non-speech sound that keeps switching between bands of noise and tones. Each piece lasts a random 0.5 to 1.5 seconds, the same way in both doses, so only loudness differs (45 or 65 dB). `noise.type: 'changing'`. Calibrate with a sound-level meter averaged over about 30 seconds.
+- **Part 1:** the three games come in a fully random order (six orders). Hearts, flowers and mixed keep their order.
+- **New columns in `trials.csv`:** `rule` (what the question asked for), `rule_switch` (1 = the question changed on this picture), `correct_red` (the right answer to the question asked), `noise_seed`. `red_majority` still says which colour has more balls.
+- **Fixed:** a quick double tap on Next in practice skipped a picture.

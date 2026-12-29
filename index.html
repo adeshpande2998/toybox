@@ -55,7 +55,13 @@
   .prior .split { text-align: center; font-weight: 800; font-size: 21px; color: var(--ink); margin-top: 6px; }
   .prior .split .r { color: #C62828; } .prior .split .b { color: #1565C0; }
   .stim { background: #fff; border: 1px solid var(--border); border-radius: 12px; }
-  .stim svg { display: block; width: 100%; height: auto; max-height: calc(100dvh - 400px); min-height: 150px; }
+  .stim svg { display: block; width: 100%; height: auto; max-height: calc(100dvh - 412px); min-height: 150px; }
+  .cue { display: flex; align-items: center; justify-content: center; gap: 14px; border: 3px solid; border-radius: 12px; padding: 6px 14px; margin-bottom: 10px; }
+  .cue span { font-size: 24px; font-weight: 700; line-height: 1.3; text-align: center; } .cue span b { font-size: 29px; font-weight: 900; }
+  .cue.more { background: #ECFDF5; border-color: #059669; color: #065F46; } .cue.fewer { background: #FFF7ED; border-color: #C2410C; color: #7C2D12; border-style: dashed; }
+  .prior .newgrp { font-weight: 600; font-size: 12px; background: #fff; border: 1px solid var(--blue-bd); border-radius: 999px; padding: 1px 9px; margin-left: 6px; letter-spacing: 0; }
+  .bigred { color: #B91C1C; font-size: 28px; margin: 6px 0 10px; } .cuepair .lab2 { font-size: 17px; font-weight: 800; color: var(--muted); margin: 4px 0; } .cuepair .arr { font-size: 30px; font-weight: 800; line-height: 1; }
+  .cuedemo { position: relative; height: 72px; } .cuedemo > div { position: absolute; left: 0; right: 0; top: 4px; }
   .question { text-align: center; font-weight: 700; font-size: 18px; margin: 14px 0 4px; line-height: 1.35; }
   button.btn.choice { background: #fff; color: var(--ink); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; gap: 10px; }
   button.btn.choice .dot { width: 18px; height: 18px; border-radius: 50%; display: inline-block; flex: none; }
@@ -184,14 +190,14 @@
 /* =====================================================================
    TOY BOX TASK (SDSC, red/blue balls) - field build, matches study description v9 (+ EF battery, pending v10 amendment)
    Each picture: a toy box of 100 red and blue balls. Question: "Does this toy box
-   have more red balls or more blue balls?" (More red / More blue; left-right order
+   have more red balls or more blue balls?" (asked as "Which colour has MORE balls?", or FEWER in the changing-question sections; she taps Red or Blue; left-right order
    fixed per participant and counterbalanced). Prior: a row of 10 small boxes
    (e.g. 3 red + 7 blue = "out of every 10 boxes here, 3 have more red, 7 more blue");
    the box shown is drawn at random WITHOUT replacement from a set of 10 with exactly
    that mix, so the prior is literally true.
 
    SESSION: ID/centre/group > headphones > colour check >
-   EXECUTIVE-FUNCTION BATTERY (Corsi blocks forward, then digit span forward; Hearts & Flowers; ~10 min, order of the two parts random) >
+   EXECUTIVE-FUNCTION BATTERY (Corsi blocks forward, digit span forward, Hearts & Flowers; ~10 min, random order) >
    practice intro + 2 comprehension checks > 10 unpaid practice > 16 sections x 25 pictures (random order,
    2 min rest after section 8) > researcher hold screen > rating example + practice > 10 audio prompts rated 1-5
    (unpaid) > payout screen with per-section breakdown.
@@ -204,7 +210,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-29.5';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-29.6';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -221,7 +227,8 @@ const CONFIG = {
   miniBlock: DEMO ? 3 : 6,  // grouped / mixed presented in runs of this length (12 + 12 per section)
   priorRun: DEMO ? 2 : 8,   // blocked sections: prior stays the same for this many pictures
   practiceTrials: DEMO ? 4 : 10,
-  practiceMiniBlock: DEMO ? 2 : 5,
+  practicePriorRun: DEMO ? 1 : 3,   // practice: the group changes after 3 pictures (3, 3, 4), so all three groups are seen
+  practiceMiniBlock: DEMO ? 1 : 2,
   showUpFee: 250,           // rupees for coming, paid to everyone
   payLow: 1, payHigh: 4,    // rupees per correct answer; ONE section is picked at random at the end and only that section is paid
   currency: '₹',
@@ -229,13 +236,17 @@ const CONFIG = {
     { cond: 'baseline', dose: 'none', reps: 2 },
     { cond: 'wm',     dose: 'low', reps: 1 }, { cond: 'wm',     dose: 'high', reps: 1 },
     { cond: 'sound',  dose: 'low', reps: 1 }, { cond: 'sound',  dose: 'high', reps: 1 },
-    { cond: 'switch', dose: 'low', reps: 1 }, { cond: 'switch', dose: 'high', reps: 1 },
+    { cond: 'rule',   dose: 'low', reps: 1 }, { cond: 'rule',   dose: 'high', reps: 1 },   // replaced 'switch' (fast-changing prior) on 2026-12-29; 'switch' still works if put back
   ],
   // dose values: memory = digits; sound = target level in dB at the headphones; switch = prior stays for N pictures
-  doses: { wm: { low: 3, high: 7 }, sound: { low: 45, high: 65 }, switch: { low: DEMO ? 2 : 4, high: 1 } },
+  doses: { wm: { low: 3, high: 7 }, sound: { low: 45, high: 65 }, switch: { low: DEMO ? 2 : 4, high: 1 },
+    rule: { low: DEMO ? 1 : 6, high: DEMO ? 3 : 12 } },   // rule = how many times the MORE/FEWER question changes in a section, always at random places. Nothing else differs between the doses.
   // Noise is synthesised on the tablet (no audio files). Calibrate with a sound-level meter at the headphones:
   // gain 1 should read 65 dB; 0.1 is exactly 20 dB lower (45 dB). If 1 does not read 65, change noise.rms until it does.
-  noise: { type: 'pink',     // 'white' | 'pink' | 'brown' - chosen in the pilot
+  // 'changing' = non-speech sound that keeps switching at random moments between bands of noise and tones. Low and high dose use the same kind of
+  // sequence and the same timing; only the loudness differs. All pieces are matched for A-weighted loudness.
+  noise: { type: 'changing',     // 'changing' | 'white' | 'pink' | 'brown' (the last three are steady)
+           pieceMs: [500, 1500], pieceFadeMs: 30, loopMs: 40000, sampleMs: 5000,
            durationMs: [1000, 2000], fadeInMs: 400, fadeOutMs: 250, rms: 0.12 },
   soundGain: { low: 0.1, high: 1 },
   wmBlocks: DEMO ? 1 : 2,   // memory numbers per section: the section's pictures are split into this many near-equal blocks (12 + 13 for 25)
@@ -281,9 +292,13 @@ const R = {
 const STRINGS = {
 en: {
   title: 'Toy Box Game', cont: 'Continue', begin: 'Begin Section', ready: "I'm ready",
-  moreRed: 'More red', moreBlue: 'More blue',
+  btnRed: 'Red', btnBlue: 'Blue', cueMore: 'Which colour has <b>MORE</b> balls?', cueFewer: 'Which colour has <b>FEWER</b> balls?', qChange: 'The question has changed!', ruleTitle: 'The question can change!', someT: 'Sometimes', newGroup: 'new group',
+  fbRule: (fewer, c) => `The question asked for ${fewer ? 'FEWER' : 'MORE'}, so the answer is ${c}.`,
+  ruleNote: 'In this section the question changes without notice. Read it every time.',
+  spRule: "Let's practise with a changing question!",
+  qzRule: 'Which colour has FEWER balls? This box has 55 red and 45 blue balls. What do you tap?', qzRuleOpts: ['🔵 Blue', '🔴 Red', '✋ Nothing'], qzRuleFix: 'FEWER means the colour with fewer balls. Here that is blue: 45.',
   hpTitle: 'Put on your headphones',
-  hpText: 'Keep them on for the whole session! In some sections you will hear a steady noise through the headphones the whole time. You do not need to do anything when you hear it.',
+  hpText: 'Keep them on for the whole session! In some sections you will hear a sound that keeps changing in the headphones. You do not need to do anything when you hear it.',
   hpNote: 'Tap "Play sample noise". If it is too loud, tap "Call the researcher".',
   hpPlay: '▶  Play sample noise', hpOk: 'The sound is comfortable',
   ccTitle: 'Colour check', ccRed: 'Tap the RED ball', ccBlue: 'Tap the BLUE ball',
@@ -307,7 +322,7 @@ en: {
   fbCounts: (r, b) => `This box had ${r} red and ${b} blue balls.`,
   sectionPill: (k, n) => `SECTION ${k} OF ${n}`,
   sectionOf: (k, n) => `Section ${k} of ${n}`,
-  condTitle: { baseline: 'Red or blue?', wm: 'Remember a number', sound: 'Background noise', switch: 'Changing pictures' },
+  condTitle: { baseline: 'Red or blue?', wm: 'Remember a number', sound: 'Background noise', switch: 'Changing pictures', rule: 'Changing question' },
   condText: 'Each picture shows a toy box with 100 red and blue balls. For each picture, decide whether the box has more red balls or more blue balls.',
   payNote: (cur, p) => `${cur}${p} per correct answer`, payIf: 'Remember: one section is picked by chance for payment.',
   qzTitle: 'Quick check', qzAgain: 'Try again', qzAsk: 'Please call the researcher.',
@@ -315,7 +330,7 @@ en: {
   qzSnd: 'There is a noise in the headphones. What do you do?', qzSndOpts: ['😌 Nothing. Keep going.', '✋ Touch the screen', '🎧 Take off the headphones'], qzSndFix: 'Nothing! Keep looking at the pictures and answering.',
   wmNote2: 'Remember a number while you look at the pictures. Then type it in.', wmBig: (cur, b) => `${cur}${b} for each number you remember exactly`,
   wmNote: (cur, b) => `! Memory task: you will be shown a number to remember while you look at the next pictures. You will be asked to type it in afterwards. Each number typed exactly right earns ${cur}${b}.`,
-  soundNote: 'You will hear a noise through the headphones the whole time. You do not need to do anything.',
+  soundNote: 'You will hear a sound that keeps changing in the headphones, the whole time. You do not need to do anything.',
   switchNote: 'Remember: the row of boxes at the top changes sometimes. Here it changes more often, so look at it every time.',
   wmTitle: 'Remember this number',
   wmText: n => `Keep it in mind while you look at the next ${n} pictures. You will then type it in.`,
@@ -377,7 +392,7 @@ en: {
   pl1t: 'Red and blue balls in boxes', pl1: 'Children put red and blue balls into toy boxes, 100 balls in each box. We do not know how many boxes there are.',
   pl2t: 'Two kinds of box', pl2: 'A box has either 55 red and 45 blue, or 55 blue and 45 red. There is no other kind.',
   pl3t: 'Groups of 10 boxes', pl3: 'The boxes are put into groups of 10. Each group has some boxes with more red and some with more blue.',
-  pl5: 'Look at the box and decide: more red, or more blue?',
+  pl5: 'Which colour has MORE balls? Look at the box and tap red or blue.',
   nbTitle: 'New task starting!', nbText: 'Are you ready? Press Next!',
   ia1: 'A teacher asks a child to sort 1500 red balls and 1500 blue balls into 30 boxes.',
   ia2: 'She says: each box can have at most 100 balls.',
@@ -390,11 +405,11 @@ en: {
   ia8: 'And one box is picked from that group.',
   ia9: 'And it is shown to you!',
   ia10: 'You need to look at which group the box comes from, and at what is inside the box.',
-  ia11: 'Then decide: does this box have more red balls or more blue balls?',
-  ia13: 'For every new picture, she picks a box again: from the same group or from a new group. The balls are shaken up each time.',
+  ia11: 'Then answer the question: which colour has MORE balls? Tap red or blue.',
+  ia13: 'For every new picture, she picks a box again, usually from the same group. After some pictures she moves to a new group. The balls are shaken up each time.',
   ia12: 'Each correct answer earns you money!',
   ib1: 'Sometimes you will first see a number to remember, before the pictures start.', ib2: (cur, b) => `If you type it in correctly at the end, you earn ${cur}${b} extra!`,
-  ib3: 'Sometimes you will hear a noise in the headphones. This is normal. Carry on as usual!', ib4: 'Sometimes the group the box is picked from will change more often in that section!',
+  ib3: 'Sometimes you will hear a sound that keeps changing in the headphones. This is normal. Carry on as usual!', ib4: 'In some sections the question changes without notice. Read it every time.',
   qzOpen: 'Quick quiz!',
   qzSw: 'The group in the strip sometimes changes often. What should you do?', qzSwOpts: ['👀 Look at the strip every time', '🙈 Ignore the strip', '😴 Nothing'], qzSwFix: 'Look at the strip every time, because the group may have changed.',
   spMem: "Let's practise with a number!", spNoise: "Let's practise with the noise!", spSw: "Let's practise with a changing group!", letsGo: "Let's start!",
@@ -410,7 +425,7 @@ en: {
   pnTitle: 'Note: the group of boxes has changed!', pnBefore: 'Before', pnNow: 'Now', pnRemember: '',
   newTitle: 'New!', ld1: 'The group of boxes can change from one picture to the next, without any notice. Watch the strip at the top!',
   ld2: 'In some sections you will first see a number to remember.', ld3: 'Then you look at the pictures. At the end of the section you type the number in.',
-  ld4: 'In some sections you will hear a steady noise through the headphones the whole time. You do not need to do anything.', ldPlay: '▶  Hear a sample noise',
+  ld4: 'In some sections you will hear a sound that keeps changing in the headphones. You do not need to do anything.', ldPlay: '▶  Hear a sample noise',
   ldGo: "Let's practise the number!", ldNoise: 'Now a sample noise',
   secTitle: k => `Section ${k}`, nextB: 'Next',
   restMid: 'Half-way there!', restMidText: 'Take a longer break. Keep your headphones on. Press Next when you are ready.', restPress: 'Take a short break. Keep your headphones on. Press Next when you are ready.',
@@ -429,7 +444,7 @@ en: {
   eh2: 'Flowers. A flower appears on the left or on the right. Tap the button on the opposite side from the flower.',
   eh3: 'Now hearts and flowers are mixed. Heart: same side. Flower: opposite side. Look at the picture each time and go as fast as you can.',
   exp2: 'Each picture shows a toy box full of red and blue balls. Look at the box and decide: are there more red balls, or more blue balls? The row of small boxes at the top gives you a hint. Look at it too.',
-  exp3: 'Tap the button that says more red or more blue. Take as long as you like. You will not be told if you were right. At the end, one block and one section are picked by chance and you are paid for those, so try your best every time.',
+  exp3: 'Read the question above the box. When it asks for MORE, tap the colour with more balls. When it asks for FEWER, tap the colour with fewer balls. Take as long as you like. You will not be told if you were right. At the end, one block and one section are picked by chance and you are paid for those, so try your best every time.',
   exp4: 'There are short rest breaks. If you are unsure at any time, tap Back to go back, tap Listen to hear the screen read out, or tap Call the researcher and knock on the table. Someone will come and help you.',
   /* executive-function battery */
   efTitle: 'Three short games',
@@ -468,9 +483,13 @@ en: {
 },
 mr: { /* DRAFT Marathi - needs review by a native speaker */
   title: 'खेळण्याच्या डब्याचा खेळ', cont: 'पुढे जा', begin: 'भाग सुरू करा', ready: 'मी तयार आहे',
-  moreRed: 'लाल जास्त', moreBlue: 'निळे जास्त',
+  btnRed: 'लाल', btnBlue: 'निळा', cueMore: 'कोणत्या रंगाचे चेंडू <b>जास्त</b> आहेत?', cueFewer: 'कोणत्या रंगाचे चेंडू <b>कमी</b> आहेत?', qChange: 'प्रश्न बदलला आहे!', ruleTitle: 'प्रश्न बदलू शकतो!', someT: 'कधी', newGroup: 'नवीन गट', pnBefore: 'आधी', pnNow: 'आता',
+  fbRule: (fewer, c) => `प्रश्न "${fewer ? 'कमी' : 'जास्त'}" चा होता, म्हणून उत्तर आहे: ${c}.`,
+  ruleNote: 'या भागात प्रश्न न सांगता बदलतो. प्रत्येक वेळी प्रश्न वाचा.', ruleChange: 'नियम बदलला!',
+  spRule: 'चला, बदलणाऱ्या प्रश्नाचा सराव करूया!', ib4: 'काही भागांमध्ये प्रश्न न सांगता बदलतो. प्रत्येक वेळी प्रश्न वाचा.',
+  qzRule: 'कोणत्या रंगाचे चेंडू कमी आहेत? या डब्यात 55 लाल आणि 45 निळे चेंडू आहेत. तुम्ही काय दाबाल?', qzRuleOpts: ['🔵 निळा', '🔴 लाल', '✋ काहीही नाही'], qzRuleFix: '"कमी" म्हणजे ज्या रंगाचे चेंडू कमी आहेत तो रंग. इथे तो निळा आहे: 45.',
   hpTitle: 'हेडफोन लावा',
-  hpText: 'कृपया संपूर्ण वेळ हेडफोन लावून ठेवा. काही भागांमध्ये तुम्हाला हेडफोनमध्ये पूर्ण वेळ एक सतत आवाज ऐकू येईल. तो ऐकून तुम्हाला काहीही करण्याची गरज नाही.',
+  hpText: 'कृपया संपूर्ण वेळ हेडफोन लावून ठेवा. काही भागांमध्ये तुम्हाला हेडफोनमध्ये पूर्ण वेळ एक बदलता आवाज ऐकू येईल. तो ऐकून तुम्हाला काहीही करण्याची गरज नाही.',
   hpNote: '"आवाज ऐका" दाबा. आवाज खूप मोठा वाटला तर संशोधकाला सांगा.',
   hpPlay: '▶  आवाज ऐका', hpOk: 'आवाज ठीक आहे',
   ccTitle: 'रंग तपासणी', ccRed: 'लाल चेंडूवर दाबा', ccBlue: 'निळ्या चेंडूवर दाबा',
@@ -498,7 +517,7 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   condText: 'प्रत्येक चित्रात खेळण्यांचा एक डबा आहे, त्यात 100 लाल आणि निळे चेंडू आहेत. प्रत्येक चित्रासाठी ठरवा की डब्यात लाल चेंडू जास्त आहेत की निळे.',
   payNote: (cur, p) => `हा भाग पैशांसाठी निवडला गेला तर प्रत्येक बरोबर उत्तरासाठी तुम्हाला ${cur}${p} मिळतील.`,
   wmNote: (cur, b) => `! स्मरणशक्तीचे काम: पुढची चित्रे पाहताना तुम्हाला एक संख्या लक्षात ठेवायची आहे. नंतर ती टाइप करायची आहे. अगदी बरोबर टाइप केलेल्या प्रत्येक संख्येसाठी ${cur}${b} मिळतील.`,
-  soundNote: 'या भागात हेडफोनमध्ये पूर्ण वेळ एक सतत आवाज येत राहील. तुम्हाला काहीही करायचे नाही.',
+  soundNote: 'या भागात हेडफोनमध्ये पूर्ण वेळ एक बदलता आवाज येत राहील. तुम्हाला काहीही करायचे नाही.',
   switchNote: 'या भागात वरची 10 डब्यांची रांग एका चित्रातून दुसऱ्या चित्रात बदलू शकते, म्हणून ती प्रत्येक वेळी पाहा.',
   wmTitle: 'ही संख्या लक्षात ठेवा',
   wmText: n => `पुढची ${n} चित्रे पाहताना ती लक्षात ठेवा. मग तुम्हाला ती टाइप करायची आहे.`,
@@ -558,7 +577,7 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   eh2: 'फुले. फूल डाव्या किंवा उजव्या बाजूला दिसेल. फुलाच्या उलट बाजूचे बटण दाबा.',
   eh3: 'आता हृदये आणि फुले मिसळलेली असतील. हृदय: त्याच बाजू. फूल: उलट बाजू. प्रत्येक वेळी चित्र पाहा आणि शक्य तितक्या लवकर दाबा.',
   exp2: 'प्रत्येक चित्रात लाल आणि निळ्या चेंडूंनी भरलेला एक डबा असेल. डबा पाहा आणि ठरवा: लाल चेंडू जास्त आहेत की निळे? वरची छोट्या डब्यांची रांग तुम्हाला मदत करते. ती देखील पाहा.',
-  exp3: 'लाल जास्त किंवा निळे जास्त असे लिहिलेले बटण दाबा. हवा तितका वेळ घ्या. उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही. शेवटी योगायोगाने एक गट आणि एक भाग निवडले जातील आणि त्यांचे पैसे तुम्हाला मिळतील, म्हणून प्रत्येक वेळी पूर्ण प्रयत्न करा.',
+  exp3: 'डब्याच्या वरचा प्रश्न वाचा. "जास्त" विचारले असेल तर ज्या रंगाचे चेंडू जास्त आहेत तो रंग दाबा. "कमी" विचारले असेल तर ज्या रंगाचे चेंडू कमी आहेत तो रंग दाबा. हवा तितका वेळ घ्या. उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही. शेवटी योगायोगाने एक गट आणि एक भाग निवडले जातील आणि त्यांचे पैसे तुम्हाला मिळतील, म्हणून प्रत्येक वेळी पूर्ण प्रयत्न करा.',
   exp4: 'मध्ये छोट्या विश्रांती असतील. कधीही शंका वाटली तर मागे जाण्यासाठी मागे दाबा, स्क्रीन वाचून ऐकण्यासाठी ऐका दाबा, किंवा संशोधकाला बोलवा दाबून टेबलावर ठोका. कोणीतरी येऊन मदत करेल.',
   /* executive-function battery (DRAFT) */
   efTitle: 'तीन छोटे खेळ',
@@ -591,9 +610,13 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
 },
 hi: { /* DRAFT Hindi - needs review by a native speaker */
   title: 'खिलौने के डिब्बे का खेल', cont: 'आगे बढ़ें', begin: 'भाग शुरू करें', ready: 'मैं तैयार हूँ',
-  moreRed: 'लाल ज़्यादा', moreBlue: 'नीला ज़्यादा',
+  btnRed: 'लाल', btnBlue: 'नीला', cueMore: 'किस रंग की गेंदें <b>ज़्यादा</b> हैं?', cueFewer: 'किस रंग की गेंदें <b>कम</b> हैं?', qChange: 'सवाल बदल गया है!', ruleTitle: 'सवाल बदल सकता है!', someT: 'कभी', newGroup: 'नया समूह', pnBefore: 'पहले', pnNow: 'अब',
+  fbRule: (fewer, c) => `सवाल "${fewer ? 'कम' : 'ज़्यादा'}" का था, इसलिए जवाब है: ${c}।`,
+  ruleNote: 'इस भाग में सवाल बिना बताए बदलता है। हर बार सवाल पढ़िए।', ruleChange: 'नियम बदल गया!',
+  spRule: 'चलिए, बदलते सवाल का अभ्यास करते हैं!', ib4: 'कुछ भागों में सवाल बिना बताए बदलता है। हर बार सवाल पढ़िए।',
+  qzRule: 'किस रंग की गेंदें कम हैं? इस डिब्बे में 55 लाल और 45 नीली गेंदें हैं। आप क्या दबाएँगी?', qzRuleOpts: ['🔵 नीला', '🔴 लाल', '✋ कुछ नहीं'], qzRuleFix: '"कम" मतलब जिस रंग की गेंदें कम हैं। यहाँ वह नीला है: 45।',
   hpTitle: 'हेडफ़ोन लगाइए',
-  hpText: 'कृपया पूरे समय हेडफ़ोन पहने रखिए। कुछ भागों में आपको हेडफ़ोन में पूरे समय एक लगातार आवाज़ सुनाई देगी। आवाज़ सुनकर आपको कुछ भी करने की ज़रूरत नहीं है।',
+  hpText: 'कृपया पूरे समय हेडफ़ोन पहने रखिए। कुछ भागों में आपको हेडफ़ोन में पूरे समय एक बदलती हुई आवाज़ सुनाई देगी। आवाज़ सुनकर आपको कुछ भी करने की ज़रूरत नहीं है।',
   hpNote: '"आवाज़ सुनें" दबाइए। अगर आवाज़ बहुत तेज़ लगे तो शोधकर्ता को बताइए।',
   hpPlay: '▶  आवाज़ सुनें', hpOk: 'आवाज़ ठीक है',
   ccTitle: 'रंग की जाँच', ccRed: 'लाल गेंद को दबाइए', ccBlue: 'नीली गेंद को दबाइए',
@@ -621,7 +644,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   condText: 'हर तस्वीर में खिलौने का एक डिब्बा है, जिसमें 100 लाल और नीली गेंदें हैं। हर तस्वीर के लिए तय कीजिए कि डिब्बे में लाल गेंदें ज़्यादा हैं या नीली।',
   payNote: (cur, p) => `अगर यह भाग भुगतान के लिए चुना गया, तो हर सही जवाब पर आपको ${cur}${p} मिलेंगे।`,
   wmNote: (cur, b) => `! याददाश्त का काम: अगली तस्वीरें देखते समय आपको एक संख्या याद रखनी है। बाद में उसे टाइप करना होगा। जो संख्या बिल्कुल सही टाइप होगी, उस पर ${cur}${b} मिलेंगे।`,
-  soundNote: 'इस भाग में हेडफ़ोन में पूरे समय एक लगातार आवाज़ आती रहेगी। आपको कुछ करने की ज़रूरत नहीं है।',
+  soundNote: 'इस भाग में हेडफ़ोन में पूरे समय एक बदलती हुई आवाज़ आती रहेगी। आपको कुछ करने की ज़रूरत नहीं है।',
   switchNote: 'इस भाग में ऊपर के 10 डिब्बों की कतार एक तस्वीर से दूसरी तस्वीर में बदल सकती है, इसलिए हर बार उसे देखिए।',
   wmTitle: 'यह संख्या याद रखिए',
   wmText: n => `अगली ${n} तस्वीरें देखते समय इसे याद रखिए। फिर आपको इसे टाइप करना होगा।`,
@@ -681,7 +704,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   eh2: 'फूल। फूल बाईं या दाईं ओर दिखेगा। फूल की उलटी तरफ़ वाला बटन दबाइए।',
   eh3: 'अब दिल और फूल मिले-जुले होंगे। दिल: उसी तरफ़। फूल: उलटी तरफ़। हर बार तस्वीर देखिए और जितनी जल्दी हो सके दबाइए।',
   exp2: 'हर तस्वीर में लाल और नीली गेंदों से भरा एक डिब्बा होगा। डिब्बे को देखिए और तय कीजिए: लाल गेंदें ज़्यादा हैं या नीली? ऊपर छोटे डिब्बों की कतार आपको मदद देती है। उसे भी देखिए।',
-  exp3: 'लाल ज़्यादा या नीला ज़्यादा लिखा बटन दबाइए। जितनी देर चाहें लीजिए। आपको नहीं बताया जाएगा कि जवाब सही था या नहीं। अंत में संयोग से एक ब्लॉक और एक भाग चुना जाएगा और उन्हीं का भुगतान मिलेगा, इसलिए हर बार पूरी कोशिश कीजिए।',
+  exp3: 'डिब्बे के ऊपर का सवाल पढ़िए। "ज़्यादा" पूछा हो तो जिस रंग की गेंदें ज़्यादा हैं, वह रंग दबाइए। "कम" पूछा हो तो जिस रंग की गेंदें कम हैं, वह रंग दबाइए। जितनी देर चाहें लीजिए। आपको नहीं बताया जाएगा कि जवाब सही था या नहीं। अंत में संयोग से एक ब्लॉक और एक भाग चुना जाएगा और उन्हीं का भुगतान मिलेगा, इसलिए हर बार पूरी कोशिश कीजिए।',
   exp4: 'बीच में छोटे आराम होंगे। कभी भी उलझन हो तो पीछे जाने के लिए पीछे दबाइए, स्क्रीन को सुनने के लिए सुनें दबाइए, या शोधकर्ता को बुलाएँ दबाकर मेज़ पर खटखटाइए। कोई आकर मदद करेगा।',
   /* executive-function battery (DRAFT) */
   efTitle: 'तीन छोटे खेल',
@@ -1117,21 +1140,50 @@ function makeNoiseBuffer(type, ms) {
   const k = CONFIG.noise.rms / (Math.sqrt(ss / n) || 1); for (let i = 0; i < n; i++) d[i] *= k;
   return buf;
 }
+/** Non-speech sound that keeps switching. Pieces last a random pieceMs (evenly spread, so the next change cannot be predicted); each is one of
+    four bands of noise or four plain tones, never the same twice running. Every piece has the same A-weighted loudness. Same seed = same sequence. */
+const aWeight = f => { const q = f * f, a = 12194 ** 2 * q * q / ((q + 20.6 ** 2) * Math.sqrt((q + 107.7 ** 2) * (q + 737.9 ** 2)) * (q + 12194 ** 2)); return a * 1.2589; };
+function changingSamples(sr, ms, seed) {
+  const N = CONFIG.noise, r = mulberry32(seed >>> 0), n = Math.floor(sr * ms / 1000), d = new Float32Array(n), kinds = [['n', 500], ['n', 1000], ['n', 2000], ['n', 4000], ['t', 440], ['t', 660], ['t', 990], ['t', 1480]];
+  const fade = Math.max(1, Math.floor(sr * N.pieceFadeMs / 1000)), pieces = []; let at = 0, last = -1;
+  while (at < n) {
+    let k = randint(kinds.length - (last < 0 ? 0 : 1), r); if (last >= 0 && k >= last) k++; last = k;
+    let len = Math.min(n - at, Math.floor(sr * U(N.pieceMs[0], N.pieceMs[1], r) / 1000)); const [type, f] = kinds[k]; let ss = 0;
+    if (type === 'n') {   // band-pass filter (Q = 2) on white noise
+      const w = 2 * Math.PI * f / sr, al = Math.sin(w) / 4, a0 = 1 + al, b0 = al / a0, a1 = -2 * Math.cos(w) / a0, a2 = (1 - al) / a0; let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+      for (let i = 0; i < len; i++) { const x = r() * 2 - 1, y = b0 * (x - x2) - a1 * y1 - a2 * y2; x2 = x1; x1 = x; y2 = y1; y1 = y; d[at + i] = y; ss += y * y; }
+      ss *= aWeight(f) ** 2;
+    } else {   // tone with three soft overtones
+      const amp = [1, .5, .33, .25]; let pw = 0; amp.forEach((a, h) => { pw += (a * aWeight(f * (h + 1))) ** 2 / 2; });
+      for (let i = 0; i < len; i++) { const t = 2 * Math.PI * f * i / sr; d[at + i] = Math.sin(t) + .5 * Math.sin(2 * t) + .33 * Math.sin(3 * t) + .25 * Math.sin(4 * t); }
+      ss = pw * len;
+    }
+    const g = N.rms / (Math.sqrt(ss / len) || 1);
+    for (let i = 0; i < len; i++) d[at + i] *= g * Math.min(1, i / fade, (len - 1 - i) / fade);
+    pieces.push({ type, f, at: at / sr, len: len / sr }); at += len;
+  }
+  return { d, pieces };
+}
+/** The sound for noise sections, samples included: 'changing' or one of the steady noises. */
+function soundBuffer(ms, seed) {
+  if (CONFIG.noise.type !== 'changing') return makeNoiseBuffer(CONFIG.noise.type, ms);
+  const { d } = changingSamples(audioCtx.sampleRate, ms, seed), buf = audioCtx.createBuffer(1, d.length, audioCtx.sampleRate); buf.getChannelData(0).set(d); return buf;
+}
 /** Fades in over fadeInMs, out over fadeOutMs. gain 1 = 65 dB condition, 0.1 = 45 dB condition (calibrate). */
 function playNoise(gain, ms) {
   if (!audioCtx) return 'none';
   const N = CONFIG.noise, t = audioCtx.currentTime, dur = ms / 1000, fi = N.fadeInMs / 1000, fo = N.fadeOutMs / 1000;
-  const src = audioCtx.createBufferSource(); src.buffer = makeNoiseBuffer(N.type, ms);
+  const src = audioCtx.createBufferSource(); src.buffer = soundBuffer(ms, Math.floor(Math.random() * 2 ** 31));
   const g = audioCtx.createGain();
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + fi); g.gain.setValueAtTime(gain, t + Math.max(fi, dur - fo)); g.gain.linearRampToValueAtTime(0, t + dur);
   src.connect(g); g.connect(audioCtx.destination); src.start(t);
   return 'synth';
 }
 let contNoise = null;
-/** Steady background noise for a whole section. Looped buffer, fades in/out; stopNoise() ends it. Returns how it was played. */
-function startNoise(gain) {
+/** Background sound for a whole section (`ready`: a buffer made in advance). Looped buffer, fades in/out; stopNoise() ends it. Returns how it was played. */
+function startNoise(gain, seed = 1, ready = null) {
   stopNoise(); if (!audioCtx) return 'none';
-  const src = audioCtx.createBufferSource(); src.buffer = makeNoiseBuffer(CONFIG.noise.type, 20000); src.loop = true;
+  const src = audioCtx.createBufferSource(); src.buffer = ready || soundBuffer(CONFIG.noise.type === 'changing' ? CONFIG.noise.loopMs : 20000, seed); src.loop = true;
   const g = audioCtx.createGain(), t = audioCtx.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + CONFIG.noise.fadeInMs / 1000);
   src.connect(g); g.connect(audioCtx.destination); src.start(t); contNoise = { src, g }; return 'continuous';
 }
@@ -1227,8 +1279,8 @@ function boxIconSVG(color) {
   return `<svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><rect x="4" y="3" width="16" height="14" rx="1.5" fill="${c}"/>` +
     `<path d="M4 6.5 A3 3.5 0 0 0 4 13.5 M20 6.5 A3 3.5 0 0 1 20 13.5" stroke="${CONFIG.colors.line}" stroke-width="1.3" fill="none"/></svg>`;
 }
-function priorIconsHTML(n) {
-  return `<div class="prior" data-prior="${n}"><div class="lbl">${T.priorLbl}</div><div class="boxicons">${
+function priorIconsHTML(n, isNew = false) {
+  return `<div class="prior" data-prior="${n}"><div class="lbl">${T.priorLbl}${isNew ? ` <span class="newgrp">${T.newGroup}</span>` : ''}</div><div class="boxicons">${
     Array.from({ length: 10 }, (_, i) => boxIconSVG(i < n ? 'red' : 'blue')).join('')}</div><div class="split">${T.priorSplit(n, 10 - n)}</div></div>`;
 }
 
@@ -1241,7 +1293,7 @@ function arrangementSeq(n, block) {
 function blockedPriors(n, run) {
   const out = []; let order = shuffle(CONFIG.priors.slice());
   while (out.length < n) {
-    for (const p of order) for (let i = 0; i < run && out.length < n; i++) out.push(p);
+    for (const p of order) { for (let i = 0; i < run && out.length < n; i++) out.push(p); if (n - out.length < run / 2) while (out.length < n) out.push(p); }   // a short left-over joins the last run (25 pictures: 8, 8, 9)
     let next = shuffle(CONFIG.priors.slice());
     while (next[0] === order[order.length - 1]) next = shuffle(CONFIG.priors.slice());
     order = next;
@@ -1279,12 +1331,23 @@ function assignStatesInOrder(sectionList, bags) {
     t.nRed = t.redMajority ? maj : CONFIG.nBalls - maj;
   }));
 }
-function buildTrials(n, cond, priors, arrangement) {
+/** MORE / FEWER for each picture: the question changes `swaps` times, at random places, and asks for MORE and FEWER equally often (13 and 12 of 25).
+    cap stops one question from running on too long (4 pictures with 12 changes, 9 with 6). */
+function ruleSeq(n, swaps) {
+  const first = rand() < 0.5 ? 'more' : 'fewer', other = first === 'more' ? 'fewer' : 'more', cap = Math.floor(2.5 * n / (swaps + 1));
+  for (;;) {
+    const at = new Set(shuffle(Array.from({ length: n - 1 }, (_, i) => i + 1)).slice(0, swaps)), out = []; let cur = first, run = 0, max = 0;
+    for (let i = 0; i < n; i++) { if (at.has(i)) { cur = cur === first ? other : first; run = 0; } out.push(cur); max = Math.max(max, ++run); }
+    if (Math.abs(2 * out.filter(x => x === 'more').length - n) <= 1 && max <= cap) return out;
+  }
+}
+function buildTrials(n, cond, priors, arrangement, rules = null) {
   const sound = new Array(n).fill(false);
   if (cond === 'sound') sound.fill(true);   // continuous noise: every picture is heard with noise
   return priors.map((p, i) => ({
     trial: i + 1, prior: p, arrangement: arrangement[i], redMajority: null, nRed: null,
     seed: randint(2 ** 31), sound: sound[i],
+    rule: rules ? rules[i] : 'more', ruleSwitch: i === 0 ? '' : (rules && rules[i] !== rules[i - 1] ? 1 : 0),
     soundOnset: null, noiseMs: null,
   }));
 }
@@ -1308,14 +1371,15 @@ function buildSession() {
       sections.push({ cond: cell.cond, dose: cell.dose, doseValue, pay, rep,
         digits: cell.cond === 'wm' ? doseValue : null,
         soundGain: cell.cond === 'sound' ? CONFIG.soundGain[cell.dose] : null,
-        trials: buildTrials(n, cell.cond, priors, arrangementSeq(n, CONFIG.miniBlock)) });
+        noiseSeed: cell.cond === 'sound' ? randint(2 ** 31) : null,
+        trials: buildTrials(n, cell.cond, priors, arrangementSeq(n, CONFIG.miniBlock), cell.cond === 'rule' ? ruleSeq(n, doseValue) : null) });
     }
   }));
   const ordered = orderSections(sections); sections.splice(0, sections.length, ...ordered);
   sections.forEach((s, k) => { s.position = k + 1; });
   const pn = CONFIG.practiceTrials;   // v9: practice covers all three levels (3, 5, 7 in 10)
   const practice = { cond: 'practice', dose: '', doseValue: null, pay: 0, position: 0,
-    trials: buildTrials(pn, 'practice', switchingPriors(pn), arrangementSeq(pn, CONFIG.practiceMiniBlock)) };
+    trials: buildTrials(pn, 'practice', blockedPriors(pn, CONFIG.practicePriorRun), arrangementSeq(pn, CONFIG.practiceMiniBlock), Array.from({ length: pn }, (_, i) => (i < pn / 2 ? 'more' : 'fewer'))) };   // first half MORE, second half FEWER
   assignStatesInOrder([practice], makeBags());
   assignStatesInOrder(sections, makeBags());
   return { practice, sections };
@@ -1616,7 +1680,7 @@ function screenHeadphones() {
   DATA.progress = { stage: 'pre' };
   show(`${topBar('', true, true)}<h1>${T.hpTitle}</h1><p>${T.hpText}</p><div class="note blue">${T.hpNote}</div>
     <button class="btn secondary" id="play">${T.hpPlay}</button><button class="btn" id="ok">${T.hpOk}</button>`, screenHeadphones, { back: screenWelcome, help: 'hp', call: true });
-  document.getElementById('play').onclick = () => { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample', at: iso(), how: playNoise(CONFIG.soundGain.high, 1500) }), 100); };
+  document.getElementById('play').onclick = () => { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample', at: iso(), how: playNoise(CONFIG.soundGain.high, CONFIG.noise.sampleMs) }), 100); };
   document.getElementById('ok').onclick = () => { unlockAudio(); screenColourCheck(0, 0); };
 }
 /** The "did the practice make sense?" screen shown after each guided practice: listen to the animated explanation, practise again, call the researcher, or go on. */
@@ -1722,8 +1786,8 @@ const EF_BASE = '#9CA3AF', EF_HI = '#F59E0B', EF_TAP = '#374151', EF_INK = '#374
 const waitNext = (parent, tok) => new Promise(res => { const b = document.createElement('button'); b.className = 'btn'; b.id = 'go'; b.textContent = T.next; b.onclick = () => res(); parent.appendChild(b); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const efRng = task => mulberry32((DATA.seed ^ hashStr('ef_' + task)) >>> 0);
-/** Task order: the memory games (squares, then numbers: the same rule) and Hearts & Flowers, in a random but reproducible order. */
-const efPlan = () => shuffle(['corsi', 'hf'], mulberry32((DATA.seed ^ 0x0EF0EF) >>> 0)).flatMap(t => (t === 'corsi' ? ['corsi', 'digit'] : [t]));
+/** Task order: the three games in a random but reproducible order (all six orders equally likely). Inside Hearts & Flowers the blocks keep their order. */
+const efPlan = () => shuffle(['corsi', 'digit', 'hf'], mulberry32((DATA.seed ^ 0x0EF0EF) >>> 0));
 /** Block number 1-5 in the order the participant meets the blocks (stored so a resumed session keeps the numbering). */
 function efNo(key) {   // fixed by this session's planned order (Corsi/H&F order is seeded), so jumping around in the dev menu gives the same numbers
   const E = DATA.ef, ord = E.order.length ? E.order : efPlan();
@@ -2005,20 +2069,25 @@ const PL = (() => {
       <rect class="pl-sweep" x="6" y="26" width="116" height="108" rx="14" fill="rgba(224,162,27,.08)" stroke="#e0a21b" stroke-width="6"/><text class="pl-sweep" x="52" y="170" font-size="34">👆</text>`, 180),
     cAgain: () => wrap([[7, 55, 'First pick'], [7, 45, 'Same group'], [3, 45, 'New group']].map(([g, red, label], j) => { const x = 4 + j * 119; return `<g class="pl-pop" style="animation-delay:${j * 1.2}s"><rect x="${x}" y="6" width="114" height="136" rx="10" fill="#fff" stroke="#17325f" stroke-width="2.5"/>${Array.from({ length: 10 }, (_, k) => `<rect x="${x + 7 + k * 10.1}" y="16" width="8.6" height="14" rx="2" fill="${k < g ? R : B}"/>`).join('')}${box(x + 14, 42, 86, 88, red, 310 + j * 7, 2.2)}<text x="${x + 57}" y="166" text-anchor="middle" font-size="15" font-weight="800" fill="#17325f">${label}</text></g>`; }).join(''), 176),
     cTask: () => wrap(`<g transform="translate(80 0)"><rect x="20" y="8" width="320" height="176" rx="14" fill="#fff" stroke="#17325f" stroke-width="3"/>${Array.from({ length: 10 }, (_, k) => `<rect x="${34 + k * 30}" y="20" width="22" height="22" rx="3" fill="${k < 7 ? R : B}"/>`).join('')}
-      ${box(130, 52, 100, 88, 55, 41, 2.6)}<rect x="40" y="150" width="130" height="26" rx="6" fill="${R}"/><text x="105" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More red</text><rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More blue</text></g>
+      ${box(130, 52, 100, 88, 55, 41, 2.6)}<rect x="40" y="150" width="130" height="26" rx="6" fill="${R}"/><text x="105" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Red</text><rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Blue</text></g>
       <g class="pl-pop" style="animation-delay:.4s"><text x="40" y="26" text-anchor="middle" font-size="13" font-weight="800" fill="#17325f">Which</text><text x="40" y="41" text-anchor="middle" font-size="13" font-weight="800" fill="#17325f">group?</text><path d="M70 32 H108" stroke="#17325f" stroke-width="3"/><path d="M108 32 l-8 -5 v10z" fill="#17325f"/></g>
       <g class="pl-pop" style="animation-delay:2s"><text x="40" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#17325f">What is</text><text x="40" y="103" text-anchor="middle" font-size="13" font-weight="800" fill="#17325f">inside?</text><path d="M70 96 H200" stroke="#17325f" stroke-width="3"/><path d="M200 96 l-8 -5 v10z" fill="#17325f"/></g>`, 192, 440),
     c5: () => wrap(`<g transform="translate(80 0)"><rect x="20" y="8" width="320" height="176" rx="14" fill="#fff" stroke="#17325f" stroke-width="3"/>${Array.from({ length: 10 }, (_, k) => `<rect x="${34 + k * 30}" y="20" width="22" height="22" rx="3" fill="${k < 7 ? R : B}"/>`).join('')}
-      <g class="pl-pulse2">${box(130, 52, 100, 88, 55, 41, 2.6)}</g><rect x="40" y="150" width="130" height="26" rx="6" fill="${R}"/><text x="105" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More red</text><rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More blue</text>
+      <g class="pl-pulse2">${box(130, 52, 100, 88, 55, 41, 2.6)}</g><rect x="40" y="150" width="130" height="26" rx="6" fill="${R}"/><text x="105" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Red</text><rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Blue</text>
       <g class="pl-tapsw"><text class="pl-hand" x="90" y="212" font-size="30">👆</text></g></g>`, 216, 440),
     c4: () => wrap(`<rect x="20" y="8" width="320" height="176" rx="14" fill="#fff" stroke="#17325f" stroke-width="3"/><g class="pl-pulse">${Array.from({ length: 10 }, (_, k) => `<rect x="${34 + k * 30}" y="20" width="22" height="22" rx="3" fill="${k < 7 ? R : B}"/>`).join('')}</g>
-      <g class="pl-pulse2">${box(130, 52, 100, 88, 55, 41, 2.6)}</g><rect x="40" y="150" width="130" height="26" rx="6" fill="${R}"/><text x="105" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More red</text>
-      <rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">More blue</text>`, 192),
+      <g class="pl-pulse2">${box(130, 52, 100, 88, 55, 41, 2.6)}</g><rect x="40" y="150" width="130" height="26" rx="6" fill="${R}"/><text x="105" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Red</text>
+      <rect x="190" y="150" width="130" height="26" rx="6" fill="${B}"/><text x="255" y="168" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Blue</text>`, 192),
   };
 })();
 const MONEY_SVG = () => `<svg class="pl-story" viewBox="0 0 360 110"><text class="mp-a" x="92" y="78" text-anchor="middle" font-size="64" font-weight="800" fill="#065F46" font-family="sans-serif">${cur}1</text><text class="mp-b" x="268" y="78" text-anchor="middle" font-size="64" font-weight="800" fill="#065F46" font-family="sans-serif">${cur}4</text></svg>`;
 const NUMSHOW_SVG = () => `<svg viewBox="0 0 360 100"><g class="swap1"><rect x="90" y="14" width="180" height="70" rx="12" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="3"/><text x="180" y="66" text-anchor="middle" font-size="44" font-weight="800" fill="#1D4ED8" font-family="monospace" letter-spacing="8">4 8 1</text></g><g class="swap2"><text x="180" y="66" text-anchor="middle" font-size="44">🖼️ 🖼️ 🖼️</text></g></svg>`;
 const NUMTYPE_SVG = () => `<svg viewBox="0 0 360 110">${['4', '8', '1'].map((d, k) => `<rect x="${60 + k * 56}" y="20" width="46" height="56" rx="8" fill="#fff" stroke="#D1D5DB" stroke-width="2"/><text x="${83 + k * 56}" y="60" text-anchor="middle" font-size="30" font-weight="800" fill="#111" font-family="monospace" style="opacity:0;animation:tbT${k} 5s infinite">${d}</text>`).join('')}<text x="290" y="62" text-anchor="middle" font-size="34" font-weight="800" fill="#065F46" font-family="sans-serif" style="opacity:0;animation:tbT3 5s infinite">+${cur}${CONFIG.wmBonus}</text></svg>`;
+/** The question above each box: which colour has MORE, or FEWER, balls? */
+const cueHTML = rule => { const f = rule === 'fewer'; return `<div class="cue ${f ? 'fewer' : 'more'}" data-rule="${rule}"><span>${f ? T.cueFewer : T.cueMore}</span></div>`; };
+/** Both questions one above the other: "Before / Now" when it has just changed, "Sometimes / Sometimes" on the instruction cards. */
+const cuePairHTML = (a, b, la = T.pnBefore, lb = T.pnNow) => `<div class="cuepair"><div class="lab2">${la}</div>${cueHTML(a)}<div class="arr">↕</div><div class="lab2">${lb}</div>${cueHTML(b)}</div>`.replace('↕', la === T.pnBefore ? '↓' : '↕');
+const cueBothHTML = () => cuePairHTML('more', 'fewer', T.someT, T.someT);
 const STRIPFLIP_SVG = () => { const strip = (k, c) => `<g class="${c}">${Array.from({ length: 10 }, (_, i) => `<rect x="${24 + i * 32}" y="10" width="24" height="20" rx="3" fill="${i < k ? '#E24B4A' : '#378ADD'}"/>`).join('')}</g>`; return `<svg viewBox="0 0 360 40">${strip(3, 'swap1')}${strip(7, 'swap2')}</svg>`; };
 function screenPracticeIntro() {
   DATA.progress = { stage: 'practice_intro' };
@@ -2041,7 +2110,7 @@ function screenPracticeIntro() {
   ], () => screenUnderstood(1), screenBreak, 'practice');
 }
 /** Sample of the background noise on an instruction card (the quieter level, so it is comfortable). */
-function sampleNoise() { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample_intro', at: iso(), how: playNoise(CONFIG.soundGain.low, 2500) }), 100); }
+function sampleNoise() { unlockAudio(); setTimeout(() => DATA.audioEvents.push({ t: 'sample_intro', at: iso(), how: playNoise(CONFIG.soundGain.low, CONFIG.noise.sampleMs) }), 100); }
 /** Second set of instruction cards: the three extra things that can happen in a section. */
 function screenPracticeIntro2() {
   DATA.progress = { stage: 'practice_intro' };
@@ -2049,7 +2118,7 @@ function screenPracticeIntro2() {
     { icon: '🆕', title: T.newTitle, extra: `<div class="expl">${NUMSHOW_SVG()}</div>`, text: T.ib1 },
     { icon: '❗', extra: `<div class="expl">${NUMTYPE_SVG()}</div>`, text: T.ib2(cur, CONFIG.wmBonus) },
     { icon: '🎧', text: T.ib3, extra: `<button class="btn secondary" style="max-width:360px;margin:6px auto 14px" onclick="sampleNoise()">${T.ldPlay}</button>` },
-    { icon: '🔁', extra: `<div class="expl">${STRIPFLIP_SVG()}</div>`, text: T.ib4 },
+    { title: `<span class="bigred">${T.ruleTitle}</span>`, extra: cueBothHTML(), text: T.ib4 },
   ], () => screenUnderstood(2), () => screenUnderstood(1), 'practice2');
 }
 /** "Did you understand?" after each set of cards: go back, listen to an explanation, call the researcher, or go on. */
@@ -2073,7 +2142,7 @@ function screenChecks(step, tries) {
     { key: 'box_row', q: T.chk1Q, intro: priorIconsHTML(7), opts: ['3', '7', '10'], correct: 1, fix: T.chk1Fix },
     { key: 'wm_quiz', q: T.qzWm, intro: '<div class="digits">4 8 1</div>', opts: Array.from(T.qzWmOpts), correct: 0, fix: T.qzWmFix },
     { key: 'sound_quiz', q: T.qzSnd, intro: '<div style="font-size:64px;text-align:center;margin:10px 0">🎧 🔊</div>', opts: Array.from(T.qzSndOpts), correct: 0, fix: T.qzSndFix },
-    { key: 'switch_quiz', q: T.qzSw, intro: '<div style="font-size:64px;text-align:center;margin:10px 0">🔁 🔴🔵</div>', opts: Array.from(T.qzSwOpts), correct: 0, fix: T.qzSwFix },
+    { key: 'rule_quiz', q: T.qzRule, intro: cueHTML('fewer'), opts: Array.from(T.qzRuleOpts), correct: 0, fix: T.qzRuleFix },
   ];
   if (step >= defs.length) return storyCards(() => [{ icon: '👆', text: T.pi7, btn: T.cont }], () => runPractice(), null, 'practice_go');
   const d = defs[step], order = shuffle(d.opts.map((_, k) => k));
@@ -2102,8 +2171,16 @@ function screenShortPractice() {
   DATA.progress = { stage: 'short_practice' }; save();
   const base = state.session.practice, mk = (round, extra = {}) => Object.assign(Object.create(base), { summary: { correct: 0, memCorrect: 0 }, _round: round, position: 0, _notes: 3 }, extra);
   const card = (icon, text, next) => storyCards(() => [{ icon, text, btn: T.cont }], next, null, 'short_practice');
-  const sw = () => card('🔁', T.spSw, () => { const ps = mk('switch'); runTrial(ps, base.trials[1], () => setTimeout(() => runTrial(ps, base.trials[2], done), CONFIG.interTrialMs)); });
-  const noise = () => card('🎧', T.spNoise, () => { const ps = mk('noise', { soundGain: CONFIG.soundGain.high }); startNoise(ps.soundGain); runTrial(ps, base.trials[3], () => { stopNoise(); sw(); }); });
+  const sw = () => card('🔁', T.spRule, () => {   // four pictures with the rule changing
+    const ps = mk('rule'), rules = ['fewer', 'more', 'more', 'fewer'], one = k => {
+      if (k >= rules.length) return done();
+      const prev = k ? rules[k - 1] : 'more', t = { ...base.trials[(k + 4) % base.trials.length], rule: rules[k], ruleSwitch: k && rules[k] !== prev ? 1 : 0 };
+      const go = () => runTrial(ps, t, () => setTimeout(() => one(k + 1), CONFIG.interTrialMs));
+      return k < 2 ? screenRuleNote(prev, rules[k], go) : go();   // the first two changes are announced; the last one she has to notice herself, as in the game
+    };
+    one(0);
+  });
+  const noise = () => card('🎧', T.spNoise, () => { const ps = mk('noise', { soundGain: CONFIG.soundGain.high }); startNoise(ps.soundGain, 7); runTrial(ps, base.trials[3], () => { stopNoise(); sw(); }); });
   const done = () => { state._shortDone = true; DATA.progress = { stage: 'practice_ready' }; save(); screenReadyMain(); };
   card('🔢', T.spMem, () => {
     const ps = mk('mem', { digits: 3 }), digits = makeNumber(3);
@@ -2135,10 +2212,12 @@ function screenSectionNote(sec) {
   const strip = (k, c) => `<g class="${c}">${Array.from({ length: 10 }, (_, i) => `<rect x="${24 + i * 32}" y="10" width="24" height="20" rx="3" fill="${i < k ? '#E24B4A' : '#378ADD'}"/>`).join('')}</g>`;
   const card = sec.cond === 'wm' ? { icon: '❗', text: T.wmNote2, big: T.wmBig(cur, CONFIG.wmBonus) }
     : sec.cond === 'sound' ? { icon: '🎧', text: T.soundNote }
+    : sec.cond === 'rule' ? { title: `<span class="bigred">${T.ruleTitle}</span>`, text: T.ruleNote, extra: cueBothHTML() }
     : { icon: '🔁', text: T.switchNote, extra: `<div class="expl"><svg viewBox="0 0 360 40">${strip(3, 'swap1')}${strip(7, 'swap2')}</svg></div>` };
   show(`${topBar('', true, true)}${cardHTML(card, 0, 1).replace('id="go">' + T.next, 'id="go">' + T.begin)}`,
     () => screenSectionNote(sec), { back: () => screenSectionIntro(sec), help: 'section_' + sec.cond });
   document.getElementById('go').onclick = () => runSection(sec, afterSection, 0, null);
+  if (sec.cond === 'sound' && !sec._buf) setTimeout(() => { if (audioCtx && !sec._buf) sec._buf = soundBuffer(CONFIG.noise.type === 'changing' ? CONFIG.noise.loopMs : 20000, sec.noiseSeed); }, 60);   // made while she reads, so the section starts at once
 }
 /** One picture-based question, asked the first time a memory or noise section appears. Wrong: shown the answer, tries again; a second miss: call the researcher. */
 function screenSectionQuiz(sec, tries, cont) {
@@ -2165,7 +2244,7 @@ function summaryFromData(sec) {
 function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'trial') {
   const isPractice = sec.cond === 'practice', len = sec.trials.length; if (isPractice) sec._notes = 0;
   sec.summary = summaryFromData(sec);
-  stopNoise(); if (sec.cond === 'sound') sec._noiseHow = startNoise(sec.soundGain ?? 1);
+  stopNoise(); if (sec.cond === 'sound') { sec._noiseHow = startNoise(sec.soundGain ?? 1, sec.noiseSeed, sec._buf); sec._buf = null; }
   let i = startAt, digits = null;
   // pending = resuming inside a memory block: 'recall' asks for the number directly, anything else shows it again first
   let pending = (sec.cond === 'wm' && resumeDigits) ? { digits: resumeDigits, recall: phase === 'recall' } : null;
@@ -2191,16 +2270,14 @@ function runSection(sec, onDone, startAt = 0, resumeDigits = null, phase = 'tria
       mark('trial');
       setTimeout(step, CONFIG.interTrialMs);
     }, isPractice && typeof sec._round === 'number' ? () => { if (i > 0) { i--; mark('trial'); step(); } else { stopNoise(); screenQuizOpener(); } } : null);
-    if (isPractice && i > 0 && sec.trials[i].prior !== sec.trials[i - 1].prior && (sec._notes = sec._notes || 0) < 3 && sec._round !== 'mem') { sec._notes++; return screenPriorNote(sec.trials[i - 1].prior, sec.trials[i].prior, goTrial); }
+    if (isPractice && i > 0 && sec.trials[i].rule !== sec.trials[i - 1].rule) return screenRuleNote(sec.trials[i - 1].rule, sec.trials[i].rule, goTrial);
     goTrial();
   };
   step();
 }
-/** Practice only: shows that the group of boxes changed (the real rounds change it silently). */
-function screenPriorNote(prev, now, cont) {
-  show(`${topBar(T.practiceTitle)}<div class="story"><h2 style="color:#B91C1C;font-size:26px">${T.pnTitle}</h2>
-    <div class="small" style="font-size:17px;font-weight:800">${T.pnBefore}</div>${priorIconsHTML(prev)}<div style="font-size:30px;font-weight:800;line-height:1">↓</div><div class="small" style="font-size:17px;font-weight:800">${T.pnNow}</div>${priorIconsHTML(now)}
-    </div><button class="btn" id="go">${T.nextB}</button>`);
+/** Practice only: the rule changes from MORE to FEWER half-way through. */
+function screenRuleNote(prev, now, cont) {
+  show(`${topBar(T.practiceTitle)}<div class="story"><h2 class="bigred">${T.qChange}</h2>${cuePairHTML(prev, now)}</div><button class="btn" id="go">${T.next}</button>`);
   document.getElementById('go').onclick = cont;
 }
 function screenEncode(digits, sec, n, done) {
@@ -2232,15 +2309,14 @@ function screenRecall(shown, sec, block, done) {
   draw();
 }
 function choiceBtn(color) {
-  return `<button class="btn choice" id="${color}"><span class="dot" style="background:${CONFIG.colors[color]}"></span>${color === 'red' ? T.moreRed : T.moreBlue}</button>`;
+  return `<button class="btn choice" id="${color}"><span class="dot" style="background:${CONFIG.colors[color]}"></span>${color === 'red' ? T.btnRed : T.btnBlue}</button>`;
 }
 function runTrial(sec, tr, done, back) {
   const isPractice = sec.cond === 'practice', n = state.session.sections.length, total = sec.trials.length, display = makeDisplay(tr.seed, tr.nRed, tr.arrangement);
   const left = isPractice ? T.practiceTitle : '';
   show(`${topBar(left)}${progBar(overallPct(sec, tr.trial - 1))}
-    ${priorIconsHTML(tr.prior)}
+    ${priorIconsHTML(tr.prior, typeof sec._round === 'number' && tr.trial > 1 && sec.trials[tr.trial - 2].prior !== tr.prior)}${cueHTML(tr.rule)}
     <div class="stim" id="stim"></div><p class="small" style="text-align:center;margin:6px 0 0">${T.lookHint}</p>
-    <div class="question">${T.question}</div>
     <div class="row">${DATA.redButtonLeft ? choiceBtn('red') + choiceBtn('blue') : choiceBtn('blue') + choiceBtn('red')}</div><div id="fb"></div>`, null, back ? { back } : {});
   document.getElementById('stim').appendChild(drawStimulus(display));
   let onset = null, answered = false, soundTimer = null, soundInfo = { played: '', at: null };
@@ -2251,21 +2327,22 @@ function runTrial(sec, tr, done, back) {
   const answer = red => {
     if (answered || onset === null) return;
     answered = true; clearTimeout(soundTimer);
-    const rt = Math.round(performance.now() - onset), correct = (red ? 1 : 0) === tr.redMajority ? 1 : 0;
+    const rt = Math.round(performance.now() - onset), wantRed = tr.rule === 'fewer' ? 1 - tr.redMajority : tr.redMajority, correct = (red ? 1 : 0) === wantRed ? 1 : 0;
     if (!isPractice && correct) sec.summary.correct++;
     DATA.trials.push({
       pid: DATA.pid, centre: DATA.centre, group: DATA.group, practice: isPractice ? 1 : 0, section_position: sec.position, condition: sec.cond, dose: sec.dose || '', dose_value: sec.doseValue ?? '', pay: sec.pay,
       trial: tr.trial, practice_round: isPractice ? (sec._round || 1) : '', prior: tr.prior, arrangement: tr.arrangement, red_side: display.redSide || '',
-      n_red: tr.nRed, n_blue: CONFIG.nBalls - tr.nRed, red_majority: tr.redMajority,
+      n_red: tr.nRed, n_blue: CONFIG.nBalls - tr.nRed, red_majority: tr.redMajority, rule: tr.rule, rule_switch: tr.ruleSwitch, correct_red: wantRed,
       response_red: red ? 1 : 0, correct, rt_ms: rt, red_button_left: DATA.redButtonLeft ? 1 : 0, display_seed: tr.seed, language: LANG,
-      sound_scheduled: tr.sound ? 1 : 0, noise_type: tr.sound ? CONFIG.noise.type : '', sound_gain: sec.soundGain ?? '',
+      sound_scheduled: tr.sound ? 1 : 0, noise_type: tr.sound ? CONFIG.noise.type : '', sound_gain: sec.soundGain ?? '', noise_seed: sec.noiseSeed ?? '',
       sound_played: soundInfo.played, timestamp: iso(), app_version: APP_VERSION,
     });
     save();
     app.querySelectorAll('.row button').forEach(b => { b.disabled = true; });
     if (isPractice) {
-      document.getElementById('fb').innerHTML = `<div class="fb ${correct ? 'ok' : 'no'}">${correct ? T.fbOk : T.fbNo} ${T.fbCounts(tr.nRed, CONFIG.nBalls - tr.nRed)}</div>`;
+      document.getElementById('fb').innerHTML = `<div class="fb ${correct ? 'ok' : 'no'}">${correct ? T.fbOk : T.fbNo} ${T.fbCounts(tr.nRed, CONFIG.nBalls - tr.nRed)}<br>${T.fbRule(tr.rule === 'fewer', wantRed ? T.btnRed : T.btnBlue)}</div>`;
       const nb = document.createElement('button'); nb.className = 'btn'; nb.id = 'go'; nb.textContent = T.next; nb.onclick = () => { nb.onclick = null; nb.disabled = true; done(); }; app.appendChild(nb);   // one tap only: a double tap must not skip a picture
+      nb.scrollIntoView({ block: 'end', behavior: 'smooth' });   // short screens: bring the feedback and Next into view
     } else done();
   };
   document.getElementById('red').onclick = () => answer(true);
@@ -2399,7 +2476,7 @@ function screenDone() {
 /** Researcher only (PIN). The participant never sees earnings or per-section counts; pay after the outtake form. */
 function screenPayout() {
   const pay = computePayment(DATA), sec = pay.section, ef = pay.ef, line = (a, b, strong) => `<tr class="${strong ? 'total' : 'sec'}"><td>${a}</td><td class="r">${b}</td></tr>`;
-  const names = { baseline: 'Red or blue', wm: 'Memory', sound: 'Noise', switch: 'Changing priors' };
+  const names = { baseline: 'Red or blue', wm: 'Memory', sound: 'Noise', switch: 'Changing priors', rule: 'Changing question' };
   let rows = line('Visit fee', `${cur}${pay.showUp}`);
   rows += ef.block ? line(`Executive-function tasks: <b>${esc(ef.block.label)}</b> picked by chance<br><span class="small" style="color:#6B7280">${ef.block.correct} of ${ef.block.n} correct × ${cur}${ef.per}</span>`, `${cur}${ef.pay}`) : line('Executive-function tasks: nothing played', `${cur}0`);
   if (sec) {
@@ -2439,12 +2516,12 @@ async function devEF(task, opt) {
   document.getElementById('go').onclick = () => devGo(nxt);
 }
 const DEV_GROUPS = () => {
-  const secs = state.session ? state.session.sections : null, names = { baseline: 'Red or blue', wm: 'Memory', sound: 'Noise', switch: 'Changing priors' };
+  const secs = state.session ? state.session.sections : null, names = { baseline: 'Red or blue', wm: 'Memory', sound: 'Noise', switch: 'Changing priors', rule: 'Changing question' };
   const sec = Array.from({ length: CONFIG.design.reduce((a, c) => a + c.reps, 0) * 2 }, (_, k) => [`s${k}`, secs ? `Section ${k + 1}: ${names[secs[k].cond]}${secs[k].dose && secs[k].dose !== 'none' ? ' (' + secs[k].dose + ')' : ''}, pay ${cur}${secs[k].pay}` : `Section ${k + 1}`]);
   return [
     ['0. Start', [['welcome', 'Welcome cards'], ['hp', 'Headphones'], ['cc', 'Colour check']]],
     ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, all games)'], ['corsi_f', 'Corsi (square game)'], ['digit', 'Digit span (number game)'], ['hf', 'Hearts & Flowers: whole game (3 blocks)'], ['hf_c', '   Hearts block'], ['hf_i', '   Flowers block'], ['hf_m', '   Mixed block'], ['brk', 'Break between the two parts']]],
-    ['2. Picture game: learning', [['prac', 'Intro cards (first set)'], ['understood', 'Did you understand? screen'], ['intro2', 'Second set of cards (number, noise, changing)'], ['checks', 'Comprehension quiz (all blocks)'], ['shortprac', 'Short practices (number, noise, changing)'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
+    ['2. Picture game: learning', [['prac', 'Intro cards (first set)'], ['understood', 'Did you understand? screen'], ['intro2', 'Second set of cards (number, noise, changing question)'], ['checks', 'Comprehension quiz (all blocks)'], ['shortprac', 'Short practices (number, noise, changing question)'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
     ['3. Picture game: sections', sec.concat([['rest', 'End-of-section break'], ['mid', 'Half-way break (after section 8)']])],
     ['4. After the pictures', [['hold', 'Hold screen (researcher PIN)'], ['rate', 'Rating exercise intro cards'], ['ratedemo', 'Rating worked example'], ['rateprac', 'Rating practice'], ['ratestart', 'Rating start screen'], ['rateq', 'Rating prompts'], ['done', 'Thank-you screen'], ['payout', 'Payout screen (researcher)']]],
     ['5. Tools', [['panel', 'Researcher panel'], ['id', 'ID screen (new session)']]],
