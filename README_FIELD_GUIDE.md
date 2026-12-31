@@ -155,3 +155,9 @@ When a newer version is online, the ID screen shows **Update available** with an
 - **Listen button:** shown only on screens that have a clip. A clip stops when the screen changes, and a second tap restarts it. Plays in the rating practice are logged in `help.csv` (`<suggestion>:listen:file`).
 - **Changing a line:** change the text in `index.html` AND make a new clip with the same file name, then bump the version. Otherwise the voice and the screen say different things.
 - **v2026-12-31.2:** "This is normal" removed from the changing-sound line in Marathi and English (already gone in Hindi); two typos corrected in the official suggestions (Hindi 2.5: करें; Marathi 11.1: प्राण्याचा), after Hindi 11.1 (ऐसे जानवर) in .1. The printed field cards may still have the old spellings.
+
+## 3j. When the app sends her to the researcher (v2026-12-31.3)
+
+- After two wrong answers to the same quiz question, and after two hearts-and-flowers practices under 75% correct, the only way on is the researcher's PIN. Before this version she could tap Continue.
+- Explain with the printed help card for that topic, then enter the PIN; the app goes on to the next step.
+- `help.csv` logs these as `sent_to_researcher` (screen `quiz_...` or `hf_practice_...`). When she asks for help herself it is still `call_researcher`, so `help_researcher_calls` in `sessions.csv` counts only her own calls.

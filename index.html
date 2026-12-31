@@ -210,7 +210,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-31.2';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-31.3';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -1741,11 +1741,11 @@ function wireExtras(o) {
 }
 function show(html, again, o = {}) { stopAudioNow(); app.innerHTML = html; redraw = again || null; window.scrollTo(0, 0); wireBar(); wireExtras(o); }
 /** The participant asks for the researcher: knock on the table. Only the researcher's PIN continues. */
-function screenCall(from, back) {
-  helpLog(from, 'call_researcher');
+function screenCall(from, back, sent = false) {   // sent = the app sent her here after repeated misses (she did not ask)
+  helpLog(from, sent ? 'sent_to_researcher' : 'call_researcher');
   show(`${topBar('', false, true)}<div class="card" style="text-align:center"><h1>${T.callTitle}</h1><p style="font-size:20px">${T.callText}</p><div style="font-size:90px">✋</div></div>
-    <div class="rlink"><button class="stop" id="rs">${R.researcher}</button></div>`, () => screenCall(from, back));
-  document.getElementById('rs').onclick = () => askPin(() => { helpLog(from, 'researcher_resumed'); back(); }, () => screenCall(from, back));
+    <div class="rlink"><button class="stop" id="rs">${R.researcher}</button></div>`, () => screenCall(from, back, sent));
+  document.getElementById('rs').onclick = () => askPin(() => { helpLog(from, 'researcher_resumed'); back(); }, () => screenCall(from, back, sent));
 }
 
 
@@ -2315,7 +2315,8 @@ async function hfPractice(tok, Rg, block, n, reminder, round = 1) {
   const H = CONFIG.ef.hf;
   for (let att = 1; att <= 2; att++) {
     if (await hfBlock(tok, Rg, block, n, 'practice', att + (round - 1) * 2) >= H.minPracticeAcc) return;
-    await efInfo(tok, () => `${topBar('', true, true)}<h2>${att === 1 ? T.hfAgain : T.chkAsk}</h2>${reminder()}<button class="btn" id="go">${T.cont}</button>`);
+    await efInfo(tok, () => `${topBar('', true, true)}<h2>${att === 1 ? T.hfAgain : T.chkAsk}</h2>${reminder()}<button class="btn" id="go">${att === 1 ? T.cont : T.callRes}</button>`);
+    if (att === 2) await new Promise((res, rej) => screenCall('hf_practice_' + block, () => (tok === efTok ? res() : rej(ABORT)), true));   // only the researcher's PIN goes on
   }
 }
 async function runHF(tok, only = null) {
@@ -2472,8 +2473,8 @@ function screenChecks(step, tries) {
     app.querySelectorAll('.btn.opt').forEach(x => { x.disabled = true; });
     const last = !ok && tries >= 1;
     document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? T.chkRight : d.fix}${last ? '<br>' + T.chkAsk : ''}</div>
-      <button class="btn" id="nx">${ok || last ? T.cont : T.chkAgain}</button>`;
-    document.getElementById('nx').onclick = () => (ok || last ? screenChecks(step + 1, 0) : screenChecks(step, tries + 1));
+      <button class="btn" id="nx">${ok ? T.cont : last ? T.callRes : T.chkAgain}</button>`;
+    document.getElementById('nx').onclick = () => (ok ? screenChecks(step + 1, 0) : last ? screenCall('quiz_' + d.key, () => screenChecks(step + 1, 0), true) : screenChecks(step, tries + 1));   // second miss: only the researcher's PIN goes on
   });
 }
 /** Guided practice of the picture task (with feedback), then one short practice each for the number, the noise and the changing group, then the "did it make sense?" screen. */
@@ -2546,8 +2547,8 @@ function screenSectionQuiz(sec, tries, cont) {
     const k = Number(b.dataset.k), ok = k === 0, last = !ok && tries >= 1;
     DATA.checks.push({ check: sec.cond + '_quiz', attempt: tries + 1, picked: opts[k], ok: ok ? 1 : 0, t: iso() }); save();
     app.querySelectorAll('.btn.opt').forEach(x => { x.disabled = true; });
-    document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? T.chkRight : fix}${last ? '<br>' + T.qzAsk : ''}</div><button class="btn" id="nx">${ok || last ? T.nextB : T.qzAgain}</button>`;
-    document.getElementById('nx').onclick = () => { if (ok || last) cont(); else screenSectionQuiz(sec, tries + 1, cont); };
+    document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'ok' : 'no'}">${ok ? T.chkRight : fix}${last ? '<br>' + T.qzAsk : ''}</div><button class="btn" id="nx">${ok ? T.nextB : last ? T.callRes : T.qzAgain}</button>`;
+    document.getElementById('nx').onclick = () => { if (ok) cont(); else if (last) screenCall('quiz_' + sec.cond, cont, true); else screenSectionQuiz(sec, tries + 1, cont); };
   });
 }
 function summaryFromData(sec) {
