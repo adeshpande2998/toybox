@@ -210,7 +210,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-31.1';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-31.2';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -411,7 +411,7 @@ en: {
   ia13: 'For every new picture, she picks a box again, usually from the same group. After some pictures she moves to a new group. The balls are shaken up each time.',
   ia12: 'Each correct answer earns you money!',
   ib1: 'Sometimes you will first see a number to remember, before the pictures start.', ib2: (cur, b) => `If you type it in correctly at the end, you earn ${cur}${b} extra!`,
-  ib3: 'Sometimes you will hear a sound that keeps changing in the headphones. This is normal. Carry on as usual!', ib4: 'In some sections the question changes without notice. Read it every time.',
+  ib3: 'Sometimes you will hear a sound that keeps changing in the headphones. Carry on as usual!', ib4: 'In some sections the question changes without notice. Read it every time.',
   qzOpen: 'Quick quiz!',
   qzSw: 'The group in the strip sometimes changes often. What should you do?', qzSwOpts: ['👀 Look at the strip every time', '🙈 Ignore the strip', '😴 Nothing'], qzSwFix: 'Look at the strip every time, because the group may have changed.',
   spMem: "Let's practise with a number!", spNoise: "Let's practise with the noise!", spSw: "Let's practise with a changing group!", letsGo: "Let's start!",
@@ -768,7 +768,7 @@ Object.assign(STRINGS.mr, {
   ia12: "प्रत्येक बरोबर उत्तरासाठी तुम्हाला पैसे मिळतात!",
   ib1: "कधी कधी चित्रं सुरू होण्याआधी तुम्हाला लक्षात ठेवण्यासाठी एक नंबर दिसेल.",
   ib2: (cur, b) => `शेवटी तुम्ही तो बरोबर टाइप केला, तर तुम्हाला ${cur}${b} जास्तीचे मिळतील!`,
-  ib3: "कधी कधी तुम्हाला हेडफोनमध्ये सतत बदलत राहणारा आवाज ऐकू येईल. हे नेहमीचंच आहे. नेहमीप्रमाणे चालू ठेवा!",
+  ib3: "कधी कधी तुम्हाला हेडफोनमध्ये सतत बदलत राहणारा आवाज ऐकू येईल. नेहमीप्रमाणे चालू ठेवा!",
   undTitle: "तुम्हाला समजलं का?",
   undBack: "↩ सूचनांकडे परत जा",
   undYes: "👍 हो, मला समजलं",
@@ -1051,8 +1051,8 @@ Object.assign(STRINGS.hi, {
   wtot: (cur, mx) => `कुल मिलाकर आपको ${cur}${mx} तक मिल सकते हैं।`
 });
 /* 2026-12-31: explanation texts for the spoken clips. Marathi and Hindi: new lines need a native-speaker check. */
-Object.assign(STRINGS.en, {"exp3": "Which colour has more balls? Tap that colour: red or blue. Take as long as you like. You will not be told if you were right. At the end, one block and one section are picked by chance and you are paid for those, so try your best every time.", "exp4": "There are short rest breaks. If something is still not clear, tap \"Call the researcher\" on the next screen and knock on the table. Someone will come and help you.", "xnum": "In some sections, you will first see a number, before the pictures start. Remember it while you look at the pictures. Then type it in. If you type it in correctly, you earn extra money.", "xsnd": "In some sections, you will hear a sound that keeps changing in the headphones. This is normal. You do not need to do anything. Keep looking at the pictures and answering.", "xrule": "In some sections, the question changes without notice. Read it every time. When it asks for MORE, tap the colour with more balls. When it asks for FEWER, tap the colour with fewer balls.", "w6": "Not sure about something? Tap Back to go back. If you still need help, you can call the researcher by knocking on the table."});
-Object.assign(STRINGS.mr, {"exp3": "कोणत्या रंगाचे बॉल जास्त आहेत? तो रंग दाबा: लाल किंवा निळा. हवा तितका वेळ घ्या. उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही. शेवटी योगायोगाने एक ब्लॉक आणि एक भाग निवडले जातील आणि त्यांचे पैसे तुम्हाला मिळतील, म्हणून प्रत्येक वेळी पूर्ण प्रयत्न करा.", "exp4": "मध्ये छोट्या विश्रांती असतील. अजूनही काही समजलं नसेल, तर पुढच्या स्क्रीनवर \"संशोधकाला बोलवा\" दाबा आणि टेबलावर ठोका. कोणीतरी येऊन मदत करेल.", "xnum": "काही भागांमध्ये चित्रं सुरू होण्याआधी तुम्हाला एक नंबर दिसेल. चित्रं पाहताना तो लक्षात ठेवा. मग तो टाइप करा. तो बरोबर टाइप केला, तर तुम्हाला जास्तीचे पैसे मिळतील.", "xsnd": "काही भागांमध्ये तुम्हाला हेडफोनमध्ये सतत बदलत राहणारा आवाज ऐकू येईल. हे नेहमीचंच आहे. तुम्हाला काहीही करायचे नाही. चित्रं पाहत राहा आणि उत्तरं देत राहा.", "xrule": "काही भागांमध्ये प्रश्न न सांगता बदलतो. प्रत्येक वेळी प्रश्न वाचा. \"जास्त\" विचारले असेल तर ज्या रंगाचे बॉल जास्त आहेत तो रंग दाबा. \"कमी\" विचारले असेल तर ज्या रंगाचे बॉल कमी आहेत तो रंग दाबा.", "w6": "कशाबद्दल खात्री नसेल तर मागे जाण्यासाठी \"मागे\" दाबा, किंवा \"संशोधकाला बोलवा\" दाबून टेबलावर ठोका."});
+Object.assign(STRINGS.en, {"exp3": "Which colour has more balls? Tap that colour: red or blue. Take as long as you like. You will not be told if you were right. At the end, one block and one section are picked by chance and you are paid for those, so try your best every time.", "exp4": "There are short rest breaks. If something is still not clear, tap \"Call the researcher\" on the next screen and knock on the table. Someone will come and help you.", "xnum": "In some sections, you will first see a number, before the pictures start. Remember it while you look at the pictures. Then type it in. If you type it in correctly, you earn extra money.", "xsnd": "In some sections, you will hear a sound that keeps changing in the headphones. You do not need to do anything. Keep looking at the pictures and answering.", "xrule": "In some sections, the question changes without notice. Read it every time. When it asks for MORE, tap the colour with more balls. When it asks for FEWER, tap the colour with fewer balls.", "w6": "Not sure about something? Tap Back to go back. If you still need help, you can call the researcher by knocking on the table."});
+Object.assign(STRINGS.mr, {"exp3": "कोणत्या रंगाचे बॉल जास्त आहेत? तो रंग दाबा: लाल किंवा निळा. हवा तितका वेळ घ्या. उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही. शेवटी योगायोगाने एक ब्लॉक आणि एक भाग निवडले जातील आणि त्यांचे पैसे तुम्हाला मिळतील, म्हणून प्रत्येक वेळी पूर्ण प्रयत्न करा.", "exp4": "मध्ये छोट्या विश्रांती असतील. अजूनही काही समजलं नसेल, तर पुढच्या स्क्रीनवर \"संशोधकाला बोलवा\" दाबा आणि टेबलावर ठोका. कोणीतरी येऊन मदत करेल.", "xnum": "काही भागांमध्ये चित्रं सुरू होण्याआधी तुम्हाला एक नंबर दिसेल. चित्रं पाहताना तो लक्षात ठेवा. मग तो टाइप करा. तो बरोबर टाइप केला, तर तुम्हाला जास्तीचे पैसे मिळतील.", "xsnd": "काही भागांमध्ये तुम्हाला हेडफोनमध्ये सतत बदलत राहणारा आवाज ऐकू येईल. तुम्हाला काहीही करायचे नाही. चित्रं पाहत राहा आणि उत्तरं देत राहा.", "xrule": "काही भागांमध्ये प्रश्न न सांगता बदलतो. प्रत्येक वेळी प्रश्न वाचा. \"जास्त\" विचारले असेल तर ज्या रंगाचे बॉल जास्त आहेत तो रंग दाबा. \"कमी\" विचारले असेल तर ज्या रंगाचे बॉल कमी आहेत तो रंग दाबा.", "w6": "कशाबद्दल खात्री नसेल तर मागे जाण्यासाठी \"मागे\" दाबा, किंवा \"संशोधकाला बोलवा\" दाबून टेबलावर ठोका."});
 Object.assign(STRINGS.hi, {"exp3": "किस रंग के बॉल ज़्यादा हैं? वही रंग दबाइए: लाल या नीला। जितनी देर चाहें लीजिए। आपको नहीं बताया जाएगा कि जवाब सही था या नहीं। अंत में संयोग से एक ब्लॉक और एक भाग चुना जाएगा और उन्हीं का भुगतान मिलेगा, इसलिए हर बार पूरी कोशिश कीजिए।", "exp4": "बीच में छोटे आराम होंगे। अगर अब भी कुछ समझ न आया हो, तो अगली स्क्रीन पर \"शोधकर्ता को बुलाएँ\" दबाइए और टेबल पर खटखटाइए। कोई आकर मदद करेगा।", "xnum": "कुछ भागों में तस्वीरें शुरू होने से पहले आपको एक नंबर दिखेगा। तस्वीरें देखते समय उसे याद रखिए। फिर उसे टाइप कीजिए। अगर वह सही टाइप हुआ, तो आपको अलग से पैसे मिलेंगे।", "xsnd": "कुछ भागों में आपको हेडफ़ोन में लगातार बदलती रहने वाली आवाज़ सुनाई देगी। आपको कुछ करने की ज़रूरत नहीं है। तस्वीरें देखते रहिए और जवाब देते रहिए।", "xrule": "कुछ भागों में सवाल बिना बताए बदलता है। हर बार सवाल पढ़िए। \"ज़्यादा\" पूछा हो तो जिस रंग के बॉल ज़्यादा हैं, वह रंग दबाइए। \"कम\" पूछा हो तो जिस रंग के बॉल कम हैं, वह रंग दबाइए।", "w6": "किसी बात का पक्का न हो? पीछे जाने के लिए \"पीछे\" दबाइए, या \"शोधकर्ता को बुलाएँ\" दबाकर टेबल पर खटखटाइए।"});
 /* Square game in Hindi: चौकोर everywhere (Aishwarya, 2026-12-31) */
 Object.assign(STRINGS.hi, {"ecf": "कुछ चौकोर एक के बाद एक चमकेंगे। ध्यान से देखिए। जब वे रुक जाएँ, तो चौकोरों को उसी क्रम में दबाइए, पहला चौकोर पहले।", "cbTitle": "चौकोर वाला खेल", "cbText": "कुछ चौकोर एक के बाद एक चमकेंगे। ध्यान से देखिए।", "cbFwd": "जब वे रुक जाएँ, तो चौकोरों को उसी क्रम में दबाइए।", "cbLonger": "कभी-कभी याद रखने के लिए ज़्यादा चौकोर होते हैं। पूरा ध्यान दीजिए!"});
@@ -1390,7 +1390,7 @@ const PROMPT_TR = {
     c6_5_lp: "मजबूत वस्तू बनवण्यासाठी धातूचा वापर का करतो?",
     c9_2_hp: "आज वेगाने चालणारी एखादी गोष्ट आठवा.",
     c9_2_lp: "काही गोष्टी जलद का चालतात आणि काही हळू का?",
-    c11_1_hp: "पंख असलेल्या एखाद्या प्राणीचा विचार करा.",
+    c11_1_hp: "पंख असलेल्या एखाद्या प्राण्याचा विचार करा.",
     c11_1_lp: "काही प्राण्यांना पंख का असतात आणि काहींना का नसतात?",
     c12_6_hp: "आज रात्री तुम्हाला चंद्र दिसतोय का?",
     c12_6_lp: "आपल्याला चंद्र फक्त रात्रीच का दिसतो?",
@@ -1398,7 +1398,7 @@ const PROMPT_TR = {
   hi: {
     c1_3_hp: "अपनी आंखें बंद करें, एक स्थान पर घूमें और फिर पहचानें कि आपके सामने कौन सी वस्तु है।",
     c1_3_lp: "हम किसी चीज़ को छूकर या सुनकर कैसे पहचान सकते हैं?",
-    c2_5_hp: "आपको सुनाई दे रही आवाज़ की नक़ल करे।",
+    c2_5_hp: "आपको सुनाई दे रही आवाज़ की नक़ल करें।",
     c2_5_lp: "क्यों हम कुछ ध्वनियों की नकल कर सकते हैं, लेकिन अन्य की नहीं?",
     c2_6_hp: "कुछ ऐसा खोजें जो हल्का सा शोर करता हो।",
     c2_6_lp: "कुछ छोटी चीजें छोटी होने के बावजूद शोर क्यों करती हैं?",
