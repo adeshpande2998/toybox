@@ -1,8 +1,9 @@
-Spoken clips, one folder per language (mr, hi, en), 23 files each. Names must match exactly (mp3).
-  Explanations:  help_corsi_fwd_1, help_digit_1, help_hf_1, help_hf_2, help_hf_3,
+Spoken clips, one folder per language (mr, hi, en), 28 files each in use. Names must match exactly (mp3).
+  Explanations:  help_digit_1, help_hf_1, help_hf_2, help_hf_3,
                  help_main_1, help_main_2, help_main_3, help_extra_1, help_extra_2, help_extra_3
   Practice:      pr_shoes, pr_happy
-  Rated (10):    c2_5_hp, c2_5_lp, c3_5_hp, c3_5_lp, c6_1_hp, c6_1_lp, c9_2_hp, c9_2_lp, c11_1_hp, c11_1_lp
+  Rated (16):    c2_5, c2_6, c3_2, c3_5, c6_1, c6_5, c9_2, c11_1, each with _hp and _lp
 (hp = high-precision prompt, lp = low-precision prompt.)
+Not in use:      help_corsi_fwd_1 (the square game is switched off; kept in case it comes back).
 Computer voices made with AI4Bharat Indic-TTS (MIT licence), man's voice.
 A missing clip hides its Listen button; explanations then show the caption only.

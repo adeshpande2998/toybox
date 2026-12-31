@@ -197,9 +197,9 @@
    that mix, so the prior is literally true.
 
    SESSION: ID/centre/group > headphones > colour check >
-   EXECUTIVE-FUNCTION BATTERY (Corsi blocks forward, digit span forward, Hearts & Flowers; ~10 min, random order) >
+   EXECUTIVE-FUNCTION BATTERY (digit span forward, Hearts & Flowers; random order) >
    practice intro + 2 comprehension checks > 10 unpaid practice > 16 sections x 25 pictures (random order,
-   2 min rest after section 8) > researcher hold screen > rating example + practice > 10 audio prompts rated 1-5
+   2 min rest after section 8) > researcher hold screen > rating example + practice > 16 prompts rated 1-5
    (unpaid) > payout screen with per-section breakdown.
    Everything is stored on the tablet (IndexedDB), survives crashes and can be resumed
    (a crash inside the EF battery restarts the task it happened in; the earlier attempt is kept and flagged).
@@ -210,7 +210,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-31.3';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-31.4';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -253,16 +253,17 @@ const CONFIG = {
   wmBonus: 5,               // rupees per number recalled exactly
   // noise sections: continuous background noise for the whole section (as in Dean et al.); level set by soundGain
   restSec: DEMO ? 3 : 60, midRestSec: DEMO ? 5 : 120,
-  nRatingPrompts: DEMO ? 3 : 10,
+  nRatingPrompts: DEMO ? 3 : 16,
   practiceFeedbackMs: 1400,
   interTrialMs: 350,
   researcherPin: '2468',    // CHANGE THIS before fieldwork. Opens the hold screen and the researcher panel.
   translationStatus: { mr: 'DRAFT - needs translator review', hi: 'DRAFT - needs translator review' },
   colors: { red: '#E24B4A', blue: '#378ADD', figure: '#9CA3AF', line: '#6B7280' },
   // Executive-function battery: person-level measures (WM capacity, inhibition, flexibility) for the stress -> EF link.
-  // Run once before the practice. ONE test block (Corsi forward, digit span, hearts, flowers, mixed) is picked at random at the end and paid payPerCorrect per correct answer. Practice is unpaid. Stimuli avoid red/blue. Total about 10 minutes.
+  // Run once before the practice. ONE test block (digit span, hearts, flowers, mixed) is picked at random at the end and paid payPerCorrect per correct answer. Practice is unpaid. Stimuli avoid red/blue.
   ef: {
     payPerCorrect: 1,
+    games: ['digit', 'hf'],   // the games she plays, in random order. Corsi (the square game) was switched off on 2026-12-31: to bring it back, add 'corsi' here and change "two games" back to "three games" in the texts (wp1, ef1, brkText).
     corsi: { directions: ['forward'],   // 'backward' can be added back here; dropped 2026-12-29 (no more executive than forward)
              startSpan: 2, maxSpan: DEMO ? 3 : 9, trialsPerSpan: DEMO ? 1 : 2, practiceSpan: 2, showMs: 900, gapMs: 300 },
     // Digit span, forward, on screen. Adaptive: one longer after a correct round, one shorter after two misses in a row at the same length (Woods et al. 2011).
@@ -382,13 +383,13 @@ en: {
   w3: "Don't worry. There will be breaks, and you can go at your own pace. There is no hurry.",
   w4: 'You will be paid for taking part.', w4b: (cur, f) => `${cur}${f} as a thank-you for coming today`,
   w5: 'You can also earn more money today.', w5b: 'There are three parts.',
-  wp1: 'Part 1: three games about memory and attention.', wp1b: (cur, p, mx) => `${cur}${p} per correct answer in ONE block picked by chance. Up to ${cur}${mx}.`,
+  wp1: 'Part 1: two games about memory and attention.', wp1b: (cur, p, mx) => `${cur}${p} per correct answer in ONE block picked by chance. Up to ${cur}${mx}.`,
   wp2: 'Part 2: the picture game.', wp2b: (cur, lo, hi, mx) => `${cur}${lo} or ${cur}${hi} per correct answer in ONE section picked by chance. Up to ${cur}${mx}.`,
   wp3: 'Part 3: a short listening exercise.', wp3b: 'It is part of the study.',
   wtot: (cur, mx) => `In total you can take home up to ${cur}${mx}.`,
   w6: 'Not sure about something? Tap Back to go back, or tap Listen to hear the screen. If you still need help, you can call the researcher by knocking on the table.',
   w7: "Are you ready? Let's begin!", w7b: 'First, put on your headphones. Keep them on for the whole session.',
-  ef1: 'First, three short games about memory and attention.', ef2: 'Remember! One block is picked by chance at the end.', ef2b: (cur, p) => `${cur}${p} for each correct answer`,
+  ef1: 'First, two short games about memory and attention.', ef2: 'Remember! One block is picked by chance at the end.', ef2b: (cur, p) => `${cur}${p} for each correct answer`,
   ef3: 'Each game starts with a practice, so you can learn it first. Take your time.',
   pi1: 'Now the picture game!', pi1b: 'You will see toy boxes full of red and blue balls.',
   pl1t: 'Red and blue balls in boxes', pl1: 'Children put red and blue balls into toy boxes, 100 balls in each box. We do not know how many boxes there are.',
@@ -439,7 +440,7 @@ en: {
   readyTitle: 'Did the practice make sense?', readyText: 'If not, practise again, or listen to an explanation instead.',
   p2done: 'The picture game is finished!', p2done2: 'Well done! One last short exercise.',
   readyAgain: '↻ Practise again', readyGo: "I'm ready to start",
-  brkTitle: 'Short break', brkText: 'The three short games are finished. Please take a short break. Keep your headphones on. When you are ready for the picture game, tap Continue.',
+  brkTitle: 'Short break', brkText: 'The two short games are finished. Please take a short break. Keep your headphones on. When you are ready for the picture game, tap Continue.',
   ecf: 'Some squares light up one after another. Watch carefully. When they stop, touch the squares in the same order, the first square first.',
   ecb: 'Some squares light up one after another. Watch carefully. When they stop, touch the squares in the reverse order. The square that lit up last is touched first.',
   eh1: 'Hearts. A heart appears on the left or on the right. Tap the button on the same side as the heart. Go as fast as you can without making mistakes.',
@@ -449,9 +450,9 @@ en: {
   exp3: 'Read the question above the box. When it asks for MORE, tap the colour with more balls. When it asks for FEWER, tap the colour with fewer balls. Take as long as you like. You will not be told if you were right. At the end, one block and one section are picked by chance and you are paid for those, so try your best every time.',
   exp4: 'There are short rest breaks. If you are unsure at any time, tap Back to go back, tap Listen to hear the screen read out, or tap Call the researcher and knock on the table. Someone will come and help you.',
   /* executive-function battery */
-  efTitle: 'Three short games',
-  efText: 'Before the main game you will play three short games about memory and attention. Each one starts with a practice.',
-  efNote: (cur, p) => `In these three games, correct answers earn money. At the end, ONE block is picked by chance, and you get ${cur}${p} for each correct answer in that block. So try your best in every block.`,
+  efTitle: 'Two short games',
+  efText: 'Before the main game you will play two short games about memory and attention. Each one starts with a practice.',
+  efNote: (cur, p) => `In these two games, correct answers earn money. At the end, ONE block is picked by chance, and you get ${cur}${p} for each correct answer in that block. So try your best in every block.`,
   efDone: 'Well done. Now the main game.',
   cbTitle: 'Square game',
   cbText: 'Watch carefully! Some squares will light up one after another.',
@@ -565,14 +566,14 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   w5: 'खेळांमधूनही तुम्ही अधिक कमवू शकता.', w5b: 'शेवटी खेळांचा एक भाग योगायोगाने निवडला जाईल. त्या भागातील तुमच्या बरोबर उत्तरांचे पैसे तुम्हाला मिळतील. म्हणून प्रत्येक वेळी पूर्ण प्रयत्न करा.',
   w6: 'कशाबद्दल खात्री नसेल तर मागे जाण्यासाठी "मागे" दाबा, स्क्रीन ऐकण्यासाठी "ऐका" दाबा, किंवा "संशोधकाला बोलवा" दाबून टेबलावर ठोका.',
   w7: 'तयार आहात? चला सुरू करूया!', w7b: 'आधी हेडफोन लावा.',
-  ef1: 'आधी स्मरणशक्ती आणि लक्ष यांचे तीन छोटे खेळ.', ef2: 'या खेळांमधूनही पैसे मिळतात.', ef2b: (cur, p) => `शेवटी योगायोगाने निवडलेल्या एका गटातील प्रत्येक बरोबर उत्तरासाठी ${cur}${p}`,
+  ef1: 'आधी स्मरणशक्ती आणि लक्ष यांचे दोन छोटे खेळ.', ef2: 'या खेळांमधूनही पैसे मिळतात.', ef2b: (cur, p) => `शेवटी योगायोगाने निवडलेल्या एका गटातील प्रत्येक बरोबर उत्तरासाठी ${cur}${p}`,
   ef3: 'प्रत्येक खेळ सरावाने सुरू होतो, म्हणजे आधी शिकता येते. हवा तितका वेळ घ्या.',
   pi1: 'आता चित्रांचा खेळ!', pi1b: 'तुम्हाला लाल आणि निळ्या चेंडूंनी भरलेले खेळण्यांचे डबे दिसतील.',
   pi4: 'या खेळात शेवटी योगायोगाने एक भाग निवडला जाईल.', pi4b: 'त्या भागातील तुमच्या बरोबर उत्तरांचे पैसे तुम्हाला मिळतील. म्हणून प्रत्येक चित्र महत्त्वाचे आहे.',
   pi5: 'प्रत्येक चित्रानंतर उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही.', pi6: 'भेटीच्या शेवटी, काही शेवटच्या प्रश्नांनंतर तुम्हाला पैसे दिले जातील.', pi7: 'आता काही सरावाची चित्रे. त्यांचे पैसे मिळत नाहीत.',
   readyTitle: 'सराव समजला का?', readyText: 'हवा तितका वेळ घ्या. खात्री नसेल तर चित्रांसह स्पष्टीकरण ऐकू शकता किंवा पुन्हा सराव करू शकता. तरीही मदत हवी असेल तर संशोधकाला बोलवा. तयार असाल तेव्हा निळे बटण दाबा.',
   readyAgain: '↻ पुन्हा सराव करा', readyGo: 'मी सुरू करायला तयार आहे',
-  brkTitle: 'छोटी विश्रांती', brkText: 'तीन छोटे खेळ संपले. कृपया थोडी विश्रांती घ्या. तुम्ही हेडफोन काढू शकता. चित्रांच्या खेळासाठी तयार असाल तेव्हा "पुढे जा" दाबा.',
+  brkTitle: 'छोटी विश्रांती', brkText: 'दोन छोटे खेळ संपले. कृपया थोडी विश्रांती घ्या. तुम्ही हेडफोन काढू शकता. चित्रांच्या खेळासाठी तयार असाल तेव्हा "पुढे जा" दाबा.',
   ecf: 'काही ठोकळे एकापाठोपाठ एक उजळतील. काळजीपूर्वक पाहा. ते थांबले की ठोकळे त्याच क्रमाने दाबा, पहिला ठोकळा आधी.',
   ecb: 'काही ठोकळे एकापाठोपाठ एक उजळतील. काळजीपूर्वक पाहा. ते थांबले की ठोकळे उलट क्रमाने दाबा. सर्वात शेवटी उजळलेला ठोकळा आधी दाबा.',
   eh1: 'हृदये. हृदय डाव्या किंवा उजव्या बाजूला दिसेल. हृदयाच्या त्याच बाजूचे बटण दाबा. चूक न करता शक्य तितक्या लवकर दाबा.',
@@ -582,9 +583,9 @@ mr: { /* DRAFT Marathi - needs review by a native speaker */
   exp3: 'डब्याच्या वरचा प्रश्न वाचा. "जास्त" विचारले असेल तर ज्या रंगाचे चेंडू जास्त आहेत तो रंग दाबा. "कमी" विचारले असेल तर ज्या रंगाचे चेंडू कमी आहेत तो रंग दाबा. हवा तितका वेळ घ्या. उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही. शेवटी योगायोगाने एक गट आणि एक भाग निवडले जातील आणि त्यांचे पैसे तुम्हाला मिळतील, म्हणून प्रत्येक वेळी पूर्ण प्रयत्न करा.',
   exp4: 'मध्ये छोट्या विश्रांती असतील. कधीही शंका वाटली तर मागे जाण्यासाठी मागे दाबा, स्क्रीन वाचून ऐकण्यासाठी ऐका दाबा, किंवा संशोधकाला बोलवा दाबून टेबलावर ठोका. कोणीतरी येऊन मदत करेल.',
   /* executive-function battery (DRAFT) */
-  efTitle: 'तीन छोटे खेळ',
-  efText: 'मुख्य खेळाआधी तुम्ही स्मरणशक्ती आणि लक्ष यांचे तीन छोटे खेळ खेळाल. प्रत्येक खेळात आधी सराव असेल.',
-  efNote: (cur, p) => `या तीन खेळांमध्ये बरोबर उत्तरांचे पैसे मिळतात. शेवटी योगायोगाने एक गट निवडला जाईल आणि त्या गटातील प्रत्येक बरोबर उत्तरासाठी तुम्हाला ${cur}${p} मिळतील. म्हणून प्रत्येक गटात पूर्ण प्रयत्न करा.`,
+  efTitle: 'दोन छोटे खेळ',
+  efText: 'मुख्य खेळाआधी तुम्ही स्मरणशक्ती आणि लक्ष यांचे दोन छोटे खेळ खेळाल. प्रत्येक खेळात आधी सराव असेल.',
+  efNote: (cur, p) => `या दोन खेळांमध्ये बरोबर उत्तरांचे पैसे मिळतात. शेवटी योगायोगाने एक गट निवडला जाईल आणि त्या गटातील प्रत्येक बरोबर उत्तरासाठी तुम्हाला ${cur}${p} मिळतील. म्हणून प्रत्येक गटात पूर्ण प्रयत्न करा.`,
   efDone: 'छान. आता मुख्य खेळ.',
   cbTitle: 'ठोकळ्यांचा खेळ',
   cbText: 'काही ठोकळे एकापाठोपाठ एक उजळतील. काळजीपूर्वक पाहा.',
@@ -692,14 +693,14 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   w5: 'खेलों से आप और भी कमा सकते हैं।', w5b: 'अंत में खेलों का एक भाग संयोग से चुना जाएगा। उस भाग में आपके सही जवाबों का भुगतान मिलेगा। इसलिए हर बार पूरी कोशिश कीजिए।',
   w6: 'किसी बात का पक्का न हो? पीछे जाने के लिए "पीछे" दबाइए, स्क्रीन सुनने के लिए "सुनें" दबाइए, या "शोधकर्ता को बुलाएँ" दबाकर टेबल पर खटखटाइए।',
   w7: 'तैयार हैं? चलिए शुरू करते हैं!', w7b: 'पहले हेडफ़ोन लगाइए।',
-  ef1: 'पहले याददाश्त और ध्यान के तीन छोटे खेल।', ef2: 'इन खेलों से भी पैसे मिलते हैं।', ef2b: (cur, p) => `अंत में संयोग से चुने गए एक ब्लॉक में हर सही जवाब पर ${cur}${p}`,
+  ef1: 'पहले याददाश्त और ध्यान के दो छोटे खेल।', ef2: 'इन खेलों से भी पैसे मिलते हैं।', ef2b: (cur, p) => `अंत में संयोग से चुने गए एक ब्लॉक में हर सही जवाब पर ${cur}${p}`,
   ef3: 'हर खेल अभ्यास से शुरू होता है, ताकि पहले सीख सकें। जितना समय चाहिए लीजिए।',
   pi1: 'अब तस्वीरों वाला खेल!', pi1b: 'आपको लाल और नीली गेंदों से भरे खिलौनों के डिब्बे दिखेंगे।',
   pi4: 'इस खेल में अंत में संयोग से एक भाग चुना जाएगा।', pi4b: 'उस भाग में आपके सही जवाबों का भुगतान मिलेगा। इसलिए हर तस्वीर मायने रखती है।',
   pi5: 'हर तस्वीर के बाद आपको नहीं बताया जाएगा कि जवाब सही था या नहीं।', pi6: 'मुलाक़ात के अंत में, कुछ आख़िरी सवालों के बाद आपको भुगतान मिलेगा।', pi7: 'अब कुछ अभ्यास वाली तस्वीरें। इनसे पैसे नहीं मिलते।',
   readyTitle: 'क्या अभ्यास समझ आया?', readyText: 'जितना समय चाहिए लीजिए। पक्का न हो तो आप तस्वीरों के साथ स्पष्टीकरण सुन सकते हैं, या फिर से अभ्यास कर सकते हैं। फिर भी मदद चाहिए तो शोधकर्ता को बुलाइए। तैयार हों तो नीला बटन दबाइए।',
   readyAgain: '↻ फिर से अभ्यास करें', readyGo: 'मैं शुरू करने के लिए तैयार हूँ',
-  brkTitle: 'छोटा आराम', brkText: 'तीन छोटे खेल पूरे हुए। कृपया थोड़ा आराम कीजिए। आप हेडफ़ोन उतार सकते हैं। तस्वीरों वाले खेल के लिए तैयार हों तो "आगे बढ़ें" दबाइए।',
+  brkTitle: 'छोटा आराम', brkText: 'दो छोटे खेल पूरे हुए। कृपया थोड़ा आराम कीजिए। आप हेडफ़ोन उतार सकते हैं। तस्वीरों वाले खेल के लिए तैयार हों तो "आगे बढ़ें" दबाइए।',
   ecf: 'कुछ ब्लॉक एक के बाद एक चमकेंगे। ध्यान से देखिए। जब वे रुक जाएँ, तो ब्लॉकों को उसी क्रम में दबाइए, पहला ब्लॉक पहले।',
   ecb: 'कुछ ब्लॉक एक के बाद एक चमकेंगे। ध्यान से देखिए। जब वे रुक जाएँ, तो ब्लॉकों को उलटे क्रम में दबाइए। जो ब्लॉक सबसे आख़िर में चमका, उसे सबसे पहले दबाइए।',
   eh1: 'दिल। दिल बाईं या दाईं ओर दिखेगा। दिल की उसी तरफ़ वाला बटन दबाइए। गलती किए बिना, जितनी जल्दी हो सके दबाइए।',
@@ -709,9 +710,9 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   exp3: 'डिब्बे के ऊपर का सवाल पढ़िए। "ज़्यादा" पूछा हो तो जिस रंग की गेंदें ज़्यादा हैं, वह रंग दबाइए। "कम" पूछा हो तो जिस रंग की गेंदें कम हैं, वह रंग दबाइए। जितनी देर चाहें लीजिए। आपको नहीं बताया जाएगा कि जवाब सही था या नहीं। अंत में संयोग से एक ब्लॉक और एक भाग चुना जाएगा और उन्हीं का भुगतान मिलेगा, इसलिए हर बार पूरी कोशिश कीजिए।',
   exp4: 'बीच में छोटे आराम होंगे। कभी भी उलझन हो तो पीछे जाने के लिए पीछे दबाइए, स्क्रीन को सुनने के लिए सुनें दबाइए, या शोधकर्ता को बुलाएँ दबाकर टेबल पर खटखटाइए। कोई आकर मदद करेगा।',
   /* executive-function battery (DRAFT) */
-  efTitle: 'तीन छोटे खेल',
-  efText: 'मुख्य खेल से पहले आप याददाश्त और ध्यान के तीन छोटे खेल खेलेंगे। हर खेल में पहले अभ्यास होगा।',
-  efNote: (cur, p) => `इन तीन खेलों में सही जवाबों पर पैसे मिलते हैं। अंत में संयोग से एक ब्लॉक चुना जाएगा, और उस ब्लॉक में हर सही जवाब पर आपको ${cur}${p} मिलेंगे। इसलिए हर ब्लॉक में पूरी कोशिश कीजिए।`,
+  efTitle: 'दो छोटे खेल',
+  efText: 'मुख्य खेल से पहले आप याददाश्त और ध्यान के दो छोटे खेल खेलेंगे। हर खेल में पहले अभ्यास होगा।',
+  efNote: (cur, p) => `इन दो खेलों में सही जवाबों पर पैसे मिलते हैं। अंत में संयोग से एक ब्लॉक चुना जाएगा, और उस ब्लॉक में हर सही जवाब पर आपको ${cur}${p} मिलेंगे। इसलिए हर ब्लॉक में पूरी कोशिश कीजिए।`,
   efDone: 'शाबाश। अब मुख्य खेल।',
   cbTitle: 'ब्लॉक वाला खेल',
   cbText: 'कुछ ब्लॉक एक के बाद एक चमकेंगे। ध्यान से देखिए।',
@@ -741,7 +742,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
 let LANG = LANGS.includes(params.get('lang')) ? params.get('lang') : 'en';
 /* Marathi and Hindi from the translation sheet. */
 Object.assign(STRINGS.mr, {
-  wp1: "भाग 1: स्मरणशक्ती आणि लक्ष यांचे तीन खेळ.",
+  wp1: "भाग 1: स्मरणशक्ती आणि लक्ष यांचे दोन खेळ.",
   wp1b: (cur, p, mx) => `योगायोगाने निवडलेल्या एका ब्लॉकमधील प्रत्येक बरोबर उत्तरासाठी ${cur}${p}. जास्तीत जास्त ${cur}${mx}.`,
   wp2: "भाग 2: चित्रांचा खेळ.",
   wp2b: (cur, lo, hi, mx) => `योगायोगाने निवडलेल्या एका भागातील प्रत्येक बरोबर उत्तरासाठी ${cur}${lo} किंवा ${cur}${hi}. जास्तीत जास्त ${cur}${mx}.`,
@@ -819,12 +820,12 @@ Object.assign(STRINGS.mr, {
   w5b: "तीन भाग आहेत.",
   w7b: "आधी हेडफोन लावा. संपूर्ण सत्रात ते लावून ठेवा.",
   restText: "थोडी विश्रांती घ्या. हेडफोन लावून ठेवा. तयार असाल तेव्हा \"पुढे\" दाबा.",
-  brkText: "तीन छोटे खेळ संपले. कृपया थोडी विश्रांती घ्या. हेडफोन लावून ठेवा. चित्रांच्या खेळासाठी तयार असाल तेव्हा \"पुढे जा\" दाबा.",
+  brkText: "दोन छोटे खेळ संपले. कृपया थोडी विश्रांती घ्या. हेडफोन लावून ठेवा. चित्रांच्या खेळासाठी तयार असाल तेव्हा \"पुढे जा\" दाबा.",
   rateIntro: (n) => `एखादी मोठी व्यक्ती लहान मुलाला देऊ शकेल अशा ${n} छोट्या सूचना तुम्हाला दिसतील. एखादी सूचना ऐकायची असेल तर "ऐका" दाबा.`,
   rateNote: "ही ॲक्टिव्हिटी रिसर्चचा भाग आहे."
 });
 Object.assign(STRINGS.hi, {
-  wp1: "भाग 1: याददाश्त और ध्यान के तीन खेल।",
+  wp1: "भाग 1: याददाश्त और ध्यान के दो खेल।",
   wp1b: (cur, p, mx) => `संयोग से चुने गए एक ब्लॉक में हर सही जवाब पर ${cur}${p}। ज़्यादा से ज़्यादा ${cur}${mx}।`,
   wp2: "भाग 2: तस्वीरों वाला खेल।",
   wp2b: (cur, lo, hi, mx) => `संयोग से चुने गए एक भाग में हर सही जवाब पर ${cur}${lo} या ${cur}${hi}। ज़्यादा से ज़्यादा ${cur}${mx}।`,
@@ -902,7 +903,7 @@ Object.assign(STRINGS.hi, {
   w5b: "तीन भाग हैं।",
   w7b: "पहले हेडफ़ोन लगाइए। पूरे सत्र में उन्हें लगाए रखिए।",
   restText: "थोड़ा आराम कीजिए। हेडफ़ोन लगाए रखिए। तैयार हों तो \"आगे\" दबाइए।",
-  brkText: "तीन छोटे खेल पूरे हुए। कृपया थोड़ा आराम कीजिए। हेडफ़ोन लगाए रखिए। तस्वीरों वाले खेल के लिए तैयार हों तो \"आगे बढ़ें\" दबाइए।",
+  brkText: "दो छोटे खेल पूरे हुए। कृपया थोड़ा आराम कीजिए। हेडफ़ोन लगाए रखिए। तस्वीरों वाले खेल के लिए तैयार हों तो \"आगे बढ़ें\" दबाइए।",
   rateIntro: (n) => `आपको ${n} छोटे सुझाव दिखेंगे, जो कोई बड़ा व्यक्ति किसी छोटे बच्चे को दे सकता है। कोई सुझाव सुनना हो तो "सुनें" दबाइए।`,
   rateNote: "यह एक्टिविटी रिसर्च का हिस्सा है।"
 });
@@ -1220,7 +1221,7 @@ function digitScores(rows) {
 /** One flat row of executive-function scores per session (only the latest attempt of each task counts; earlier attempts stay in ef_*.csv). */
 function efSummary(r) {
   const E = r.ef; if (!E || (!E.corsi.length && !(E.digit || []).length && !E.hf.length)) return {};
-  const out = { ef_order: E.order.join('|'), ef_attempts_corsi: E.attempts.corsi, ef_attempts_digit: E.attempts.digit || '', ef_attempts_hf: E.attempts.hf };
+  const out = { ef_order: E.order.join('|'), ef_attempts_corsi: E.corsi.length ? E.attempts.corsi : '', ef_attempts_digit: E.attempts.digit || '', ef_attempts_hf: E.attempts.hf };
   const test = (arr, task) => arr.filter(x => x.phase === 'test' && x.attempt === E.attempts[task]);
   const cs = test(E.corsi, 'corsi');
   ['forward', 'backward'].forEach(d => {
@@ -1300,7 +1301,9 @@ async function dbxUploadFile(token, path, blob) {
     headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/octet-stream', 'Dropbox-API-Arg': JSON.stringify({ path, mode: 'overwrite', autorename: false, mute: true }) } });
   if (!r.ok) throw new Error('upload failed (HTTP ' + r.status + ')');
 }
-const needsUpload = r => (r.trials.length || (r.ef && (r.ef.corsi.length || r.ef.hf.length))) && (!r.uploadedAt || (r.savedAt || '') > (r.uploadedSavedAt || ''));
+/** True once she has played anything, in any game (a session can stop after the first game). */
+const hasData = r => !!(r.trials.length || (r.ef && (r.ef.corsi.length || (r.ef.digit || []).length || r.ef.hf.length)));
+const needsUpload = r => hasData(r) && (!r.uploadedAt || (r.savedAt || '') > (r.uploadedSavedAt || ''));
 let uploading = false;
 /** Uploads every session on this tablet that is new or has changed since its last upload. say(msg) reports progress. */
 async function uploadPending(say) {
@@ -1423,8 +1426,8 @@ const PROMPT_TR = {
   },
 };
 const promptText = p => (PROMPT_TR[LANG] && PROMPT_TR[LANG][p.id]) || p.text;
-// Everyone rates the same 10: five themes, each with its concrete (hp) and 'why' (lp) version, in random order.
-const RATING_CARDS = ['2.5', '3.5', '6.1', '9.2', '11.1'];
+// Everyone rates the same 16: eight themes, each with its concrete (hp) and 'why' (lp) version, in random order.
+const RATING_CARDS = ['2.5', '2.6', '3.2', '3.5', '6.1', '6.5', '9.2', '11.1'];
 const RATING_IDS = PROMPTS.filter(p => RATING_CARDS.includes(p.card)).map(p => p.id);
 // Worked example (a finger shows the answer) and practice (she answers). None of these is among the rated prompts.
 const RATING_DEMO = [{ id: 'ex_clap', rating: 1 }, { id: 'ex_nose', rating: 2 }, { id: 'ex_shop', rating: 4 }, { id: 'ex_nice', rating: 5 }];
@@ -1518,7 +1521,7 @@ function playClip(name) {
   if (!audioCtx || !buf || buf === 'missing') return 'none';
   const sr = audioCtx.createBufferSource(); sr.buffer = buf; sr.connect(audioCtx.destination); sr.start(); curSrc = sr; return 'file';
 }
-const HELP_CLIPS = ['help_corsi_fwd_1', 'help_digit_1', 'help_hf_1', 'help_hf_2', 'help_hf_3', 'help_main_1', 'help_main_2', 'help_main_3', 'help_extra_1', 'help_extra_2', 'help_extra_3'];
+const HELP_CLIPS = [...(CONFIG.ef.games.includes('corsi') ? ['help_corsi_fwd_1'] : []), 'help_digit_1', 'help_hf_1', 'help_hf_2', 'help_hf_3', 'help_main_1', 'help_main_2', 'help_main_3', 'help_extra_1', 'help_extra_2', 'help_extra_3'];
 let curSrc = null, speakTok = 0;
 function stopAudioNow() { speakTok++; stopSpeech(); if (curSrc) { try { curSrc.onended = null; curSrc.stop(); } catch (e) { /* ignore */ } curSrc = null; } }
 /** Plays a recording if one exists (prompts/<lang>/<name>.mp3), otherwise leaves the caption up for about as long as it takes to read, and calls onend when done. */
@@ -1795,7 +1798,7 @@ function screenID(pre = {}) {
   checkUpdate();
   document.getElementById('dbx').onclick = () => uploadPending(m => { const el = document.getElementById('dbxmsg'); if (el) el.textContent = m; });
   Store.ready.then(() => Store.getAll()).then(all => {
-    const n = all.filter(r => !r.exportedAt && r.trials.length).length, el = document.getElementById('unexp');
+    const n = all.filter(r => !r.exportedAt && hasData(r)).length, el = document.getElementById('unexp');
     if (el) el.textContent = n ? `${n} session${n > 1 ? 's' : ''} on this tablet not yet exported` : '';
     const u = all.filter(needsUpload).length, ub = document.getElementById('dbx'); if (ub) ub.textContent = u ? `Upload to Dropbox (${u})` : 'Upload to Dropbox';
   });
@@ -1927,7 +1930,7 @@ async function screenPanel() {
   if (document.getElementById('dbxun')) document.getElementById('dbxun').onclick = () => { if (confirm('Unlink Dropbox from this tablet?')) { DBX.clear(); screenPanel(); } };
   document.getElementById('tabsave').onclick = () => { setMeta({ tablet: document.getElementById('tab').value.trim().toUpperCase() }); out('Saved.'); };
   app.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => { const r = all[Number(b.dataset.k)]; await exportRecs([r], `${r.pid}_${r.startedAt.slice(0, 16).replace(/[:T]/g, '-')}`); screenPanel(); });
-  document.getElementById('expnew').onclick = async () => { const recs = all.filter(r => !r.exportedAt && r.trials.length); if (!recs.length) return out('Nothing new to export.'); await exportRecs(recs, `ALL_new_${stamp()}`); screenPanel(); };
+  document.getElementById('expnew').onclick = async () => { const recs = all.filter(r => !r.exportedAt && hasData(r)); if (!recs.length) return out('Nothing new to export.'); await exportRecs(recs, `ALL_new_${stamp()}`); screenPanel(); };
   document.getElementById('expall').onclick = async () => { if (!all.length) return out('Nothing to export.'); await exportRecs(all, `ALL_${stamp()}`); screenPanel(); };
   document.getElementById('del').onclick = async () => {
     const gone = all.filter(r => r.exportedAt && r.finishedAt);
@@ -2103,9 +2106,9 @@ const EF_BASE = '#9CA3AF', EF_HI = '#F59E0B', EF_TAP = '#374151', EF_INK = '#374
 const waitNext = (parent, tok) => new Promise(res => { const b = document.createElement('button'); b.className = 'btn'; b.id = 'go'; b.textContent = T.next; b.onclick = () => res(); parent.appendChild(b); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const efRng = task => mulberry32((DATA.seed ^ hashStr('ef_' + task)) >>> 0);
-/** Task order: the three games in a random but reproducible order (all six orders equally likely). Inside Hearts & Flowers the blocks keep their order. */
-const efPlan = () => shuffle(['corsi', 'digit', 'hf'], mulberry32((DATA.seed ^ 0x0EF0EF) >>> 0));
-/** Block number 1-5 in the order the participant meets the blocks (stored so a resumed session keeps the numbering). */
+/** Task order: the games in CONFIG.ef.games, in a random but reproducible order (all orders equally likely). Inside Hearts & Flowers the blocks keep their order. */
+const efPlan = () => shuffle(CONFIG.ef.games.slice(), mulberry32((DATA.seed ^ 0x0EF0EF) >>> 0));
+/** Block number (1-4) in the order the participant meets the blocks (stored so a resumed session keeps the numbering). */
 function efNo(key) {   // fixed by this session's planned order (Corsi/H&F order is seeded), so jumping around in the dev menu gives the same numbers
   const E = DATA.ef, ord = E.order.length ? E.order : efPlan();
   const plan = ord.flatMap(t => (t === 'corsi' ? ['corsi_forward', 'corsi_backward'].filter(k => CONFIG.ef.corsi.directions.includes(k.slice(6))) : t === 'digit' ? ['digit_forward'] : ['hf_congruent', 'hf_incongruent', 'hf_mixed']));
@@ -2838,7 +2841,7 @@ const DEV_GROUPS = () => {
   const sec = Array.from({ length: CONFIG.design.reduce((a, c) => a + c.reps, 0) * 2 }, (_, k) => [`s${k}`, secs ? `Section ${k + 1}: ${names[secs[k].cond]}${secs[k].dose && secs[k].dose !== 'none' ? ' (' + secs[k].dose + ')' : ''}, pay ${cur}${secs[k].pay}` : `Section ${k + 1}`]);
   return [
     ['0. Start', [['welcome', 'Welcome cards'], ['hp', 'Headphones'], ['cc', 'Colour check']]],
-    ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, all games)'], ['corsi_f', 'Corsi (square game)'], ['digit', 'Digit span (number game)'], ['hf', 'Hearts & Flowers: whole game (3 blocks)'], ['hf_c', '   Hearts block'], ['hf_i', '   Flowers block'], ['hf_m', '   Mixed block'], ['brk', 'Break between the two parts']]],
+    ['1. Memory and attention games', [['ef', 'Whole part 1 (intro cards, all games)'], ...(CONFIG.ef.games.includes('corsi') ? [['corsi_f', 'Corsi (square game)']] : []), ['digit', 'Digit span (number game)'], ['hf', 'Hearts & Flowers: whole game (3 blocks)'], ['hf_c', '   Hearts block'], ['hf_i', '   Flowers block'], ['hf_m', '   Mixed block'], ['brk', 'Break between the two parts']]],
     ['2. Picture game: learning', [['prac', 'Intro cards (first set)'], ['understood', 'Did you understand? screen'], ['intro2', 'Second set of cards (number, noise, changing question)'], ['checks', 'Comprehension quiz (all blocks)'], ['shortprac', 'Short practices (number, noise, changing question)'], ['pracrun', 'Practice pictures'], ['readym', 'After practice: ready / explanation screen']]],
     ['3. Picture game: sections', sec.concat([['rest', 'End-of-section break'], ['mid', 'Half-way break (after section 8)']])],
     ['4. After the pictures', [['hold', 'Hold screen (researcher PIN)'], ['rate', 'Rating exercise intro cards'], ['ratedemo', 'Rating worked example'], ['rateprac', 'Rating practice'], ['ratestart', 'Rating start screen'], ['rateq', 'Rating prompts'], ['done', 'Thank-you screen'], ['payout', 'Payout screen (researcher)']]],
