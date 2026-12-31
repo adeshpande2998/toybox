@@ -210,7 +210,7 @@
                  ?seed=N  ?redleft=1|0
    ===================================================================== */
 
-const APP_VERSION = '2026-12-30.2';   // bump together with CACHE in sw.js when you change anything
+const APP_VERSION = '2026-12-31.1';   // bump together with CACHE in sw.js when you change anything
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
 const DEV = params.get('dev') === '1';   // testing only: shows a DEV button that jumps to any screen or section. Sessions are flagged dev=1.
@@ -682,7 +682,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   stop: 'सत्र रोकें', stopConfirm: 'क्या सत्र अभी रोकना है? अब तक की कमाई प्रतिभागी को मिलेगी।',
   /* self-paced help (DRAFT) */
   back: '← पीछे', listen: '🔊 सुनें', stopListen: '⏹ रोकें', callRes: '✋ शोधकर्ता को बुलाएँ',
-  callTitle: 'शोधकर्ता आ रहे हैं', callText: 'कृपया मेज़ पर खटखटाइए। शोधकर्ता आपकी मदद के लिए आएँगे। आपको और कुछ करने की ज़रूरत नहीं है।',
+  callTitle: 'शोधकर्ता आ रहे हैं', callText: 'कृपया टेबल पर खटखटाइए। शोधकर्ता आपकी मदद के लिए आएँगे। आपको और कुछ करने की ज़रूरत नहीं है।',
   hubListen: '🔊 स्पष्टीकरण सुनें',
   expTitle: 'खेल कैसे चलता है', expPause: '⏸ रुकें', expPlay: '▶ चलाएँ', expPrev: '◀', expNext: '▶▶',
   next: 'आगे',
@@ -690,7 +690,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   w3: 'चिंता न कीजिए। बीच में आराम होगा और आप अपनी रफ़्तार से चल सकते हैं। कोई जल्दी नहीं है।',
   w4: 'हिस्सा लेने के लिए आपको पैसे मिलेंगे।', w4b: (cur, f) => `आज आने के लिए ही ${cur}${f}`,
   w5: 'खेलों से आप और भी कमा सकते हैं।', w5b: 'अंत में खेलों का एक भाग संयोग से चुना जाएगा। उस भाग में आपके सही जवाबों का भुगतान मिलेगा। इसलिए हर बार पूरी कोशिश कीजिए।',
-  w6: 'किसी बात का पक्का न हो? पीछे जाने के लिए "पीछे" दबाइए, स्क्रीन सुनने के लिए "सुनें" दबाइए, या "शोधकर्ता को बुलाएँ" दबाकर मेज़ पर खटखटाइए।',
+  w6: 'किसी बात का पक्का न हो? पीछे जाने के लिए "पीछे" दबाइए, स्क्रीन सुनने के लिए "सुनें" दबाइए, या "शोधकर्ता को बुलाएँ" दबाकर टेबल पर खटखटाइए।',
   w7: 'तैयार हैं? चलिए शुरू करते हैं!', w7b: 'पहले हेडफ़ोन लगाइए।',
   ef1: 'पहले याददाश्त और ध्यान के तीन छोटे खेल।', ef2: 'इन खेलों से भी पैसे मिलते हैं।', ef2b: (cur, p) => `अंत में संयोग से चुने गए एक ब्लॉक में हर सही जवाब पर ${cur}${p}`,
   ef3: 'हर खेल अभ्यास से शुरू होता है, ताकि पहले सीख सकें। जितना समय चाहिए लीजिए।',
@@ -707,7 +707,7 @@ hi: { /* DRAFT Hindi - needs review by a native speaker */
   eh3: 'अब दिल और फूल मिले-जुले होंगे। दिल: उसी तरफ़। फूल: उलटी तरफ़। हर बार तस्वीर देखिए और जितनी जल्दी हो सके दबाइए।',
   exp2: 'हर तस्वीर में लाल और नीली गेंदों से भरा एक डिब्बा होगा। डिब्बे को देखिए और तय कीजिए: लाल गेंदें ज़्यादा हैं या नीली? ऊपर छोटे डिब्बों की कतार आपको मदद देती है। उसे भी देखिए।',
   exp3: 'डिब्बे के ऊपर का सवाल पढ़िए। "ज़्यादा" पूछा हो तो जिस रंग की गेंदें ज़्यादा हैं, वह रंग दबाइए। "कम" पूछा हो तो जिस रंग की गेंदें कम हैं, वह रंग दबाइए। जितनी देर चाहें लीजिए। आपको नहीं बताया जाएगा कि जवाब सही था या नहीं। अंत में संयोग से एक ब्लॉक और एक भाग चुना जाएगा और उन्हीं का भुगतान मिलेगा, इसलिए हर बार पूरी कोशिश कीजिए।',
-  exp4: 'बीच में छोटे आराम होंगे। कभी भी उलझन हो तो पीछे जाने के लिए पीछे दबाइए, स्क्रीन को सुनने के लिए सुनें दबाइए, या शोधकर्ता को बुलाएँ दबाकर मेज़ पर खटखटाइए। कोई आकर मदद करेगा।',
+  exp4: 'बीच में छोटे आराम होंगे। कभी भी उलझन हो तो पीछे जाने के लिए पीछे दबाइए, स्क्रीन को सुनने के लिए सुनें दबाइए, या शोधकर्ता को बुलाएँ दबाकर टेबल पर खटखटाइए। कोई आकर मदद करेगा।',
   /* executive-function battery (DRAFT) */
   efTitle: 'तीन छोटे खेल',
   efText: 'मुख्य खेल से पहले आप याददाश्त और ध्यान के तीन छोटे खेल खेलेंगे। हर खेल में पहले अभ्यास होगा।',
@@ -851,7 +851,7 @@ Object.assign(STRINGS.hi, {
   ia12: "हर सही जवाब पर आपको पैसे मिलते हैं!",
   ib1: "कभी-कभी तस्वीरें शुरू होने से पहले आपको याद रखने के लिए एक नंबर दिखेगा।",
   ib2: (cur, b) => `अगर आप आख़िर में उसे सही टाइप करते हैं, तो आपको ${cur}${b} अलग से मिलेंगे!`,
-  ib3: "कभी-कभी आपको हेडफ़ोन में लगातार बदलती रहने वाली आवाज़ सुनाई देगी। यह सामान्य बात है। हमेशा की तरह करते रहिए!",
+  ib3: "कभी-कभी आपको हेडफ़ोन में लगातार बदलती रहने वाली आवाज़ सुनाई देगी। हमेशा की तरह करते रहिए!",
   undTitle: "क्या आप समझ गए?",
   undBack: "↩ निर्देशों पर वापस जाएँ",
   undYes: "👍 हाँ, मुझे समझ आ गया",
@@ -1050,6 +1050,12 @@ Object.assign(STRINGS.hi, {
   ib2: (cur, b) => `अगर आख़िर में वह सही टाइप हुआ, तो आपको ${cur}${b} अलग से मिलेंगे!`,
   wtot: (cur, mx) => `कुल मिलाकर आपको ${cur}${mx} तक मिल सकते हैं।`
 });
+/* 2026-12-31: explanation texts for the spoken clips. Marathi and Hindi: new lines need a native-speaker check. */
+Object.assign(STRINGS.en, {"exp3": "Which colour has more balls? Tap that colour: red or blue. Take as long as you like. You will not be told if you were right. At the end, one block and one section are picked by chance and you are paid for those, so try your best every time.", "exp4": "There are short rest breaks. If something is still not clear, tap \"Call the researcher\" on the next screen and knock on the table. Someone will come and help you.", "xnum": "In some sections, you will first see a number, before the pictures start. Remember it while you look at the pictures. Then type it in. If you type it in correctly, you earn extra money.", "xsnd": "In some sections, you will hear a sound that keeps changing in the headphones. This is normal. You do not need to do anything. Keep looking at the pictures and answering.", "xrule": "In some sections, the question changes without notice. Read it every time. When it asks for MORE, tap the colour with more balls. When it asks for FEWER, tap the colour with fewer balls.", "w6": "Not sure about something? Tap Back to go back. If you still need help, you can call the researcher by knocking on the table."});
+Object.assign(STRINGS.mr, {"exp3": "कोणत्या रंगाचे बॉल जास्त आहेत? तो रंग दाबा: लाल किंवा निळा. हवा तितका वेळ घ्या. उत्तर बरोबर होते की नाही हे तुम्हाला सांगितले जाणार नाही. शेवटी योगायोगाने एक ब्लॉक आणि एक भाग निवडले जातील आणि त्यांचे पैसे तुम्हाला मिळतील, म्हणून प्रत्येक वेळी पूर्ण प्रयत्न करा.", "exp4": "मध्ये छोट्या विश्रांती असतील. अजूनही काही समजलं नसेल, तर पुढच्या स्क्रीनवर \"संशोधकाला बोलवा\" दाबा आणि टेबलावर ठोका. कोणीतरी येऊन मदत करेल.", "xnum": "काही भागांमध्ये चित्रं सुरू होण्याआधी तुम्हाला एक नंबर दिसेल. चित्रं पाहताना तो लक्षात ठेवा. मग तो टाइप करा. तो बरोबर टाइप केला, तर तुम्हाला जास्तीचे पैसे मिळतील.", "xsnd": "काही भागांमध्ये तुम्हाला हेडफोनमध्ये सतत बदलत राहणारा आवाज ऐकू येईल. हे नेहमीचंच आहे. तुम्हाला काहीही करायचे नाही. चित्रं पाहत राहा आणि उत्तरं देत राहा.", "xrule": "काही भागांमध्ये प्रश्न न सांगता बदलतो. प्रत्येक वेळी प्रश्न वाचा. \"जास्त\" विचारले असेल तर ज्या रंगाचे बॉल जास्त आहेत तो रंग दाबा. \"कमी\" विचारले असेल तर ज्या रंगाचे बॉल कमी आहेत तो रंग दाबा.", "w6": "कशाबद्दल खात्री नसेल तर मागे जाण्यासाठी \"मागे\" दाबा, किंवा \"संशोधकाला बोलवा\" दाबून टेबलावर ठोका."});
+Object.assign(STRINGS.hi, {"exp3": "किस रंग के बॉल ज़्यादा हैं? वही रंग दबाइए: लाल या नीला। जितनी देर चाहें लीजिए। आपको नहीं बताया जाएगा कि जवाब सही था या नहीं। अंत में संयोग से एक ब्लॉक और एक भाग चुना जाएगा और उन्हीं का भुगतान मिलेगा, इसलिए हर बार पूरी कोशिश कीजिए।", "exp4": "बीच में छोटे आराम होंगे। अगर अब भी कुछ समझ न आया हो, तो अगली स्क्रीन पर \"शोधकर्ता को बुलाएँ\" दबाइए और टेबल पर खटखटाइए। कोई आकर मदद करेगा।", "xnum": "कुछ भागों में तस्वीरें शुरू होने से पहले आपको एक नंबर दिखेगा। तस्वीरें देखते समय उसे याद रखिए। फिर उसे टाइप कीजिए। अगर वह सही टाइप हुआ, तो आपको अलग से पैसे मिलेंगे।", "xsnd": "कुछ भागों में आपको हेडफ़ोन में लगातार बदलती रहने वाली आवाज़ सुनाई देगी। आपको कुछ करने की ज़रूरत नहीं है। तस्वीरें देखते रहिए और जवाब देते रहिए।", "xrule": "कुछ भागों में सवाल बिना बताए बदलता है। हर बार सवाल पढ़िए। \"ज़्यादा\" पूछा हो तो जिस रंग के बॉल ज़्यादा हैं, वह रंग दबाइए। \"कम\" पूछा हो तो जिस रंग के बॉल कम हैं, वह रंग दबाइए।", "w6": "किसी बात का पक्का न हो? पीछे जाने के लिए \"पीछे\" दबाइए, या \"शोधकर्ता को बुलाएँ\" दबाकर टेबल पर खटखटाइए।"});
+/* Square game in Hindi: चौकोर everywhere (Aishwarya, 2026-12-31) */
+Object.assign(STRINGS.hi, {"ecf": "कुछ चौकोर एक के बाद एक चमकेंगे। ध्यान से देखिए। जब वे रुक जाएँ, तो चौकोरों को उसी क्रम में दबाइए, पहला चौकोर पहले।", "cbTitle": "चौकोर वाला खेल", "cbText": "कुछ चौकोर एक के बाद एक चमकेंगे। ध्यान से देखिए।", "cbFwd": "जब वे रुक जाएँ, तो चौकोरों को उसी क्रम में दबाइए।", "cbLonger": "कभी-कभी याद रखने के लिए ज़्यादा चौकोर होते हैं। पूरा ध्यान दीजिए!"});
 function makeT(k) { const base = STRINGS[k] || {}; return new Proxy(base, { get: (t, p) => (p in t ? t[p] : STRINGS.en[p]) }); }
 let T = makeT(LANG);   // any string missing in a language falls back to English
 
@@ -1410,7 +1416,7 @@ const PROMPT_TR = {
     c6_5_lp: "मज़बूत चीज़ें बनाने के लिए हम धातु का इस्तेमाल क्यों करते हैं?",
     c9_2_hp: "किसी ऐसी चीज़ को याद करें जो आज तेज़ी से चली हो।",
     c9_2_lp: "कुछ चीजें तेजी से क्यों चलती हैं और कुछ धीमी?",
-    c11_1_hp: "किसी ऐसी जानवर को याद करें जिसके पंख हों।",
+    c11_1_hp: "किसी ऐसे जानवर को याद करें जिसके पंख हों।",
     c11_1_lp: "क्यों कुछ जानवरों के पंख होते हैं और कुछ के नहीं?",
     c12_6_hp: "क्या आज रात तुम्हें चाँद दिखाई देगा?",
     c12_6_lp: "हम चाँद को केवल रात में ही क्यों देखते हैं?",
@@ -1423,7 +1429,7 @@ const RATING_IDS = PROMPTS.filter(p => RATING_CARDS.includes(p.card)).map(p => p
 // Worked example (a finger shows the answer) and practice (she answers). None of these is among the rated prompts.
 const RATING_DEMO = [{ id: 'ex_clap', rating: 1 }, { id: 'ex_nose', rating: 2 }, { id: 'ex_shop', rating: 4 }, { id: 'ex_nice', rating: 5 }];
 const RATING_PRACTICE = [{ id: 'pr_shoes', hard: false }, { id: 'pr_happy', hard: true }];
-const RATING_EXTRA = [...RATING_DEMO, ...RATING_PRACTICE].map(x => x.id);
+const RATING_EXTRA = RATING_PRACTICE.map(x => x.id);   // clips: the worked example is not spoken
 function clipURL(name, lang = LANG) { return `prompts/${lang}/${name}.mp3`; }
 function unlockAudio() {
   if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } }
@@ -1504,33 +1510,23 @@ function stopNoise() {
   if (!contNoise) return; const { src, g } = contNoise; contNoise = null;
   try { const t = audioCtx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + CONFIG.noise.fadeOutMs / 1000); src.stop(t + CONFIG.noise.fadeOutMs / 1000 + 0.05); } catch (e) { /* ignore */ }
 }
-function playSound(url) {
-  if (!audioCtx) return 'none';
-  const buf = audioBuffers[url];
-  if (buf && buf !== 'missing') { const s = audioCtx.createBufferSource(); s.buffer = buf; s.connect(audioCtx.destination); s.start(); return 'file'; }
-  return 'none';
+/** True unless the clip is known to be missing (null = still loading). Buttons that play a clip are hidden when there is none. */
+const hasClip = name => audioBuffers[clipURL(name)] !== 'missing' && [...RATING_EXTRA, ...RATING_IDS, ...HELP_CLIPS].includes(name);
+/** Plays a spoken suggestion. A second tap restarts it; it stops when the screen changes. There is no computer-voice fallback. */
+function playClip(name) {
+  stopAudioNow(); const buf = audioBuffers[clipURL(name)];
+  if (!audioCtx || !buf || buf === 'missing') return 'none';
+  const sr = audioCtx.createBufferSource(); sr.buffer = buf; sr.connect(audioCtx.destination); sr.start(); curSrc = sr; return 'file';
 }
-/** Plays a spoken prompt. While a recording is missing, falls back to browser speech, then to a short noise (placeholder, logged). */
-function playClip(name, fallbackText) {
-  const r = playSound(clipURL(name));
-  if (r === 'file') return r;
-  if (fallbackText && 'speechSynthesis' in window) {
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(fallbackText); u.lang = LANG === 'en' ? 'en-IN' : LANG === 'mr' ? 'mr-IN' : 'hi-IN'; speechSynthesis.speak(u); return 'speech_placeholder'; } catch (e) { /* fall through */ }
-  }
-  playNoise(0.3, 600); return 'noise_placeholder';
-}
-const HELP_CLIPS = ['help_corsi_fwd_1', 'help_digit_1', 'help_hf_1', 'help_hf_2', 'help_hf_3', 'help_main_1', 'help_main_2', 'help_main_3'];
+const HELP_CLIPS = ['help_corsi_fwd_1', 'help_digit_1', 'help_hf_1', 'help_hf_2', 'help_hf_3', 'help_main_1', 'help_main_2', 'help_main_3', 'help_extra_1', 'help_extra_2', 'help_extra_3'];
 let curSrc = null, speakTok = 0;
 function stopAudioNow() { speakTok++; stopSpeech(); if (curSrc) { try { curSrc.onended = null; curSrc.stop(); } catch (e) { /* ignore */ } curSrc = null; } }
-/** Plays a recording if one exists (prompts/<lang>/<name>.mp3), otherwise reads the text with computer speech (testing only), and calls onend when done. */
+/** Plays a recording if one exists (prompts/<lang>/<name>.mp3), otherwise leaves the caption up for about as long as it takes to read, and calls onend when done. */
 function speakClip(name, text, onend) {
   stopAudioNow(); const my = speakTok, fin = () => { if (my === speakTok && onend) onend(); };
   const buf = audioBuffers[clipURL(name)];
   if (audioCtx && buf && buf !== 'missing') { const sr = audioCtx.createBufferSource(); sr.buffer = buf; sr.connect(audioCtx.destination); sr.onended = fin; sr.start(); curSrc = sr; return 'file'; }
-  if ('speechSynthesis' in window) {
-    try { const u = new SpeechSynthesisUtterance(text); u.lang = LANG === 'en' ? 'en-IN' : LANG === 'mr' ? 'mr-IN' : 'hi-IN'; u.onend = fin; u.onerror = fin; speechSynthesis.speak(u); return 'speech_placeholder'; } catch (e) { /* fall through */ }
-  }
-  setTimeout(fin, Math.min(15000, 2500 + text.length * 40)); return 'timer';
+  setTimeout(fin, Math.min(30000, 2500 + text.length * 70)); return 'timer';
 }
 function stopSpeech() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) { /* ignore */ } }
 
@@ -1732,7 +1728,7 @@ function wireExtras(o) {
   if (o.help) {
     const again = redraw, bar = app.querySelector('.topbar'), lb = document.createElement('button');
     lb.className = 'backbtn'; lb.id = 'hlisten'; lb.style.margin = '0 0 0 8px'; lb.textContent = T.listen;
-    const stopB = bar && bar.querySelector('#stopBtn'); if (bar) bar.insertBefore(lb, stopB || null); else app.prepend(lb);
+    const stopB = bar && bar.querySelector('#stopBtn'); if (hasClip('help_' + o.help)) { if (bar) bar.insertBefore(lb, stopB || null); else app.prepend(lb); }   // Listen shows only on screens that have a clip
     let on = false;
     lb.onclick = () => { if (on) { stopAudioNow(); on = false; lb.textContent = T.listen; return; } on = true; lb.textContent = T.stopListen; helpLog(o.help, 'listen');
       speakClip('help_' + o.help, screenText(), () => { on = false; lb.textContent = T.listen; }); };
@@ -1941,9 +1937,9 @@ async function screenPanel() {
   };
   document.getElementById('aud').onclick = async () => {
     out('Checking…'); const lines = [];
-    for (const lg of LANGS) { const miss = []; for (const n of [...RATING_EXTRA, ...RATING_IDS]) { try { const r = await fetch(clipURL(n, lg)); if (!r.ok) miss.push(n); } catch (e) { miss.push(n); } }
-      lines.push(`${LANG_NAMES[lg]}: ${RATING_EXTRA.length + RATING_IDS.length - miss.length}/${RATING_EXTRA.length + RATING_IDS.length} present${miss.length ? ' · missing: ' + miss.join(', ') : ''}`); }
-    out(lines.join('\n') + '\n(A missing clip is replaced by computer speech, which is for testing only.)');
+    for (const lg of LANGS) { const miss = []; for (const n of [...RATING_EXTRA, ...RATING_IDS, ...HELP_CLIPS]) { try { const r = await fetch(clipURL(n, lg)); if (!r.ok) miss.push(n); } catch (e) { miss.push(n); } }
+      lines.push(`${LANG_NAMES[lg]}: ${RATING_EXTRA.length + RATING_IDS.length + HELP_CLIPS.length - miss.length}/${RATING_EXTRA.length + RATING_IDS.length + HELP_CLIPS.length} present${miss.length ? ' · missing: ' + miss.join(', ') : ''}`); }
+    out(lines.join('\n') + '\n(Where a clip is missing, the Listen button is hidden and explanations show the caption only.)');
   };
 }
 
@@ -2001,7 +1997,7 @@ function readyScreen(set, note, onAgain, onGo, startAt = 0) {
   const draw = () => {
     show(`${topBar('', true, true)}<h1>${T.readyTitle}</h1>${note ? `<div class="note blue">${note}</div>` : ''}<p>${T.readyText}</p>
       <button class="btn secondary" id="ha">${T.readyAgain}</button><button class="btn secondary" id="hl">${T.hubListen}</button><button class="btn secondary" id="hc">${T.callRes}</button><button class="btn" id="hg">${T.readyGo}</button>`, draw);
-    document.getElementById('hl').onclick = () => { helpLog(set, 'explain_start'); screenExplain(set, startAt, draw); };
+    document.getElementById('hl').onclick = () => { helpLog(set, 'explain_start'); if (set === 'hf') screenExplain('hf_' + (startAt + 1), 0, draw); else screenExplain(set === 'main' ? 'all' : set, startAt, draw); };
     document.getElementById('ha').onclick = () => { helpLog(set, 'practice_again'); onAgain(); };
     document.getElementById('hc').onclick = () => screenCall('ready_' + set, draw);
     document.getElementById('hg').onclick = () => { helpLog(set, 'ready'); onGo(); };
@@ -2031,24 +2027,32 @@ const hfScene = kinds => {   // kinds: [['heart'|'flower', 'L'|'R']] ; one = sta
 };
 const MAIN_SVG = [
   `<svg viewBox="0 0 360 150"><g>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<rect class="${i < 3 ? 'pulse' : ''}" x="${20 + i * 33}" y="8" width="26" height="20" rx="3" fill="${i < 3 ? '#E24B4A' : '#378ADD'}"/>`).join('')}</g>
-    <rect x="70" y="40" width="220" height="100" rx="8" fill="none" stroke="#6B7280" stroke-width="2.5"/>${Array.from({ length: 34 }, (_, i) => `<circle cx="${88 + (i % 11) * 19}" cy="${58 + Math.floor(i / 11) * 28 + (i % 2) * 6}" r="7" fill="${(i * 7 + Math.floor(i / 5)) % 3 ? '#378ADD' : '#E24B4A'}"/>`).join('')}</svg>`,
+    <rect x="70" y="40" width="220" height="100" rx="8" fill="none" stroke="#6B7280" stroke-width="2.5"/>${Array.from({ length: 33 }, (_, i) => `<circle cx="${88 + (i % 11) * 19}" cy="${58 + Math.floor(i / 11) * 28 + (i % 2) * 6}" r="7" fill="${(i * 7 + Math.floor(i / 5)) % 3 ? '#378ADD' : '#E24B4A'}"/>`).join('')}</svg>`,
   `<svg viewBox="0 0 360 150"><rect class="swap1" x="30" y="40" width="130" height="64" rx="10" fill="#fff" stroke="#E24B4A" stroke-width="5"/><rect x="30" y="40" width="130" height="64" rx="10" fill="none" stroke="#D1D5DB" stroke-width="2"/>
     <rect class="swap2" x="200" y="40" width="130" height="64" rx="10" fill="#fff" stroke="#378ADD" stroke-width="5"/><rect x="200" y="40" width="130" height="64" rx="10" fill="none" stroke="#D1D5DB" stroke-width="2"/>
     <circle cx="95" cy="72" r="12" fill="#E24B4A"/><circle cx="265" cy="72" r="12" fill="#378ADD"/><text x="180" y="132" text-anchor="middle" font-size="18" fill="#374151" font-family="sans-serif">₹</text></svg>`,
   `<svg viewBox="0 0 360 150"><rect x="40" y="110" width="280" height="10" rx="3" fill="#9CA3AF"/><g class="knock"><circle cx="180" cy="70" r="26" fill="#F59E0B"/><rect x="168" y="90" width="24" height="18" rx="4" fill="#F59E0B"/></g>
-    <text x="40" y="40" font-size="30" fill="#6B7280" font-family="sans-serif">← 🔊 ✋</text></svg>`,
+    <text x="40" y="44" font-size="34" font-family="sans-serif">✋</text></svg>`,
 ];
 /** Number game: the digits she sees, then the same digits typed in the same order. */
 const digitSVG = () => { const box = (x, d, fill, line, k) => `<rect x="${x}" y="40" width="40" height="50" rx="7" fill="${fill}" stroke="${line}" stroke-width="2.5"/><text x="${x + 20}" y="74" text-anchor="middle" font-size="26" font-weight="800" fill="#111827" font-family="monospace"${k < 0 ? '' : ` style="opacity:0;animation:tbT${k} 5s infinite"`}>${d}</text>`;
   const lab = (x, t) => `<text x="${x}" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#4B5563" font-family="sans-serif">${t}</text>`;
   return `<svg viewBox="0 0 360 110">${lab(90, T.nsSee)}${['4', '8', '1'].map((d, k) => box(14 + k * 56, d, '#EFF6FF', '#BFDBFE', -1)).join('')}${[0, 1].map(k => `<text x="${62 + k * 56}" y="71" text-anchor="middle" font-size="15" fill="#4B5563" font-family="sans-serif">→</text>`).join('')}
     <line x1="184" y1="14" x2="184" y2="98" stroke="#E5E7EB" stroke-width="2"/>${lab(276, T.nsType)}${['4', '8', '1'].map((d, k) => box(204 + k * 50, d, '#FFFFFF', '#9CA3AF', k)).join('')}</svg>`; };
+const SOUND_SVG = `<svg viewBox="0 0 360 150"><text x="180" y="104" text-anchor="middle" font-size="84">🎧</text><g fill="none" stroke="#2563EB" stroke-width="6" stroke-linecap="round">${[0, 1, 2].map(k => `<path class="blink" style="animation-delay:${k * .3}s" d="M${244 + k * 18} ${52 - k * 8} q${12 + k * 4} ${22 + k * 8} 0 ${44 + k * 16}"/><path class="blink" style="animation-delay:${k * .3}s" d="M${116 - k * 18} ${52 - k * 8} q-${12 + k * 4} ${22 + k * 8} 0 ${44 + k * 16}"/>`).join('')}</g></svg>`;
+const EXTRA_SVG = () => [NUMSHOW_SVG(), SOUND_SVG, `<div style="text-align:center;padding:12px">${cueBothHTML()}</div>`];
 const EXPL = {
   digit: { get svg() { return [digitSVG()]; }, txt: ['ens'] },
   corsi_fwd: { get svg() { return [seqBlocks([1, 4, 6], [1, 4, 6])]; }, txt: ['ecf'] },   // getters: EF_PTS is defined further down
   corsi_bwd: { get svg() { return [seqBlocks([1, 4, 6], [6, 4, 1])]; }, txt: ['ecb'] },
-  hf: { svg: [hfScene([['heart', 'L']]), hfScene([['flower', 'L']]), hfScene([['heart', 'L'], ['flower', 'L']])], txt: ['eh1', 'eh2', 'eh3'] },
+  // hearts and flowers: one explanation per block, so she never hears a rule she has not met yet
+  hf_1: { svg: [hfScene([['heart', 'L'], ['heart', 'R']])], txt: ['eh1'], clip: ['help_hf_1'] },
+  hf_2: { svg: [hfScene([['flower', 'L'], ['flower', 'R']])], txt: ['eh2'], clip: ['help_hf_2'] },
+  hf_3: { svg: [hfScene([['heart', 'L'], ['flower', 'L']])], txt: ['eh3'], clip: ['help_hf_3'] },
+  // picture game: main = the game itself (after the first cards), extra = number, sound, changing question (after the second cards), all = both (after the practice)
   main: { svg: MAIN_SVG, txt: ['exp2', 'exp3', 'exp4'] },
+  extra: { get svg() { return EXTRA_SVG(); }, txt: ['xnum', 'xsnd', 'xrule'] },
+  all: { get svg() { return [MAIN_SVG[0], MAIN_SVG[1], ...EXTRA_SVG(), MAIN_SVG[2]]; }, txt: ['exp2', 'exp3', 'xnum', 'xsnd', 'xrule', 'exp4'], clip: ['help_main_1', 'help_main_2', 'help_extra_1', 'help_extra_2', 'help_extra_3', 'help_main_3'] },
 };
 /** Animated explanation with narration, scene by scene. Pause freezes the animation and stops the audio; Play restarts that scene's narration.
     When the last scene ends (or Back is tapped) `ret` is called, which re-opens the options screen. */
@@ -2062,7 +2066,7 @@ function screenExplain(set, i, ret, paused = false) {
   document.getElementById('xp').onclick = () => screenExplain(set, Math.max(0, i - 1), ret);
   document.getElementById('xn').onclick = () => (last ? ret() : screenExplain(set, i + 1, ret));
   document.getElementById('xpl').onclick = () => { if (paused) screenExplain(set, i, ret, false); else { stopAudioNow(); screenExplain(set, i, ret, true); } };
-  if (!paused) speakClip(`help_${set}_${i + 1}`, T[key], () => (last ? ret() : screenExplain(set, i + 1, ret)));
+  if (!paused) speakClip(E.clip ? E.clip[i] : `help_${set}_${i + 1}`, T[key], () => (last ? ret() : screenExplain(set, i + 1, ret)));
 }
 function screenColourCheck(round, attempt) {
   const asks = ['red', 'blue', 'red', 'blue'];
@@ -2440,7 +2444,7 @@ function screenUnderstood(stage = 1) {
   show(`${topBar('', true, true)}<div class="story"><div class="sicon">🤔</div><h1>${T.undTitle}</h1></div>
     <button class="btn secondary" id="ub">${T.undBack}</button><button class="btn secondary" id="ul">${T.hubListen}</button><button class="btn secondary" id="uc">${T.callRes}</button><button class="btn" id="uy">${T.undYes}</button>`, () => screenUnderstood(stage));
   document.getElementById('ub').onclick = () => { helpLog('understood' + stage, 'back_to_instructions'); (stage === 1 ? screenPracticeIntro : screenPracticeIntro2)(); };
-  document.getElementById('ul').onclick = () => { helpLog('main', 'explain_start'); screenExplain('main', 0, () => screenUnderstood(stage)); };
+  document.getElementById('ul').onclick = () => { helpLog(stage === 1 ? 'main' : 'extra', 'explain_start'); screenExplain(stage === 1 ? 'main' : 'extra', 0, () => screenUnderstood(stage)); };
   document.getElementById('uc').onclick = () => screenCall('understood' + stage, () => screenUnderstood(stage));
   document.getElementById('uy').onclick = () => { helpLog('understood' + stage, 'yes'); stage === 1 ? screenPracticeIntro2() : screenQuizOpener(); };
 }
@@ -2726,7 +2730,7 @@ function screenRatingPractice(i, retry = false) {
     <div class="scale5" style="margin-top:8px">${[1, 2, 3, 4, 5].map(v => `<button data-v="${v}"><span class="sw" style="background:${SCALE_COLOURS[v - 1]}"></span>${v}<small>${v === 1 ? T.rateLo : v === 5 ? T.rateHi : ''}</small></button>`).join('')}</div>
     <button class="btn" id="go" disabled>${T.rateNext}</button>`, () => screenRatingPractice(i, retry),
     { back: () => (i > 0 ? screenRatingPractice(i - 1) : screenRatingDemo(RATING_DEMO.length - 1)), help: 'rating_practice' });
-  document.getElementById('play').onclick = () => { unlockAudio(); playClip(q.id, text); };
+  if (!hasClip(q.id)) document.getElementById('play').remove(); else document.getElementById('play').onclick = () => { unlockAudio(); helpLog('rating_practice', `${q.id}:listen:${playClip(q.id)}`); };
   app.querySelectorAll('.scale5 button').forEach(b => b.onclick = () => {
     picked = Number(b.dataset.v);
     app.querySelectorAll('.scale5 button').forEach(x => x.classList.toggle('sel', x === b));
@@ -2762,10 +2766,10 @@ function screenRating(order, k) {
     tLast = performance.now();
     const buf = audioBuffers[clipURL(id)];
     if (buf && buf !== 'missing') audioMs = Math.round(buf.duration * 1000);
-    return playClip(id, promptText(pr));
+    return playClip(id);
   };
   tFirst = performance.now(); how = '';   // listening is her choice: nothing plays by itself
-  document.getElementById('play').onclick = () => { replays++; how = play(); };
+  if (!hasClip(id)) document.getElementById('play').remove(); else document.getElementById('play').onclick = () => { replays++; how = play(); };
   app.querySelectorAll('.scale5 button').forEach(b => b.onclick = () => {
     picked = Number(b.dataset.v);
     app.querySelectorAll('.scale5 button').forEach(x => x.classList.toggle('sel', x === b));
